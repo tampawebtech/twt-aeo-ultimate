@@ -382,8 +382,8 @@ final class TWTAEO_Visibility_Tier {
 	 * Whether this engine's reasoning dial should be turned up for this tier.
 	 *
 	 * Only `paid` ever turns it up, and only where the paid plan does NOT also
-	 * change model. Where it does -- ChatGPT Plus moving to Sol, the Gemini app
-	 * moving from Flash-Lite to Flash -- the model IS the difference, and
+	 * change model, and only on an engine in EFFORT_DIAL. Where the model
+	 * changes -- ChatGPT Plus moving to Sol -- the model IS the difference, and
 	 * asking that bigger model to think hard on top would describe somebody who
 	 * went and turned reasoning up by hand, not somebody who simply pays.
 	 *
@@ -396,30 +396,38 @@ final class TWTAEO_Visibility_Tier {
 	 */
 	public static function dial_up( $engine, $tier ) {
 		return 'paid' === self::clean_tier( $tier )
+			&& in_array( (string) $engine, TWTAEO_Visibility_Types::EFFORT_DIAL, true )
 			&& empty( TWTAEO_Visibility_Types::MODELS_PAID[ (string) $engine ] );
 	}
 
 	/**
-	 * Anthropic's `output_config.effort` for a tier on an engine. Unlike the
-	 * other two this always sends something, because the field was always sent;
-	 * the tier only decides whether it reads low or high.
+	 * Anthropic's `output_config.effort` for a tier on an engine, or null to
+	 * send no such field. The tier decides whether it reads low or high.
+	 *
+	 * Null on the pre-5 Haiku models: Claude Haiku 4.5 -- the model the
+	 * `throttled` rung probes -- rejects the effort field with a 400, so every
+	 * over-quota Claude check came back unavailable in 2.36.0. That model has
+	 * no default thinking to ration, so leaving the field out loses nothing.
 	 *
 	 * @param string $tier
 	 * @param string $engine
-	 * @return string low | high
+	 * @return string|null low | high | null
 	 */
 	public static function anthropic_effort( $tier, $engine = 'claude' ) {
+		if ( false !== strpos( self::model_for( $engine, $tier ), 'haiku-4' ) ) {
+			return null;
+		}
+
 		return self::dial_up( $engine, $tier ) ? self::effort( 'paid' ) : self::effort( 'free' );
 	}
 
 	/**
 	 * Gemini's thinking level for a tier, or null to send nothing.
 	 *
-	 * Only `paid` sets the field, and only while Gemini has no paid MODEL to
-	 * swap to -- see dial_up(). Before tiers existed this module sent no
-	 * thinkingConfig at all and let the model's own default stand, which is
-	 * what the consumer app does — so `free` and `throttled` keep sending
-	 * nothing and every existing Gemini trend line holds.
+	 * Null in practice: Gemini is not in EFFORT_DIAL (Gemini 4 Hydrogen thinks
+	 * at HIGH by default on every plan, so there is nothing for `paid` to turn
+	 * up). Sending nothing lets the model's own default stand, which is what
+	 * the Gemini app does. Kept as a function so a future dial is one edit.
 	 *
 	 * @param string $tier
 	 * @return string|null
@@ -488,7 +496,8 @@ final class TWTAEO_Visibility_Tier {
 		}
 		$notes = array();
 		if ( 'claude' === $engine || 'deepseek' === $engine ) {
-			$notes[] = sprintf( 'effort %s', self::anthropic_effort( $tier, $engine ) );
+			$effort  = self::anthropic_effort( $tier, $engine );
+			$notes[] = null === $effort ? 'no effort setting on this model' : sprintf( 'effort %s', $effort );
 			$notes[] = sprintf( '%d searches', self::searches( $tier ) );
 		} elseif ( 'chatgpt' === $engine ) {
 			$effort  = self::openai_effort( $tier, $engine );

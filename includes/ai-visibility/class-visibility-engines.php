@@ -65,6 +65,14 @@ final class TWTAEO_Visibility_Engines {
 	 */
 	const THINKING_MAX_TOKENS = 4000;
 
+	/**
+	 * Gemini 4 Hydrogen thinks at HIGH by default -- more than the 3.x Flash
+	 * models this cap was sized for -- and the thinking counts against
+	 * maxOutputTokens. The cap only bounds the bill; tokens not used are not
+	 * charged, so it is set with room for a grounded answer after the thinking.
+	 */
+	const GEMINI_MAX_TOKENS = 8192;
+
 	const JUDGE_SYSTEM = "You compare an assistant's answer against one known fact about a store. Reply with exactly one word and nothing else: correct, wrong, or not_stated.";
 
 	private function __construct() {}
@@ -260,10 +268,13 @@ final class TWTAEO_Visibility_Engines {
 			? TWTAEO_Visibility_Types::CLAUDE_SEARCH_TOOL_LEGACY
 			: TWTAEO_Visibility_Types::CLAUDE_SEARCH_TOOL;
 
+		$effort = TWTAEO_Visibility_Tier::anthropic_effort( $tier, 'claude' );
+
 		return self::anthropic_messages(
 			'https://api.anthropic.com/v1/messages',
 			$search_tool,
-			array( 'output_config' => array( 'effort' => TWTAEO_Visibility_Tier::anthropic_effort( $tier, 'claude' ) ) ),
+			// Sent only where the model takes it: Haiku 4.5 answers 400 for it.
+			null === $effort ? array() : array( 'output_config' => array( 'effort' => $effort ) ),
 			$key,
 			$question,
 			$model,
@@ -828,11 +839,10 @@ final class TWTAEO_Visibility_Engines {
 	 */
 	private static function ask_gemini( $key, $question, $model, $system, array $history = array(), $tier = null ) {
 		$out    = self::blank( $model, array( 'google_search' ) );
-		$config = array( 'maxOutputTokens' => self::THINKING_MAX_TOKENS );
+		$config = array( 'maxOutputTokens' => self::GEMINI_MAX_TOKENS );
 		/*
-		 * Only `paid` sets thinkingLevel. The free rungs leave the model's own
-		 * default alone, which is both what the Gemini app does and what this
-		 * module has always sent, so existing Gemini trends do not move.
+		 * No thinkingLevel at any tier today (see Tier::gemini_thinking_level):
+		 * the model's own default is what the Gemini app runs.
 		 */
 		$level = TWTAEO_Visibility_Tier::gemini_thinking_level( $tier );
 		if ( null !== $level ) {

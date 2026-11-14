@@ -67,20 +67,18 @@ final class TWTAEO_Visibility_Types {
 		// (A bare `gpt-6` is Sol, NOT Luna -- name the model exactly.)
 		'chatgpt'    => 'gpt-6-luna',
 		/*
-		 * Gemini app default for FREE accounts. On 2026-10-09 Google took Flash
-		 * and Pro away from unpaid personal accounts and left Flash-Lite as the
-		 * only model in the app. That is a standing RESTRICTION, not a fallback
-		 * after a limit: a free account starts here. Paying accounts get Flash
-		 * (see MODELS_PAID). Was gemini-3.6-flash before 2026-11-11, which
-		 * described the pre-October app and overstated what free users get.
+		 * Gemini 4 Hydrogen: the default across Google's products -- the Gemini
+		 * app on every plan, and Search -- since Google released it on
+		 * 2026-11-12. It replaces BOTH earlier rungs, gemini-3.5-flash-lite (free
+		 * accounts, after the 2026-10-09 restriction) and gemini-3.8-flash (paying
+		 * accounts), so Gemini is one model at every tier again and has no
+		 * MODELS_PAID entry. This steps the Gemini trend line; the `model` column
+		 * on every check row marks where.
 		 *
-		 * The version gap against the 3.8 Flash on the paid rung is deliberate
-		 * and is the product's own: Google serves free accounts an older, smaller
-		 * model, and reporting names it 3.5 Flash-Lite. So free-vs-paid on Gemini
-		 * is a two-generation gap, which is what a free user actually meets --
-		 * not a measurement artefact to be normalised away.
+		 * Grounding with Google Search on Hydrogen needs a paid-tier API key, as
+		 * it did on 3.x: a free-tier key gets an error here, not an answer.
 		 */
-		'gemini'     => 'gemini-3.5-flash-lite',
+		'gemini'     => 'gemini-4-hydrogen',
 		'perplexity' => 'fast',                 // Agent API preset: Perplexity's documented stand-in for 'sonar' (web search on). Sonar API retired 2026-09-27.
 		'grok'       => 'grok-4.6',             // live-verified 2026-08-20: answers + url_citation annotations came back on a real xAI key
 		'mistral'    => 'mistral-medium-latest',
@@ -227,14 +225,19 @@ final class TWTAEO_Visibility_Types {
 	 *
 	 *   chatgpt -- Responses `reasoning.effort`
 	 *   claude  -- `output_config.effort` plus the search tool's `max_uses`
-	 *   gemini  -- `generationConfig.thinkingConfig.thinkingLevel`
+	 *
+	 * Gemini has a dial too (`thinkingConfig.thinkingLevel`) but is not listed:
+	 * Gemini 4 Hydrogen already thinks at HIGH by default on every plan, so a
+	 * paid rung would send the same request as free and bill the owner twice
+	 * for one answer. Turning it to XHIGH would describe somebody who raised
+	 * thinking by hand, not somebody who pays.
 	 *
 	 * Grok and Mistral expose no such field. DeepSeek honours `effort`, but its
 	 * own app's defaults are the thing being measured. Perplexity's deeper mode
 	 * is a different Agent preset whose name is not confirmed. Verify each
 	 * against a live key before adding it here.
 	 */
-	const EFFORT_DIAL = array( 'chatgpt', 'claude', 'gemini' );
+	const EFFORT_DIAL = array( 'chatgpt', 'claude' );
 
 	/**
 	 * The smaller model a free account is dropped to once it is over quota.
@@ -253,19 +256,11 @@ final class TWTAEO_Visibility_Types {
 	const MODELS_THROTTLED = array(
 		'claude' => 'claude-haiku-4-5',
 		/*
-		 * Gemini is deliberately absent, and the reason is worth keeping: since
-		 * 2026-10-09 Flash-Lite is the FLOOR EVERYONE lands on. A free account
-		 * starts there, and a paying subscriber who exhausts an allowance drops
-		 * there too (observed on AI Pro, 2026-11-11). So Gemini's throttled
-		 * state and its free state are the same model, and the free row already
-		 * describes both -- a second rung would send an identical request and
-		 * bill the owner for it.
-		 *
-		 * Note what this model therefore does NOT cover: a PAID Gemini user who
-		 * has run out and is on Flash-Lite. `paid` is one rung, so those
-		 * questions are not separately counted -- but the answer they get is the
-		 * free row, so nothing about it goes unmeasured. A fourth rung for
-		 * "paid, exhausted" would only re-label questions, not reveal anything.
+		 * Gemini is absent. Under the 3.x line Flash-Lite was the floor everyone
+		 * landed on, free accounts included, so throttled and free were the same
+		 * model. Gemini 4 Hydrogen is now the default at every tier and no
+		 * over-quota fallback below it has been observed yet; until one is, a
+		 * second rung would only repeat the free request and bill for it.
 		 */
 	);
 
@@ -281,13 +276,15 @@ final class TWTAEO_Visibility_Types {
 	 *              against Luna on Free and Go. Pro ($100+) goes further still,
 	 *              to Astra, but Pro is a small enough slice of any audience
 	 *              that Plus is the paid rung worth measuring.
-	 *   gemini  -- the Gemini app serves Flash-Lite to free accounts and Flash
-	 *              to paying ones, so Flash is the paid default.
+	 *
+	 * Gemini had an entry (gemini-3.8-flash, against Flash-Lite on free) until
+	 * Gemini 4 Hydrogen became the default on every plan on 2026-11-12. Paying
+	 * no longer changes the model, so there is no paid Gemini model to name.
 	 *
 	 * On NOT probing the top models (Argon, Carbon, GPT-6 Astra): they are
 	 * picker choices, not defaults, and they are self-limiting in a way that
 	 * matters here. Argon on AI Pro ($20) runs for a couple of chats and then
-	 * drops the conversation back to Flash or Flash-Lite (observed 2026-11-11);
+	 * drops the conversation back to the default (observed 2026-11-11);
 	 * Argon is also labelled "Code & analysis" and Carbon "Most complex work",
 	 * which is not where an ordinary buying question goes. Between a default
 	 * nobody has to choose and a model that has to be chosen, is reached for
@@ -303,7 +300,6 @@ final class TWTAEO_Visibility_Types {
 	 */
 	const MODELS_PAID = array(
 		'chatgpt' => 'gpt-6.1-sol',
-		'gemini'  => 'gemini-3.8-flash',
 	);
 
 	/**

@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.36.0
+Stable tag: 2.36.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +41,7 @@ Asks eight AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse 
 
 DeepSeek support is new: it works, and is still being tested. Most of DeepSeek's use is outside the US, led by Asia, with Russia and India near the top, and much of India searches in English. If your buyers are mostly in the US you can leave it off; if you sell internationally, especially into India, it is worth tracking.
 
-* **The plan your buyers are on**: a citation check usually asks one model and treats that as the answer, but the plan decides the model. A free ChatGPT account gets GPT-6 Luna where Plus gets Sol, a free Google account has had Flash-Lite and nothing else since October, and an account past its daily allowance drops smaller again. Those answers cite different sources. Choose consumers or businesses, and each plan level is asked and reported on its own line rather than averaged into one number, with the model behind every level listed on screen.
+* **The plan your buyers are on**: a citation check usually asks one model and treats that as the answer, but the plan decides the model. A free ChatGPT account gets GPT-6 Luna where Plus gets Sol, Gemini answers every plan with Gemini 4 Hydrogen, and an account past its daily allowance drops smaller again. Those answers cite different sources. Choose consumers or businesses, and each plan level is asked and reported on its own line rather than averaged into one number, with the model behind every level listed on screen.
 * **Search location**: each run searches from a place: automatically your business address (Local Pack) or store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers. Engines whose APIs take a search location use it; the others are told where the user is.
 * **Buyer personas**: ask as one of your buyers ("machine shop owner", "manufacturing engineer"). The persona reaches the engine as background about the user, the way the consumer apps personalise, and the question is sent exactly as written. Type your own, or have them suggested from your main pages. Switch personas off to ask as nobody in particular.
 * **Follow-up questions**: every answer comes back with the questions that engine expects the buyer to ask next.
@@ -215,6 +215,11 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.36.1 =
+* Changed: AI Visibility now asks Gemini 4 Hydrogen for Gemini, the model Google made the default across its products on 12 November, free and paid plans alike. It replaces Flash-Lite (free) and 3.8 Flash (paid), so Gemini is asked once per question instead of once per plan level, and Gemini's figures will step at this release. Every stored check records the model that answered it.
+* Fixed: AI Visibility's out-of-quota Claude checks failed in 2.36.0, because Claude Haiku 4.5 refuses the reasoning setting those checks sent. It is no longer sent to that model.
+* Gemini 4 Hydrogen can be chosen under Settings, AI Models, and Search-grounded calls on it fall back the same way as on Gemini 3 when a key's plan cannot ground.
+
 = 2.36.0 =
 * New: AI Visibility asks at the plan your buyers are actually on. A free ChatGPT account is answered by a different model from a Plus one, and a free account past its daily allowance drops to a smaller model again — and those answers cite different sources. Choose Consumers or Businesses under "Who are you answering for?" and each plan level is asked and reported on its own line.
 * New: the share of your audience on each plan is yours to set, with a tick box to leave a level out altogether. One combined figure sits beside the per-plan lines, worked out from the percentages shown on screen so you can check the arithmetic yourself. It never replaces them.
@@ -341,6 +346,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.36.1 =
+AI Visibility now asks Gemini 4 Hydrogen, Google's new default, for Gemini, so Gemini's figures will step. Also fixes out-of-quota Claude checks failing.
 
 = 2.36.0 =
 AI Visibility now asks at free, paid and out-of-quota plan levels and reports each on its own line. The ChatGPT and Gemini probe models are brought up to date, so those two engines' figures will step at this release.

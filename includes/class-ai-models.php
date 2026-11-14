@@ -13,7 +13,9 @@
  *     default, so a small `max_tokens` is spent before any text is written.
  *   - GPT-6 rejects `reasoning_effort: minimal`; its floor is `none`.
  *   - Gemini 3.x ignores `thinkingBudget`; 3.7/3.8 reject `thinkingLevel:
- *     minimal` and take `low`. Gemini 2.5 is closed to accounts that have not
+ *     minimal` and take `low`. Gemini 4 (Hydrogen) rejects both `minimal`
+ *     and `thinkingBudget` with a 400, takes low…xhigh, and ignores
+ *     temperature. Gemini 2.5 is closed to accounts that have not
  *     already used it, so it cannot be a default for a new install.
  *
  * Upgrades are gentle: a site that already had a key for a provider is pinned
@@ -91,6 +93,7 @@ final class TWTAEO_AI_Models {
 				'gemini-3.6-flash'      => __( 'Gemini 3.6 Flash — balanced (recommended)', 'twt-aeo-ultimate' ),
 				'gemini-3.5-flash-lite' => __( 'Gemini 3.5 Flash-Lite — lowest cost', 'twt-aeo-ultimate' ),
 				'gemini-3.8-flash'      => __( 'Gemini 3.8 Flash — newest, most capable Flash', 'twt-aeo-ultimate' ),
+				'gemini-4-hydrogen'     => __( 'Gemini 4 Hydrogen — Google’s default model since November 2026, higher cost', 'twt-aeo-ultimate' ),
 				'gemini-3.7-flash'      => __( 'Gemini 3.7 Flash', 'twt-aeo-ultimate' ),
 				'gemini-3.5-flash'      => __( 'Gemini 3.5 Flash', 'twt-aeo-ultimate' ),
 				'gemini-2.5-flash'      => __( 'Gemini 2.5 Flash — legacy; only for accounts already using it', 'twt-aeo-ultimate' ),
@@ -323,8 +326,9 @@ final class TWTAEO_AI_Models {
 	 * Gemini thinking level to request, or null for the 2.x family, which is
 	 * controlled by thinkingBudget instead.
 	 *
-	 * 3.5, 3.6 and the Flash-Lite line accept "minimal". 3.7, 3.8, Pro, and
-	 * anything newer this build has not seen take "low" as their floor.
+	 * 3.5, 3.6 and the Flash-Lite line accept "minimal". 3.7, 3.8, Pro, Gemini 4
+	 * (Hydrogen, which returns 400 for "minimal"), and anything newer this
+	 * build has not seen take "low" as their floor.
 	 *
 	 * @param string $model
 	 * @return string|null

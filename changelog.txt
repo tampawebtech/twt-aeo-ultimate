@@ -1,6 +1,13 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.36.1 =
+
+* **Changed: Gemini probe model is Gemini 4 Hydrogen at every rung** (`includes/ai-visibility/class-visibility-types.php`). Google released `gemini-4-hydrogen` on 2026-11-12 as the default across its products. `MODELS['gemini']` moves `gemini-3.5-flash-lite` -> `gemini-4-hydrogen`, the `MODELS_PAID['gemini']` entry (`gemini-3.8-flash`) is removed, and `gemini` leaves `EFFORT_DIAL`: Hydrogen already thinks at HIGH by default, so a paid rung would repeat the free request. Gemini is therefore asked once per question. `dial_up()` now also requires `EFFORT_DIAL` membership. Steps Gemini's trend line; the `model` column marks it.
+* `GEMINI_MAX_TOKENS` (8192) replaces the shared 4000 cap for Gemini probes, because Hydrogen's default HIGH thinking counts against `maxOutputTokens`.
+* **Fixed: throttled Claude checks returned 400.** Claude Haiku 4.5 rejects `output_config.effort`; `anthropic_effort()` returns null for `haiku-4` models and the field is omitted.
+* `TWTAEO_AI_Models`: `gemini-4-hydrogen` added to the Gemini choices (thinking floor `low`; Gemini 4 rejects `minimal` and `thinkingBudget`). `TWTAEO_AI_Client`'s grounding fallback to 2.5 Flash now matches `gemini-[3-9]`, not only `gemini-3`.
+
 = 2.36.0 =
 
 * **New: AI Visibility measures at the plan tier a buyer is on** (`includes/ai-visibility/class-visibility-tier.php`). Three rungs: `paid` (a paid plan's default), `free` (a free plan inside its quota, and byte-for-byte what every earlier run sent) and `throttled` (a free plan past its quota, dropped to a smaller model). A site's MARKET -- `dtc` or `b2b` -- decides which rungs are asked, and a buyer persona may carry its own market, which outranks the site's. Markets are asked for, never inferred.

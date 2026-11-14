@@ -37,8 +37,8 @@ class TWTAEO_AI_Client {
 	const MAX_INLINE_IMAGE_BYTES = 3500000;
 	const PERPLEXITY_ENDPOINT = 'https://api.perplexity.ai/v1/agent';
 
-	// Set when a grounded Gemini 3 call fails for tier/entitlement reasons —
-	// Search grounding on Gemini 3 needs a paid-tier key, while gemini-2.5-flash
+	// Set when a grounded Gemini 3+ call fails for tier/entitlement reasons —
+	// Search grounding on Gemini 3 and 4 needs a paid-tier key, while gemini-2.5-flash
 	// still grounds on the free tier. Routes later grounded calls straight to
 	// the 2.5 fallback for a day instead of re-failing on 3.x first.
 	const GROUNDING_FALLBACK_FLAG  = 'twtaeo_gemini3_grounding_fallback';
@@ -356,7 +356,7 @@ class TWTAEO_AI_Client {
 		// fallback model instead of re-failing first.
 		if ( ! empty( $opts['grounding'] )
 			&& empty( $opts['_grounding_retry'] )
-			&& 0 === strpos( $model, 'gemini-3' )
+			&& preg_match( '/^gemini-[3-9]/', $model )
 			&& get_transient( self::GROUNDING_FALLBACK_FLAG ) ) {
 			$model = self::GROUNDING_FALLBACK_MODEL;
 		}
@@ -430,7 +430,7 @@ class TWTAEO_AI_Client {
 			// only: they may just be a rate-limit burst.
 			if ( ! empty( $opts['grounding'] )
 				&& empty( $opts['_grounding_retry'] )
-				&& 0 === strpos( $model, 'gemini-3' )
+				&& preg_match( '/^gemini-[3-9]/', $model )
 				&& in_array( (int) $code, array( 400, 403, 429 ), true ) ) {
 				$opts['model']            = self::GROUNDING_FALLBACK_MODEL;
 				$opts['_grounding_retry'] = true;

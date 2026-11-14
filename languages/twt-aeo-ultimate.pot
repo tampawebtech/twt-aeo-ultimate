@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: TWT AEO Ultimate 2.35.1\n"
+"Project-Id-Version: TWT AEO Ultimate 2.36.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/twt-aeo-ultimate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-10T00:55:38+00:00\n"
+"POT-Creation-Date: 2026-11-14T15:28:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: twt-aeo-ultimate\n"
@@ -55,7 +55,7 @@ msgid "Running…"
 msgstr ""
 
 #: admin/class-admin-assets.php:94
-#: admin/class-admin-assets.php:327
+#: admin/class-admin-assets.php:331
 #: admin/pages/class-page-faq-detector.php:290
 #: admin/pages/class-page-image-seo.php:240
 #: admin/pages/class-page-schema-detector.php:393
@@ -186,7 +186,7 @@ msgid "last:"
 msgstr ""
 
 #: admin/class-admin-assets.php:299
-#: admin/class-admin-assets.php:359
+#: admin/class-admin-assets.php:372
 #: admin/pages/class-page-command-center.php:2928
 #: admin/pages/class-page-faq-detector.php:338
 #: admin/pages/class-page-image-seo.php:345
@@ -260,7 +260,7 @@ msgid "Too many network failures in a row — the run is saved; resume it any ti
 msgstr ""
 
 #: admin/class-admin-assets.php:315
-#: admin/class-admin-assets.php:366
+#: admin/class-admin-assets.php:379
 msgid "Something went wrong."
 msgstr ""
 
@@ -275,44 +275,56 @@ msgstr ""
 
 #. translators: %d: number of days this run needs at the current daily cap.
 #: admin/class-admin-assets.php:318
-#: admin/pages/class-page-ai-visibility.php:924
+#: admin/pages/class-page-ai-visibility.php:960
 msgid "— (cap is 0)"
 msgstr ""
 
-#: admin/class-admin-assets.php:319
-#: admin/pages/class-page-ai-visibility.php:922
+#. translators: %d: total of the ticked plan-tier shares, as a percentage.
+#: admin/class-admin-assets.php:320
+#, php-format
+msgid "Ticked shares total %d%."
+msgstr ""
+
+#. translators: %d: total of the ticked plan-tier shares, as a percentage.
+#: admin/class-admin-assets.php:322
+#, php-format
+msgid "Ticked shares total %d% — scaled to 100% when the combined figure is worked out."
+msgstr ""
+
+#: admin/class-admin-assets.php:323
+#: admin/pages/class-page-ai-visibility.php:958
 msgid "fits in"
 msgstr ""
 
 #. translators: 1: enabled question count, 2: total question count.
-#: admin/class-admin-assets.php:321
+#: admin/class-admin-assets.php:325
 #, php-format
 msgid "%1$s of %2$s questions enabled."
 msgstr ""
 
-#: admin/class-admin-assets.php:322
+#: admin/class-admin-assets.php:326
 msgid "Not saved — these would not match anything:"
 msgstr ""
 
-#: admin/class-admin-assets.php:323
+#: admin/class-admin-assets.php:327
 msgid "Buyer personas were suggested from your site — pick one under “Ask as” for your next run."
 msgstr ""
 
-#: admin/class-admin-assets.php:324
+#: admin/class-admin-assets.php:328
 msgid "Adding it and re-scoring your runs…"
 msgstr ""
 
-#: admin/class-admin-assets.php:325
+#: admin/class-admin-assets.php:329
 msgid "Counted as you."
 msgstr ""
 
-#: admin/class-admin-assets.php:326
+#: admin/class-admin-assets.php:330
 msgid "Not you — we will not ask again."
 msgstr ""
 
-#: admin/class-admin-assets.php:328
+#: admin/class-admin-assets.php:332
 #: admin/class-publish-ready-metabox.php:195
-#: admin/pages/class-page-ai-visibility.php:1109
+#: admin/pages/class-page-ai-visibility.php:1264
 #: admin/pages/class-page-command-center.php:1734
 #: admin/pages/class-page-contact-detector.php:183
 #: admin/pages/class-page-dashboard.php:584
@@ -333,36 +345,56 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: admin/class-admin-assets.php:329
+#: admin/class-admin-assets.php:333
 msgid "Changed — click “Save question set” to keep it."
 msgstr ""
 
-#: admin/class-admin-assets.php:360
+#: admin/class-admin-assets.php:366
+#: admin/pages/class-page-ai-visibility.php:722
+msgid "Site default"
+msgstr ""
+
+#: admin/class-admin-assets.php:367
+#: admin/pages/class-page-ai-visibility.php:723
+msgid "Consumer"
+msgstr ""
+
+#: admin/class-admin-assets.php:368
+#: admin/pages/class-page-ai-visibility.php:724
+msgid "Business"
+msgstr ""
+
+#: admin/class-admin-assets.php:371
+#: admin/pages/class-page-ai-visibility.php:721
+msgid "Who this buyer is"
+msgstr ""
+
+#: admin/class-admin-assets.php:373
 msgid "Reading your main pages and asking your AI provider…"
 msgstr ""
 
-#: admin/class-admin-assets.php:361
-#: admin/pages/class-page-ai-visibility.php:718
+#: admin/class-admin-assets.php:374
+#: admin/pages/class-page-ai-visibility.php:719
 msgid "suggested from your site"
 msgstr ""
 
-#: admin/class-admin-assets.php:362
-#: admin/pages/class-page-ai-visibility.php:717
+#: admin/class-admin-assets.php:375
+#: admin/pages/class-page-ai-visibility.php:718
 msgid "Click to edit"
 msgstr ""
 
 #. translators: %s: persona label.
-#: admin/class-admin-assets.php:364
-#: admin/pages/class-page-ai-visibility.php:720
+#: admin/class-admin-assets.php:377
+#: admin/pages/class-page-ai-visibility.php:727
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: admin/class-admin-assets.php:365
+#: admin/class-admin-assets.php:378
 msgid "That’s the maximum — remove one to add another."
 msgstr ""
 
-#: admin/class-admin-assets.php:390
+#: admin/class-admin-assets.php:403
 #: admin/class-hub-metabox.php:138
 #: admin/class-hub-metabox.php:149
 #: admin/pages/class-page-ai-ready.php:85
@@ -380,7 +412,7 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: admin/class-admin-assets.php:391
+#: admin/class-admin-assets.php:404
 #: admin/class-hub-metabox.php:53
 #: admin/pages/class-page-claude.php:391
 #: admin/pages/class-page-diagnostics.php:75
@@ -390,7 +422,7 @@ msgstr ""
 msgid "Copied!"
 msgstr ""
 
-#: admin/class-admin-assets.php:392
+#: admin/class-admin-assets.php:405
 #: admin/pages/class-page-command-center.php:893
 #: admin/pages/class-page-command-center.php:1050
 #: admin/pages/class-page-command-center.php:1297
@@ -400,11 +432,11 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
-#: admin/class-admin-assets.php:393
+#: admin/class-admin-assets.php:406
 msgid "Disconnecting…"
 msgstr ""
 
-#: admin/class-admin-assets.php:394
+#: admin/class-admin-assets.php:407
 msgid "Disconnect {service}? Your stored credentials will be removed."
 msgstr ""
 
@@ -464,7 +496,7 @@ msgstr ""
 #: admin/class-admin-menu.php:163
 #: admin/class-admin-menu.php:164
 #: admin/class-video-help.php:74
-#: admin/pages/class-page-ai-visibility.php:2789
+#: admin/pages/class-page-ai-visibility.php:3072
 #: admin/pages/class-page-command-center.php:66
 #: admin/pages/class-page-setup-wizard.php:870
 msgid "Command Center"
@@ -517,7 +549,7 @@ msgstr ""
 
 #: admin/class-admin-menu.php:254
 #: admin/class-admin-menu.php:255
-#: admin/pages/class-page-ai-visibility.php:2787
+#: admin/pages/class-page-ai-visibility.php:3070
 #: admin/pages/class-page-smart-collections.php:88
 #: admin/pages/class-page-woocommerce-detector.php:147
 msgid "Smart Collections"
@@ -973,7 +1005,7 @@ msgid "PR Bridge — Review & Edit"
 msgstr ""
 
 #: admin/class-pr-metabox.php:226
-#: admin/class-video-help.php:151
+#: admin/class-video-help.php:160
 #: admin/pages/class-page-command-center.php:2671
 #: admin/pages/class-page-not-indexed.php:207
 #: admin/pages/class-page-smart-collections.php:858
@@ -1218,33 +1250,41 @@ msgstr ""
 msgid "Google Analytics, Search Console and Bing in one place, with AI crawler access, page speed and index status."
 msgstr ""
 
-#: admin/class-video-help.php:146
+#: admin/class-video-help.php:80
+msgid "Ask your AI agent"
+msgstr ""
+
+#: admin/class-video-help.php:81
+msgid "Connecting the MCP connector to Claude Code, Cursor or any other agent, and asking it which AI engines cite you."
+msgstr ""
+
+#: admin/class-video-help.php:155
 msgid "Video help for this screen"
 msgstr ""
 
-#: admin/class-video-help.php:147
+#: admin/class-video-help.php:156
 msgid "Tutorial for this screen"
 msgid_plural "Tutorials for this screen"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-video-help.php:148
+#: admin/class-video-help.php:157
 msgid "Play video"
 msgstr ""
 
-#: admin/class-video-help.php:149
+#: admin/class-video-help.php:158
 msgid "Read the guide"
 msgstr ""
 
-#: admin/class-video-help.php:150
+#: admin/class-video-help.php:159
 msgid "Open on YouTube"
 msgstr ""
 
-#: admin/class-video-help.php:152
+#: admin/class-video-help.php:161
 msgid "The video plays from YouTube (youtube-nocookie.com). Nothing is loaded from YouTube until you press Play."
 msgstr ""
 
-#: admin/class-video-help.php:153
+#: admin/class-video-help.php:162
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -1928,7 +1968,7 @@ msgstr ""
 
 #: admin/pages/class-page-ai-ready.php:939
 #: admin/pages/class-page-ai-visibility.php:551
-#: admin/pages/class-page-ai-visibility.php:845
+#: admin/pages/class-page-ai-visibility.php:875
 #: admin/pages/class-page-command-center.php:3163
 #: admin/pages/class-page-command-center.php:3261
 #: includes/class-visibility.php:540
@@ -2351,6 +2391,7 @@ msgid "Open report ↗"
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:480
+#: admin/pages/class-page-ai-visibility.php:2644
 #: admin/pages/class-page-index-now.php:197
 msgid "Engines"
 msgstr ""
@@ -2376,7 +2417,7 @@ msgid "add it in Settings"
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:506
-#: admin/pages/class-page-ai-visibility.php:1063
+#: admin/pages/class-page-ai-visibility.php:1218
 msgid "optional"
 msgstr ""
 
@@ -2389,7 +2430,7 @@ msgid "A key on file means we can ask that engine. Whether that key’s tier all
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:541
-#: admin/pages/class-page-ai-visibility.php:2781
+#: admin/pages/class-page-ai-visibility.php:3064
 msgid "What counts as you"
 msgstr ""
 
@@ -2516,74 +2557,78 @@ msgstr ""
 msgid "— edit it in either place."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:723
+#: admin/pages/class-page-ai-visibility.php:730
 msgid "Add a buyer persona"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:723
+#: admin/pages/class-page-ai-visibility.php:730
 msgid "Type a persona and press Enter — e.g. machine shop owner"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:726
+#: admin/pages/class-page-ai-visibility.php:733
 msgid "Enter or a comma adds one; paste a comma-separated list to add several. Click a persona to edit it. Up to 10 — each run is asked as one of them."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:729
+#: admin/pages/class-page-ai-visibility.php:734
+msgid "Consumers and business buyers pay for AI at very different rates, so each persona is weighted with its own spread of plans. That is an estimate about a group, never a claim about one person’s subscription. “Site default” follows the choice on the AI Visibility page."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:737
 msgid "Save personas"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:731
+#: admin/pages/class-page-ai-visibility.php:739
 msgid "Suggest personas from my site"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:750
+#: admin/pages/class-page-ai-visibility.php:758
 msgid "your Local Pack address"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:751
+#: admin/pages/class-page-ai-visibility.php:759
 msgid "your store country"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:752
+#: admin/pages/class-page-ai-visibility.php:760
 msgid "your site language"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:769
+#: admin/pages/class-page-ai-visibility.php:777
 msgid "Search from"
 msgstr ""
 
 #. translators: 1: a place, 2: where it came from, e.g. "your Local Pack address".
-#: admin/pages/class-page-ai-visibility.php:775
+#: admin/pages/class-page-ai-visibility.php:783
 #, php-format
 msgid "Automatic: %1$s (%2$s)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:779
+#: admin/pages/class-page-ai-visibility.php:787
 msgid "No location"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:780
+#: admin/pages/class-page-ai-visibility.php:788
 msgid "English-speaking markets"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:787
+#: admin/pages/class-page-ai-visibility.php:795
 msgid "All countries"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:794
-#: admin/pages/class-page-ai-visibility.php:795
+#: admin/pages/class-page-ai-visibility.php:802
+#: admin/pages/class-page-ai-visibility.php:803
 msgid "State or region"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:795
+#: admin/pages/class-page-ai-visibility.php:803
 msgid "State or region (optional)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:796
+#: admin/pages/class-page-ai-visibility.php:804
 msgid "City (optional)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:796
+#: admin/pages/class-page-ai-visibility.php:804
 #: admin/pages/class-page-local-pack.php:238
 #: admin/pages/class-page-local-pack.php:727
 #: admin/pages/class-page-schema-detector.php:964
@@ -2591,141 +2636,215 @@ msgstr ""
 msgid "City"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:798
+#: admin/pages/class-page-ai-visibility.php:806
 msgid "The consumer apps know roughly where the person asking is, and search results change with it. Without a location, a check searches from wherever the provider's servers are. Automatic uses your business's own location; one location per run, so to see several markets or branches, run once for each. Claude, ChatGPT, Perplexity, DeepSeek and Muse search from the location; Gemini, Grok and Le Chat have no search location in their APIs, so they are only told where the user is."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:846
+#: admin/pages/class-page-ai-visibility.php:876
 msgid "Per brand"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:847
+#: admin/pages/class-page-ai-visibility.php:877
 msgid "Per category"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:848
+#: admin/pages/class-page-ai-visibility.php:878
 msgid "Per product type"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:849
+#: admin/pages/class-page-ai-visibility.php:879
 msgid "Per product"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:850
+#: admin/pages/class-page-ai-visibility.php:880
 msgid "Per post"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:856
+#: admin/pages/class-page-ai-visibility.php:886
 msgid "Allocation — how many questions, where"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:857
+#: admin/pages/class-page-ai-visibility.php:887
 msgid "You see the size of a run before anything is spent"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:868
+#: admin/pages/class-page-ai-visibility.php:898
 msgid "Questions per item at each level. The bar shows where a run’s questions go; the line under it is the arithmetic."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:900
+#: admin/pages/class-page-ai-visibility.php:930
 msgid "no key"
 msgstr ""
 
 #. translators: 1: questions, 2: engines, 3: checks
-#: admin/pages/class-page-ai-visibility.php:913
+#: admin/pages/class-page-ai-visibility.php:947
+#, php-format
+msgid "%1$s questions × %2$s engines, across your plan tiers = %3$s checks"
+msgstr ""
+
+#. translators: 1: questions, 2: engines, 3: checks
+#: admin/pages/class-page-ai-visibility.php:949
 #, php-format
 msgid "%1$s questions × %2$s engines = %3$s checks"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:920
+#: admin/pages/class-page-ai-visibility.php:956
 msgid "today’s cap"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:921
+#: admin/pages/class-page-ai-visibility.php:957
 msgid "used"
 msgstr ""
 
 #. translators: %d: number of days this run needs at the current daily cap.
-#: admin/pages/class-page-ai-visibility.php:924
+#: admin/pages/class-page-ai-visibility.php:960
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-ai-visibility.php:928
-msgid "Cap, X handle and alternate hosts"
+#: admin/pages/class-page-ai-visibility.php:966
+msgid "Are you measuring the AI your customers actually use?"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:930
-msgid "Daily cap (checks per day)"
-msgstr ""
-
-#: admin/pages/class-page-ai-visibility.php:933
-msgid "X (Twitter) handle"
-msgstr ""
-
-#: admin/pages/class-page-ai-visibility.php:936
-msgid "Alternate hosts that are also you (comma-separated)"
-msgstr ""
-
-#: admin/pages/class-page-ai-visibility.php:943
-msgid "Save allocation"
-msgstr ""
-
-#: admin/pages/class-page-ai-visibility.php:970
-msgid "Questions"
+#: admin/pages/class-page-ai-visibility.php:968
+msgid "Free, paid and out-of-quota accounts can be answered by different models — or by the same model allowed to think longer — and that changes which sources get cited. Pick how your audience is likely to be using AI, and each configuration is asked separately so you can see how often each one cites you."
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:971
+msgid "This decides which configurations are tested and how the combined figure is weighted. It cannot tell which plan any individual customer is on — no API can."
+msgstr ""
+
+#. translators: %s: plan tier name
+#: admin/pages/class-page-ai-visibility.php:992
+#, php-format
+msgid "Share of this audience on %s"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1000
+msgid "A tier is only asked of an engine where it genuinely changes the request — a known smaller model, or a reasoning dial we can set. Everywhere else the engine is asked once, so your daily cap is never spent on a duplicate answer."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1003
+msgid "The percentages are an estimate of how your buyers split across plans — nothing here can see anybody’s subscription. Each plan is still reported on its own line; the shares only add one combined figure beside them."
+msgstr ""
+
+#. translators: %s: date the owner last saved their audience shares.
+#: admin/pages/class-page-ai-visibility.php:1011
+#, php-format
+msgid "Source: your own estimate, saved %s."
+msgstr ""
+
+#. translators: %s: date the shipped estimates were researched.
+#: admin/pages/class-page-ai-visibility.php:1017
+#, php-format
+msgid "Source: starting estimates shipped with the plugin, researched %s — not measured from your own buyers."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1023
+msgid "Worth revisiting monthly: the plans and their default models move."
+msgstr ""
+
+#. translators: %s: the baseline plan tier's name
+#: admin/pages/class-page-ai-visibility.php:1030
+#, php-format
+msgid "%s is always asked — it is the one row every engine has, and what every figure recorded before plan tiers existed describes."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1036
+msgid "Exactly what each plan asks for"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1038
+msgid "These are API calls chosen to resemble what each kind of account meets in the consumer app — an approximation of it, not the app itself. Where a plan changes nothing we can set, the engine is asked once and that answer stands for every plan."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1043
+#: admin/pages/class-page-ai-visibility.php:2340
+#: admin/pages/class-page-index-now.php:297
+msgid "Engine"
+msgstr ""
+
+#. translators: %s: the baseline plan tier's name.
+#: admin/pages/class-page-ai-visibility.php:1062
+#, php-format
+msgid "same as %s"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1083
+msgid "Cap, X handle and alternate hosts"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1085
+msgid "Daily cap (checks per day)"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1088
+msgid "X (Twitter) handle"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1091
+msgid "Alternate hosts that are also you (comma-separated)"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1098
+msgid "Save allocation"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1125
+msgid "Questions"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:1126
 msgid "Nothing is asked that you have not seen here first"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:974
+#: admin/pages/class-page-ai-visibility.php:1129
 msgid "Questions are filled from templates using data we already hold — site name, policies, categories, product types, products and their variants, posts — so runs stay comparable week to week and engine to engine. Building the list reads your catalogue and spends nothing. Untick anything you do not want asked, click Edit to reword a question, or add your own questions at the top of the list."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:976
+#: admin/pages/class-page-ai-visibility.php:1131
 msgid "Rebuild from templates"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:976
+#: admin/pages/class-page-ai-visibility.php:1131
 msgid "Build the question list"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:978
+#: admin/pages/class-page-ai-visibility.php:1133
 msgid "Post titles dropped into templates can read clumsily. This sends the post questions to your enrichment AI provider (the one behind meta descriptions) and keeps the natural rewrites — a few cheap calls, nothing web-searched, nothing run."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:978
+#: admin/pages/class-page-ai-visibility.php:1133
 msgid "Polish awkward questions with AI"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:979
+#: admin/pages/class-page-ai-visibility.php:1134
 msgid "Reset to templates"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:988
+#: admin/pages/class-page-ai-visibility.php:1143
 msgid "No question set yet — build one from the templates above. A run without a saved set uses the templates for the saved allocation."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1031
+#: admin/pages/class-page-ai-visibility.php:1186
 msgid "No questions for this allocation."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1032
+#: admin/pages/class-page-ai-visibility.php:1187
 msgid "Raise a number in the allocation above, or add categories, product types, products or posts for the templates to fill from."
 msgstr ""
 
 #. translators: %d: number of questions the site owner wrote.
-#: admin/pages/class-page-ai-visibility.php:1040
+#: admin/pages/class-page-ai-visibility.php:1195
 #, php-format
 msgid "%d your own"
 msgstr ""
 
 #. translators: %d: number of questions.
-#: admin/pages/class-page-ai-visibility.php:1052
-#: admin/pages/class-page-ai-visibility.php:1089
+#: admin/pages/class-page-ai-visibility.php:1207
+#: admin/pages/class-page-ai-visibility.php:1244
 #, php-format
 msgid "%d question"
 msgid_plural "%d questions"
@@ -2733,133 +2852,133 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions ticked to be asked.
-#: admin/pages/class-page-ai-visibility.php:1055
+#: admin/pages/class-page-ai-visibility.php:1210
 msgid "all enabled"
 msgstr ""
 
 #. translators: %d: number of questions ticked to be asked.
-#: admin/pages/class-page-ai-visibility.php:1055
+#: admin/pages/class-page-ai-visibility.php:1210
 #, php-format
 msgid "%d enabled"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1057
+#: admin/pages/class-page-ai-visibility.php:1212
 msgid "Expand to review"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1057
+#: admin/pages/class-page-ai-visibility.php:1212
 msgid "Hide the list"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1062
+#: admin/pages/class-page-ai-visibility.php:1217
 msgid "Your own questions"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1065
+#: admin/pages/class-page-ai-visibility.php:1220
 msgid "Your own questions, one per line"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1066
+#: admin/pages/class-page-ai-visibility.php:1221
 msgid ""
 "Where can I buy handmade leather wallets online?\n"
 "Is Example Co worth the price?"
 msgstr ""
 
 #. translators: %d: maximum number of questions.
-#: admin/pages/class-page-ai-visibility.php:1071
+#: admin/pages/class-page-ai-visibility.php:1226
 #, php-format
 msgid "One question per line, written the way a customer would ask it. These are asked on every run, on top of the counts above, and kept when you rebuild from templates. Delete a line to stop asking it. Up to %d."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1076
-#: admin/pages/class-page-ai-visibility.php:1122
+#: admin/pages/class-page-ai-visibility.php:1231
+#: admin/pages/class-page-ai-visibility.php:1277
 msgid "Save question set"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1090
+#: admin/pages/class-page-ai-visibility.php:1245
 msgid "Show"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1090
+#: admin/pages/class-page-ai-visibility.php:1245
 msgid "Hide"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1110
+#: admin/pages/class-page-ai-visibility.php:1265
 msgid "Use the original wording"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1114
+#: admin/pages/class-page-ai-visibility.php:1269
 msgid "we know the answer:"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1146
-#: admin/pages/class-page-ai-visibility.php:1394
+#: admin/pages/class-page-ai-visibility.php:1301
+#: admin/pages/class-page-ai-visibility.php:1560
 msgid "Run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1147
+#: admin/pages/class-page-ai-visibility.php:1302
 msgid "One check at a time, here or in the background"
 msgstr ""
 
 #. translators: 1: checks, 2: questions, 3: engines, 4: runs kept
-#: admin/pages/class-page-ai-visibility.php:1154
+#: admin/pages/class-page-ai-visibility.php:1309
 #, php-format
 msgid "Runs %1$s checks (%2$s questions × %3$s engines), one at a time. The last %4$d runs are kept."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1164
+#: admin/pages/class-page-ai-visibility.php:1319
 msgid "Add an AI key first."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1165
+#: admin/pages/class-page-ai-visibility.php:1320
 msgid "Every check runs on your own key."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1166
+#: admin/pages/class-page-ai-visibility.php:1321
 msgid "Add a Claude, OpenAI, Gemini or Perplexity key in Settings"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1167
+#: admin/pages/class-page-ai-visibility.php:1322
 msgid "and come back."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1172
+#: admin/pages/class-page-ai-visibility.php:1327
 msgid "Ask as"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1174
+#: admin/pages/class-page-ai-visibility.php:1329
 msgid "Nobody in particular (baseline)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1179
+#: admin/pages/class-page-ai-visibility.php:1334
 msgid "One persona per run, so its numbers compare like with like. To see each buyer, run once per persona — each run costs the same number of checks."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1184
+#: admin/pages/class-page-ai-visibility.php:1339
 msgid "Follow the conversation"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1186
+#: admin/pages/class-page-ai-visibility.php:1341
 msgid "Off — first answers only"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1187
+#: admin/pages/class-page-ai-visibility.php:1342
 msgid "1 follow-up turn"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1188
+#: admin/pages/class-page-ai-visibility.php:1343
 msgid "2 follow-up turns"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1190
+#: admin/pages/class-page-ai-visibility.php:1345
 msgid "After each answer, ask the engine the top follow-up question it predicted, in the same conversation — the way a buyer keeps going in the app — and record whether you are cited at that step too. Each turn is another searched check on your key and counts toward your daily cap, so one turn can up to double a run. Follow-up turns are shown beside the first answers and never mixed into the numbers above."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1193
+#: admin/pages/class-page-ai-visibility.php:1348
 msgid "Start run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1194
+#: admin/pages/class-page-ai-visibility.php:1349
 #: admin/pages/class-page-dashboard.php:197
 #: admin/pages/class-page-image-seo.php:99
 #: admin/pages/class-page-image-seo.php:283
@@ -2869,57 +2988,57 @@ msgid "Stop"
 msgstr ""
 
 #. translators: 1: date, 2: cursor, 3: total
-#: admin/pages/class-page-ai-visibility.php:1200
+#: admin/pages/class-page-ai-visibility.php:1355
 #, php-format
 msgid "Resume the %1$s run (%2$d/%3$d)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1211
+#: admin/pages/class-page-ai-visibility.php:1366
 msgid "You can close this page mid-run — a background worker picks the run up from where it stopped and finishes it. It rides WordPress cron, so progress between visits depends on your site getting traffic; keeping this page open is always the fastest way through a run."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1227
+#: admin/pages/class-page-ai-visibility.php:1382
 msgid "Results"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1228
+#: admin/pages/class-page-ai-visibility.php:1383
 msgid "Presence and citations, per engine, per question"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1232
+#: admin/pages/class-page-ai-visibility.php:1387
 msgid "No runs yet. Results for each run appear here: cited and named share per engine, who was cited instead, and every question with what each engine said."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1233
+#: admin/pages/class-page-ai-visibility.php:1388
 msgid "Load sample data"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1235
+#: admin/pages/class-page-ai-visibility.php:1390
 msgid "Sample data is fabricated from your real categories, products and posts so you can see the board before a key is spent. It is labelled as sample everywhere, kept out of trends, and removed with one click. Your own-site citations in it carry the tags the assistants really add —"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1237
+#: admin/pages/class-page-ai-visibility.php:1392
 msgid "— which is what an AI referral looks like in your analytics."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1386
+#: admin/pages/class-page-ai-visibility.php:1552
 msgid "Sample data — not real answers."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1387
+#: admin/pages/class-page-ai-visibility.php:1553
 msgid "Everything below is fabricated from your catalogue to show what a run looks like. No assistant was asked anything. It never enters a trend. Remove it before reading anything into the numbers."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1388
+#: admin/pages/class-page-ai-visibility.php:1554
 msgid "Remove sample data"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1404
+#: admin/pages/class-page-ai-visibility.php:1570
 msgid "SAMPLE"
 msgstr ""
 
 #. translators: %d: number of checks recorded in that run.
-#: admin/pages/class-page-ai-visibility.php:1407
+#: admin/pages/class-page-ai-visibility.php:1573
 #, php-format
 msgid "%d check"
 msgid_plural "%d checks"
@@ -2927,7 +3046,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: follow-up checks asked after the first answers (journey mode).
-#: admin/pages/class-page-ai-visibility.php:1409
+#: admin/pages/class-page-ai-visibility.php:1575
 #, php-format
 msgid "%d follow-up turn"
 msgid_plural "%d follow-up turns"
@@ -2935,84 +3054,86 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: persona the run was asked as.
-#: admin/pages/class-page-ai-visibility.php:1412
+#: admin/pages/class-page-ai-visibility.php:1578
 #, php-format
 msgid "as %s"
 msgstr ""
 
 #. translators: %s: where the run searched from, e.g. "Tampa, Florida, United States".
-#: admin/pages/class-page-ai-visibility.php:1414
+#: admin/pages/class-page-ai-visibility.php:1580
 #, php-format
 msgid "from %s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1437
+#: admin/pages/class-page-ai-visibility.php:1603
 msgid "Export CSV"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1438
+#: admin/pages/class-page-ai-visibility.php:1604
 msgid "This run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1439
+#: admin/pages/class-page-ai-visibility.php:1605
 msgid "All kept runs"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1440
+#: admin/pages/class-page-ai-visibility.php:1606
 msgid "One row per question asked, each followed by the follow-up questions that engine predicted — with the persona, the verdict, the full answer and pattern columns (brand and subject position, model numbers, place, hiring or how-to). Every row names the site and business type, so exports from several sites stack into one sheet. Follow-ups are each engine’s prediction, not questions real users typed."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1447
-#: admin/pages/class-page-ai-visibility.php:2035
+#: admin/pages/class-page-ai-visibility.php:1613
+#: admin/pages/class-page-ai-visibility.php:2202
+#: admin/pages/class-page-ai-visibility.php:2642
 msgid "Cited"
 msgstr ""
 
 #. translators: %s: number of answered checks in this run.
-#: admin/pages/class-page-ai-visibility.php:1451
+#: admin/pages/class-page-ai-visibility.php:1617
 #, php-format
 msgid "of answered checks (%s in this run)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1452
-#: admin/pages/class-page-ai-visibility.php:1460
-#: admin/pages/class-page-ai-visibility.php:1470
+#: admin/pages/class-page-ai-visibility.php:1618
+#: admin/pages/class-page-ai-visibility.php:1626
+#: admin/pages/class-page-ai-visibility.php:1636
 msgid "vs previous run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1456
-#: admin/pages/class-page-ai-visibility.php:2036
+#: admin/pages/class-page-ai-visibility.php:1622
+#: admin/pages/class-page-ai-visibility.php:2203
+#: admin/pages/class-page-ai-visibility.php:2643
 msgid "Named"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1459
+#: admin/pages/class-page-ai-visibility.php:1625
 msgid "of answered checks, cited included"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1464
+#: admin/pages/class-page-ai-visibility.php:1630
 msgid "Wrong answers"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1467
+#: admin/pages/class-page-ai-visibility.php:1633
 msgid "contradict a fact you publish"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1481
+#: admin/pages/class-page-ai-visibility.php:1648
 msgid "no answers"
 msgstr ""
 
 #. translators: 1: cited percentage, 2: named percentage.
-#: admin/pages/class-page-ai-visibility.php:1484
+#: admin/pages/class-page-ai-visibility.php:1651
 #, php-format
 msgid "cited %1$d%% · named %2$d%%"
 msgstr ""
 
 #. translators: 1: answers with no sources, 2: answers.
-#: admin/pages/class-page-ai-visibility.php:1487
+#: admin/pages/class-page-ai-visibility.php:1654
 msgid "Answers that linked to no one. Not cited there means no one was cited in your place, not that a competitor won."
 msgstr ""
 
 #. translators: 1: answers with no sources, 2: answers.
-#: admin/pages/class-page-ai-visibility.php:1487
+#: admin/pages/class-page-ai-visibility.php:1654
 #, php-format
 msgid "%1$d of %2$d answer gave no sources"
 msgid_plural "%1$d of %2$d answers gave no sources"
@@ -3020,7 +3141,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of answers that contradicted a fact you publish.
-#: admin/pages/class-page-ai-visibility.php:1491
+#: admin/pages/class-page-ai-visibility.php:1658
 #, php-format
 msgid "%d wrong"
 msgid_plural "%d wrong"
@@ -3028,63 +3149,63 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of checks where no answer was recorded.
-#: admin/pages/class-page-ai-visibility.php:1493
+#: admin/pages/class-page-ai-visibility.php:1660
 #, php-format
 msgid "%d unavailable"
 msgstr ""
 
 #. translators: 1: run start date, 2: run status.
-#: admin/pages/class-page-ai-visibility.php:1500
+#: admin/pages/class-page-ai-visibility.php:1667
 #, php-format
 msgid "Run started %1$s · %2$s"
 msgstr ""
 
 #. translators: %s: persona the run was asked as.
-#: admin/pages/class-page-ai-visibility.php:1503
+#: admin/pages/class-page-ai-visibility.php:1670
 #, php-format
 msgid "asked as %s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1505
+#: admin/pages/class-page-ai-visibility.php:1672
 msgid "asked as nobody in particular"
 msgstr ""
 
 #. translators: %s: where the run searched from.
-#: admin/pages/class-page-ai-visibility.php:1509
+#: admin/pages/class-page-ai-visibility.php:1676
 #, php-format
 msgid "searched from %s"
 msgstr ""
 
 #. translators: %s: engine names.
-#: admin/pages/class-page-ai-visibility.php:1520
+#: admin/pages/class-page-ai-visibility.php:1687
 #, php-format
 msgid "approximate for %s: their APIs take no search location, so only the assistant was told where the user is"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1523
+#: admin/pages/class-page-ai-visibility.php:1690
 msgid "no search location"
 msgstr ""
 
 #. translators: 1: checks completed so far, 2: total checks queued.
-#: admin/pages/class-page-ai-visibility.php:1527
+#: admin/pages/class-page-ai-visibility.php:1694
 #, php-format
 msgid "%1$d of %2$d checks"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1530
+#: admin/pages/class-page-ai-visibility.php:1697
 msgid "Per-engine shares are of that engine’s answered checks; unavailable checks are counted separately."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1531
+#: admin/pages/class-page-ai-visibility.php:1698
 msgid "The trend and “vs previous run” compare only runs asked as the same persona from the same location."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1536
+#: admin/pages/class-page-ai-visibility.php:1703
 msgid "Follow-up turns"
 msgstr ""
 
 #. translators: 1: follow-up turn checks, 2: cited percent, 3: named percent.
-#: admin/pages/class-page-ai-visibility.php:1542
+#: admin/pages/class-page-ai-visibility.php:1709
 #, php-format
 msgid "%1$s check further into the conversation: cited %2$s%%, named %3$s%% of those answered. Kept out of the numbers above so this run still compares with runs that stopped at the first answer. Open a cell below to read each conversation."
 msgid_plural "%1$s checks further into the conversation: cited %2$s%%, named %3$s%% of those answered. Kept out of the numbers above so this run still compares with runs that stopped at the first answer. Open a cell below to read each conversation."
@@ -3092,378 +3213,411 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of past runs shown in the trend.
-#: admin/pages/class-page-ai-visibility.php:1560
+#: admin/pages/class-page-ai-visibility.php:1727
 #, php-format
 msgid "Trend — cited %% of answered checks, per engine, across your last %d runs"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1581
+#: admin/pages/class-page-ai-visibility.php:1748
 msgid "latest"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1586
+#: admin/pages/class-page-ai-visibility.php:1753
 msgid "Trend lines appear once you have two real runs. Sample runs never enter the trend."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1592
+#: admin/pages/class-page-ai-visibility.php:1759
 msgid "Who gets cited instead — share of voice from this run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1593
+#: admin/pages/class-page-ai-visibility.php:1760
 msgid "From the same answers, never a second query: every citation’s domain, per engine, for the scope you pick. Your slice is the blue one; the centre number is your cited share of that engine’s checks in this scope."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1595
+#: admin/pages/class-page-ai-visibility.php:1762
 msgid "Scope"
 msgstr ""
 
 #. translators: %s: scope name, e.g. "Category: Shoes".
-#: admin/pages/class-page-ai-visibility.php:1606
+#: admin/pages/class-page-ai-visibility.php:1773
 #, php-format
 msgid "%s — not in this run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1615
+#: admin/pages/class-page-ai-visibility.php:1782
 msgid "This run asked nothing in that scope, so there is nothing to chart — which is not the same as “you were not cited there”."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1616
+#: admin/pages/class-page-ai-visibility.php:1783
 msgid "The dropdown lists everything you have; a run covers as many as its allocation reached. Raise that level in Allocation and run again, or pick a scope that is not marked “not in this run”."
 msgstr ""
 
 #. translators: %s: engine name.
-#: admin/pages/class-page-ai-visibility.php:1628
+#: admin/pages/class-page-ai-visibility.php:1795
 #, php-format
 msgid "No results for %s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1629
+#: admin/pages/class-page-ai-visibility.php:1796
 msgid "0 checks in this scope"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1635
+#: admin/pages/class-page-ai-visibility.php:1802
 msgid "cited"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1641
-#: admin/pages/class-page-ai-visibility.php:1887
+#: admin/pages/class-page-ai-visibility.php:1808
+#: admin/pages/class-page-ai-visibility.php:2054
 msgid "you"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1649
+#: admin/pages/class-page-ai-visibility.php:1816
 msgid "No citations in these answers."
 msgstr ""
 
 #. translators: 1: answered checks, 2: total checks, 3: checks containing citations, 4: unavailable checks.
-#: admin/pages/class-page-ai-visibility.php:1661
+#: admin/pages/class-page-ai-visibility.php:1828
 #, php-format
 msgid "%1$d of %2$d answered · %3$d with citations · %4$d unavailable, not counted against you"
 msgstr ""
 
 #. translators: 1: number of checks, 2: checks containing citations.
-#: admin/pages/class-page-ai-visibility.php:1670
+#: admin/pages/class-page-ai-visibility.php:1837
 #, php-format
 msgid "%1$d checks · %2$d with citations"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1699
+#: admin/pages/class-page-ai-visibility.php:1866
 msgid "Every question, every engine"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1704
+#: admin/pages/class-page-ai-visibility.php:1871
 msgid "second mark, when we know the answer: ✓ correct, ✗ wrong, — not stated. Click a cell to read what the engine said. Rows with a wrong answer come first."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1706
+#: admin/pages/class-page-ai-visibility.php:1873
 msgid "↳ Follow-up rows: each engine asked its own next question — hover a dot to see it, click to read the conversation."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1713
+#: admin/pages/class-page-ai-visibility.php:1880
 #: includes/class-product-faq-generator.php:464
 #: includes/class-product-faq-generator.php:474
 msgid "Question"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1714
+#: admin/pages/class-page-ai-visibility.php:1881
 msgid "Level / scope"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1718
+#: admin/pages/class-page-ai-visibility.php:1885
 msgid "What to fix"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1733
+#: admin/pages/class-page-ai-visibility.php:1900
 msgid "we know:"
 msgstr ""
 
 #. translators: %s: accuracy verdict — correct, wrong or not stated.
-#: admin/pages/class-page-ai-visibility.php:1755
-#: admin/pages/class-page-ai-visibility.php:1843
+#: admin/pages/class-page-ai-visibility.php:1922
+#: admin/pages/class-page-ai-visibility.php:2010
 #, php-format
 msgid "accuracy: %s"
 msgstr ""
 
 #. translators: %d: conversation turn number (2, 3).
-#: admin/pages/class-page-ai-visibility.php:1795
+#: admin/pages/class-page-ai-visibility.php:1962
 #, php-format
 msgid "↳ Follow-up · turn %d"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1800
+#: admin/pages/class-page-ai-visibility.php:1967
 msgid "Different question per engine"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1804
+#: admin/pages/class-page-ai-visibility.php:1971
 msgid "Follow-up"
 msgstr ""
 
 #. translators: 1: turn number, 2: the follow-up question asked, 3: verdict.
-#: admin/pages/class-page-ai-visibility.php:1817
+#: admin/pages/class-page-ai-visibility.php:1984
 #, php-format
 msgid "Turn %1$d: “%2$s” — %3$s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1848
-#: admin/pages/class-page-ai-visibility.php:1922
+#: admin/pages/class-page-ai-visibility.php:2015
+#: admin/pages/class-page-ai-visibility.php:2089
 msgid "(no answer text recorded)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1851
+#: admin/pages/class-page-ai-visibility.php:2018
 msgid "The answer uses your name only to say it doesn't know or list you, so it is not counted as a mention:"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1853
+#: admin/pages/class-page-ai-visibility.php:2020
 msgid "Where the answer named you:"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1878
+#: admin/pages/class-page-ai-visibility.php:2045
 msgid "No prose mention of your name recorded in this answer."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1882
+#: admin/pages/class-page-ai-visibility.php:2049
 msgid "Cited:"
 msgstr ""
 
 #. translators: %d: number of cited URLs not shown.
-#: admin/pages/class-page-ai-visibility.php:1890
+#: admin/pages/class-page-ai-visibility.php:2057
 #, php-format
 msgid "and %d more"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1893
+#: admin/pages/class-page-ai-visibility.php:2060
 msgid "Gave no sources."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1893
+#: admin/pages/class-page-ai-visibility.php:2060
 msgid "This answer links to no one, so no one was cited in your place."
 msgstr ""
 
 #. translators: %s: engine name.
-#: admin/pages/class-page-ai-visibility.php:1897
+#: admin/pages/class-page-ai-visibility.php:2064
 #, php-format
 msgid "What they’re likely to ask next, according to %s:"
 msgstr ""
 
 #. translators: %s: why no follow-up questions were recorded.
-#: admin/pages/class-page-ai-visibility.php:1905
+#: admin/pages/class-page-ai-visibility.php:2072
 #, php-format
 msgid "No follow-up questions recorded: %s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1909
+#: admin/pages/class-page-ai-visibility.php:2076
 msgid "The conversation continued"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1909
+#: admin/pages/class-page-ai-visibility.php:2076
 msgid "each turn asked the engine’s own top follow-up, with the answers before it as history."
 msgstr ""
 
 #. translators: 1: turn number, 2: the follow-up question asked.
-#: admin/pages/class-page-ai-visibility.php:1917
+#: admin/pages/class-page-ai-visibility.php:2084
 #, php-format
 msgid "Turn %1$d: “%2$s”"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1924
+#: admin/pages/class-page-ai-visibility.php:2091
 msgid "Cited you:"
 msgstr ""
 
 #. translators: %s: cited domains.
-#: admin/pages/class-page-ai-visibility.php:1931
+#: admin/pages/class-page-ai-visibility.php:2098
 #, php-format
 msgid "Cited instead: %s"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1933
+#: admin/pages/class-page-ai-visibility.php:2100
 msgid "Gave no sources: no one was cited in your place."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:1940
+#: admin/pages/class-page-ai-visibility.php:2107
 msgid "API approximates the app — the consumer assistant personalises and changes daily; this is the closest reproducible measure."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2016
+#: admin/pages/class-page-ai-visibility.php:2183
 msgid "Where your citations landed"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2018
+#: admin/pages/class-page-ai-visibility.php:2185
 msgid "on a site you own"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2019
+#: admin/pages/class-page-ai-visibility.php:2186
 msgid "on your page on someone else’s platform"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2020
+#: admin/pages/class-page-ai-visibility.php:2187
 msgid "on both"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2024
+#: admin/pages/class-page-ai-visibility.php:2191
 msgid "Every citation this run landed on your page on somebody else’s platform rather than on a site you own. That still counts — but your own pages are not what the assistants are reaching for yet."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2030
+#: admin/pages/class-page-ai-visibility.php:2197
 msgid "By brand"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2034
+#: admin/pages/class-page-ai-visibility.php:2201
 #: includes/class-visibility.php:545
 msgid "Brand"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2037
+#: admin/pages/class-page-ai-visibility.php:2204
 msgid "Checks"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2052
+#: admin/pages/class-page-ai-visibility.php:2219
 msgid "Named counts cited answers too, so it is never lower than cited. A brand with no owned profiles can still be named — it simply cannot be cited until it has somewhere to be cited."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2053
+#: admin/pages/class-page-ai-visibility.php:2220
 msgid "Cited here counts only links to the brand's own website and profiles, out of the checks recorded for that brand. The Cited figure at the top counts a link to anything the company owns, out of answered checks, so it is usually higher."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2095
+#: admin/pages/class-page-ai-visibility.php:2262
 msgid "Each brand over time"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2098
+#: admin/pages/class-page-ai-visibility.php:2265
 msgid "One run so far. A second real run gives each brand a line to compare against — a single point is a reading, not a trend."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2114
+#: admin/pages/class-page-ai-visibility.php:2281
 msgid "level"
 msgstr ""
 
 #. translators: %s: signed percentage-point change since the first run this brand was tracked in.
-#: admin/pages/class-page-ai-visibility.php:2118
+#: admin/pages/class-page-ai-visibility.php:2285
 #, php-format
 msgid "%s pts since first tracked"
 msgstr ""
 
 #. translators: %s: number of runs this brand has data for.
-#: admin/pages/class-page-ai-visibility.php:2126
+#: admin/pages/class-page-ai-visibility.php:2293
 #, php-format
 msgid "· %s runs"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2169
+#: admin/pages/class-page-ai-visibility.php:2336
 msgid "Cited here, visited from there"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2173
-#: admin/pages/class-page-index-now.php:297
-msgid "Engine"
-msgstr ""
-
-#: admin/pages/class-page-ai-visibility.php:2174
+#: admin/pages/class-page-ai-visibility.php:2341
 msgid "Cited (this run)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2175
+#: admin/pages/class-page-ai-visibility.php:2342
 msgid "Sessions (28 days)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2176
+#: admin/pages/class-page-ai-visibility.php:2343
 msgid "Reading"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2187
+#: admin/pages/class-page-ai-visibility.php:2354
 msgid "Not asked in this run"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2189
+#: admin/pages/class-page-ai-visibility.php:2356
 msgid "Cited, and people arrive"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2191
+#: admin/pages/class-page-ai-visibility.php:2358
 msgid "Cited, but nobody clicks through yet"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2193
+#: admin/pages/class-page-ai-visibility.php:2360
 msgid "People arrive anyway — for questions you are not asking"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2195
+#: admin/pages/class-page-ai-visibility.php:2362
 msgid "Neither"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2208
+#: admin/pages/class-page-ai-visibility.php:2375
 msgid "These two columns are not cause and effect. The left is a sample of questions asked on your keys in this run; the right is 28 days of real sessions your analytics attributed to that assistant, for your whole site."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2210
+#: admin/pages/class-page-ai-visibility.php:2377
 msgid "You have a scope selected, so the left column is narrowed and the right is not — compare them at “All”."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2212
+#: admin/pages/class-page-ai-visibility.php:2379
 msgid "Sessions arriving from an assistant that never cites you in this run usually means people are asking things your question set does not cover."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2333
+#: admin/pages/class-page-ai-visibility.php:2500
 msgid "Questions you are not answering"
 msgstr ""
 
 #. translators: 1: questions where you were absent, 2: how many of those cited somebody else.
-#: admin/pages/class-page-ai-visibility.php:2338
+#: admin/pages/class-page-ai-visibility.php:2505
 #, php-format
 msgid "You were absent from %1$s questions in this scope. On %2$s of them the assistant cited somebody else — those are the ones worth writing for, because the answer already exists and it simply is not yours."
 msgstr ""
 
 #. translators: 1: engine names, 2: number of engines that answered.
-#: admin/pages/class-page-ai-visibility.php:2359
+#: admin/pages/class-page-ai-visibility.php:2526
 #, php-format
 msgid "Absent on %1$s (of %2$s that answered)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2367
+#: admin/pages/class-page-ai-visibility.php:2534
 msgid "Cited instead:"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2374
+#: admin/pages/class-page-ai-visibility.php:2541
 msgid "No sources cited at all — the assistants answered from memory, so there is no page to outrank here, only an entity to be better known as."
 msgstr ""
 
 #. translators: %s: number of further questions not listed.
-#: admin/pages/class-page-ai-visibility.php:2388
+#: admin/pages/class-page-ai-visibility.php:2555
 #, php-format
 msgid "and %s more not listed here — the table above carries every one of them."
 msgstr ""
 
+#: admin/pages/class-page-ai-visibility.php:2633
+msgid "By plan tier"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:2635
+msgid "The same questions, asked the way each kind of account is answered — kept apart, because a free answer and a paid one are not the same measurement. Each line covers every engine you asked: where paying changes nothing on an engine, that engine’s single answer stands for all three plans."
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:2641
+msgid "Plan"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:2645
+msgid "Your audience"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:2665
+msgid "— the headline above"
+msgstr ""
+
+#. translators: %d: checks spent on this plan.
+#: admin/pages/class-page-ai-visibility.php:2670
+#, php-format
+msgid "%d check was spent on this plan; the other engines reuse their one answer, because paying changes nothing there."
+msgid_plural "%d checks were spent on this plan; the other engines reuse their one answer, because paying changes nothing there."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: cited percentage, 2: named percentage.
+#: admin/pages/class-page-ai-visibility.php:2684
+#, php-format
+msgid "Across your whole audience: cited %1$d%% · named %2$d%%"
+msgstr ""
+
+#: admin/pages/class-page-ai-visibility.php:2692
+msgid "Each plan’s percentage above, multiplied by the share beside it — the arithmetic is on screen, so you can check it. Those shares are your own estimate of how your buyers split across plans; nothing here can see anybody’s subscription. The per-plan lines are the measurements, this is one way of adding them up."
+msgstr ""
+
 #. translators: 1-4: counts
-#: admin/pages/class-page-ai-visibility.php:2548
+#: admin/pages/class-page-ai-visibility.php:2831
 #, php-format
 msgid "%1$d categories · %2$d types · %3$d products · %4$d posts in scope"
 msgstr ""
 
 #. translators: %d: number of catalogue items the scope covers.
-#: admin/pages/class-page-ai-visibility.php:2562
+#: admin/pages/class-page-ai-visibility.php:2845
 #, php-format
 msgid "%d catalogue items in scope"
 msgstr ""
 
 #. translators: %d: number of posts the scope covers.
-#: admin/pages/class-page-ai-visibility.php:2566
+#: admin/pages/class-page-ai-visibility.php:2849
 #, php-format
 msgid "%d post in scope"
 msgid_plural "%d posts in scope"
@@ -3471,7 +3625,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of items the scope covers.
-#: admin/pages/class-page-ai-visibility.php:2569
+#: admin/pages/class-page-ai-visibility.php:2852
 #, php-format
 msgid "%d item in scope"
 msgid_plural "%d items in scope"
@@ -3479,31 +3633,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of cited pages that look like the business's own listings.
-#: admin/pages/class-page-ai-visibility.php:2591
+#: admin/pages/class-page-ai-visibility.php:2874
 #, php-format
 msgid "%d cited page looks like your own listing. Is it you?"
 msgid_plural "%d cited pages look like your own listings. Are they you?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-ai-visibility.php:2596
+#: admin/pages/class-page-ai-visibility.php:2879
 msgid "Your name is in the account part of these addresses. Yes adds the page to what counts as you and re-scores your kept runs for free; No means we never ask about it again. Other sites often make pages about a product — only say yes to the ones you run."
 msgstr ""
 
 #. translators: 1: times cited, 2: engine names.
-#: admin/pages/class-page-ai-visibility.php:2605
-#: admin/pages/class-page-ai-visibility.php:2651
+#: admin/pages/class-page-ai-visibility.php:2888
+#: admin/pages/class-page-ai-visibility.php:2934
 #, php-format
 msgid "cited %1$d time by %2$s"
 msgid_plural "cited %1$d times by %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-ai-visibility.php:2612
+#: admin/pages/class-page-ai-visibility.php:2895
 msgid "Yes, that’s me"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2613
+#: admin/pages/class-page-ai-visibility.php:2896
 #: includes/class-smart-collections.php:412
 #: includes/class-smart-collections.php:421
 #: includes/class-smart-collections.php:433
@@ -3513,40 +3667,40 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2640
+#: admin/pages/class-page-ai-visibility.php:2923
 msgid "Pages about you"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2642
+#: admin/pages/class-page-ai-visibility.php:2925
 msgid "Pages other sites wrote about you — reviews, comparisons, roundups — that the engines cited in this run, plus listings still waiting for your answer above. They are counted as their own slice, not as competitors."
 msgstr ""
 
 #. translators: %d: number of further pages not listed.
-#: admin/pages/class-page-ai-visibility.php:2662
+#: admin/pages/class-page-ai-visibility.php:2945
 #, php-format
 msgid "and %d more page."
 msgid_plural "and %d more pages."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-ai-visibility.php:2686
+#: admin/pages/class-page-ai-visibility.php:2969
 msgid "Directories the engines used"
 msgstr ""
 
 #. translators: %s: link to the Listing Copy Kit.
-#: admin/pages/class-page-ai-visibility.php:2691
+#: admin/pages/class-page-ai-visibility.php:2974
 #, php-format
 msgid "These directories and review sites were cited or named in the answers. The engines looked there for businesses like yours, so a complete profile on each one gives them something to find about you. The <a href=\"%s\">Listing Copy Kit</a> has your name, address, phone and description ready to paste, so every profile matches."
 msgstr ""
 
 #. translators: 1: number of answers that linked the directory, 2: number that named it without a link, 3: engine names.
-#: admin/pages/class-page-ai-visibility.php:2707
+#: admin/pages/class-page-ai-visibility.php:2990
 #, php-format
 msgid "%1$d linked, %2$d named without a link · %3$s"
 msgstr ""
 
 #. translators: 1: answers that linked the directory, 2: engine names.
-#: admin/pages/class-page-ai-visibility.php:2715
+#: admin/pages/class-page-ai-visibility.php:2998
 #, php-format
 msgid "linked in %1$d answer · %2$s"
 msgid_plural "linked in %1$d answers · %2$s"
@@ -3554,109 +3708,109 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: answers that named the directory without linking it, 2: engine names.
-#: admin/pages/class-page-ai-visibility.php:2722
+#: admin/pages/class-page-ai-visibility.php:3005
 #, php-format
 msgid "named in %1$d answer, no link · %2$s"
 msgid_plural "named in %1$d answers, no link · %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-ai-visibility.php:2730
+#: admin/pages/class-page-ai-visibility.php:3013
 msgid "You added your profile here — keep it complete"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2732
+#: admin/pages/class-page-ai-visibility.php:3015
 msgid "Claim or create a profile"
 msgstr ""
 
 #. translators: 1: link to Local Pack directory list, 2: link to the What counts as you section on this page.
-#: admin/pages/class-page-ai-visibility.php:2749
+#: admin/pages/class-page-ai-visibility.php:3032
 #, php-format
 msgid "Already have a profile on one of these? Add its address under <a href=\"%2$s\">What counts as you</a> and it is marked here, and counted as you when an engine cites it. For more directories that suit your type of business, see <a href=\"%1$s\">Local Pack → Entity Validation</a>."
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2769
+#: admin/pages/class-page-ai-visibility.php:3052
 msgid "Company profile — policies"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2769
+#: admin/pages/class-page-ai-visibility.php:3052
 #: includes/class-aeo-score.php:244
 #: includes/class-aeo-score.php:471
 #: includes/class-owner-actions.php:1489
 msgid "Company profile"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2777
+#: admin/pages/class-page-ai-visibility.php:3060
 msgid "FAQ content"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2795
+#: admin/pages/class-page-ai-visibility.php:3078
 msgid "Edit product"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2798
+#: admin/pages/class-page-ai-visibility.php:3081
 msgid "Product FAQs"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2803
+#: admin/pages/class-page-ai-visibility.php:3086
 msgid "Edit post"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2813
+#: admin/pages/class-page-ai-visibility.php:3096
 msgid "Cited — linked to your page on another platform, not to a site you own"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2816
+#: admin/pages/class-page-ai-visibility.php:3099
 msgid "Cited — linked to a site you own and to your page on another platform"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2818
+#: admin/pages/class-page-ai-visibility.php:3101
 msgid "Cited — linked to a site you own"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2820
+#: admin/pages/class-page-ai-visibility.php:3103
 msgid "Named — mentioned, no link"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2822
+#: admin/pages/class-page-ai-visibility.php:3105
 msgid "Absent — not mentioned"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2824
+#: admin/pages/class-page-ai-visibility.php:3107
 msgid "Unavailable — no answer recorded"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2835
+#: admin/pages/class-page-ai-visibility.php:3118
 msgid "no change"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2837
+#: admin/pages/class-page-ai-visibility.php:3120
 msgid "pts"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2932
+#: admin/pages/class-page-ai-visibility.php:3215
 msgid "pages about you"
 msgstr ""
 
 #. translators: %d: number of remaining cited domains grouped as "other".
-#: admin/pages/class-page-ai-visibility.php:2939
+#: admin/pages/class-page-ai-visibility.php:3222
 #, php-format
 msgid "other (%d domains)"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2962
+#: admin/pages/class-page-ai-visibility.php:3245
 msgid "Share of voice"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:2991
+#: admin/pages/class-page-ai-visibility.php:3274
 msgid "Questions per level"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:3002
+#: admin/pages/class-page-ai-visibility.php:3285
 msgid "questions"
 msgstr ""
 
-#: admin/pages/class-page-ai-visibility.php:3040
+#: admin/pages/class-page-ai-visibility.php:3323
 msgid "Trend"
 msgstr ""
 
@@ -14487,71 +14641,71 @@ msgid "Paused at today's cap of %s checks — resumes tomorrow; raise the cap in
 msgstr ""
 
 #. translators: %s: engine name
-#: includes/ai-visibility/class-visibility-engines.php:108
+#: includes/ai-visibility/class-visibility-engines.php:124
 #, php-format
 msgid "No %s key"
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:115
+#: includes/ai-visibility/class-visibility-engines.php:131
 msgid "Coming soon"
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:181
-#: includes/ai-visibility/class-visibility-store.php:697
+#: includes/ai-visibility/class-visibility-engines.php:198
+#: includes/ai-visibility/class-visibility-store.php:765
 msgid "No key for this engine."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:183
+#: includes/ai-visibility/class-visibility-engines.php:200
 msgid "Empty question."
 msgstr ""
 
 #. translators: %s: engine id
-#: includes/ai-visibility/class-visibility-engines.php:212
-#: includes/ai-visibility/class-visibility-engines.php:517
-#: includes/ai-visibility/class-visibility-engines.php:1473
+#: includes/ai-visibility/class-visibility-engines.php:229
+#: includes/ai-visibility/class-visibility-engines.php:561
+#: includes/ai-visibility/class-visibility-engines.php:1526
 #, php-format
 msgid "Unknown engine: %s"
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:373
+#: includes/ai-visibility/class-visibility-engines.php:404
 msgid "The provider declined this question."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:534
+#: includes/ai-visibility/class-visibility-engines.php:578
 msgid "The provider accepted the question but returned no response id."
 msgstr ""
 
 #. translators: %s: provider's reason
-#: includes/ai-visibility/class-visibility-engines.php:587
+#: includes/ai-visibility/class-visibility-engines.php:631
 #, php-format
 msgid "The answer stopped before it finished (%s)."
 msgstr ""
 
 #. translators: %s: provider's reason
-#: includes/ai-visibility/class-visibility-engines.php:592
+#: includes/ai-visibility/class-visibility-engines.php:636
 #, php-format
 msgid "The provider did not answer (%s)."
 msgstr ""
 
 #. translators: %s: provider block reason
-#: includes/ai-visibility/class-visibility-engines.php:821
+#: includes/ai-visibility/class-visibility-engines.php:874
 #, php-format
 msgid "The provider declined this question (%s)."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:822
+#: includes/ai-visibility/class-visibility-engines.php:875
 msgid "The provider returned no answer."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1250
+#: includes/ai-visibility/class-visibility-engines.php:1303
 msgid "No answer to follow up on."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1273
+#: includes/ai-visibility/class-visibility-engines.php:1326
 msgid "The engine suggested no follow-up questions."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1492
+#: includes/ai-visibility/class-visibility-engines.php:1545
 msgid "The provider declined to suggest follow-ups."
 msgstr ""
 
@@ -14597,61 +14751,61 @@ msgstr ""
 msgid "Post category: %s"
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-personas.php:220
+#: includes/ai-visibility/class-visibility-personas.php:281
 msgid "There isn’t enough text on your main pages to suggest personas from. Add a few by hand — the people who research, choose or buy what you sell."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-personas.php:222
+#: includes/ai-visibility/class-visibility-personas.php:283
 msgid "No personas could be suggested. Add a few by hand."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:586
+#: includes/ai-visibility/class-visibility-store.php:654
 msgid "No engine has a key yet — add one in Settings."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:587
+#: includes/ai-visibility/class-visibility-store.php:655
 msgid "No questions to ask — raise the allocation or enable some questions."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:676
+#: includes/ai-visibility/class-visibility-store.php:744
 msgid "That run no longer exists."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:694
+#: includes/ai-visibility/class-visibility-store.php:762
 msgid "No answer within 10 minutes."
 msgstr ""
 
 #. translators: %s: engine name
-#: includes/ai-visibility/class-visibility-store.php:759
+#: includes/ai-visibility/class-visibility-store.php:827
 #, php-format
 msgid "No key for %s — add it in Settings."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:786
+#: includes/ai-visibility/class-visibility-store.php:858
 msgid "Question missing from the run snapshot."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:788
+#: includes/ai-visibility/class-visibility-store.php:860
 msgid "Nothing to follow up on: the turn before recorded no follow-up question."
 msgstr ""
 
 #. translators: 1: engine name, 2: number of questions.
-#: includes/ai-visibility/class-visibility-store.php:1552
+#: includes/ai-visibility/class-visibility-store.php:1643
 #, php-format
 msgid "%1$s rejected its API key, so its remaining %2$d question was skipped."
 msgid_plural "%1$s rejected its API key, so its remaining %2$d questions were skipped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/ai-visibility/class-visibility-store.php:1558
+#: includes/ai-visibility/class-visibility-store.php:1649
 msgid "Check the key in Settings; the next run will try it again."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:1854
+#: includes/ai-visibility/class-visibility-store.php:1945
 msgid "That address cannot be registered as a page you own."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-store.php:1861
+#: includes/ai-visibility/class-visibility-store.php:1952
 msgid "Your company already has the most pages it can register. Remove one under “What counts as you” first."
 msgstr ""
 
@@ -15673,111 +15827,115 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-ai-models.php:77
+#: includes/class-ai-models.php:79
 msgid "Claude Haiku 4.5 — fastest, lowest cost (recommended)"
 msgstr ""
 
-#: includes/class-ai-models.php:78
+#: includes/class-ai-models.php:80
 msgid "Claude Sonnet 5 — stronger writing, about 2× the cost"
 msgstr ""
 
-#: includes/class-ai-models.php:79
+#: includes/class-ai-models.php:81
 msgid "Claude Sonnet 4.6 — previous Sonnet"
 msgstr ""
 
-#: includes/class-ai-models.php:80
+#: includes/class-ai-models.php:82
 msgid "Claude Opus 5 — most capable, highest cost"
 msgstr ""
 
-#: includes/class-ai-models.php:83
+#: includes/class-ai-models.php:85
 msgid "GPT-6 Luna — fastest, lowest cost (recommended)"
 msgstr ""
 
-#: includes/class-ai-models.php:84
+#: includes/class-ai-models.php:86
 msgid "GPT-6.1 Sol — near-Astra quality, higher cost"
 msgstr ""
 
-#: includes/class-ai-models.php:85
+#: includes/class-ai-models.php:87
 msgid "GPT-6 Sol — previous Sol"
 msgstr ""
 
-#: includes/class-ai-models.php:86
+#: includes/class-ai-models.php:88
 msgid "GPT-6 Astra — most capable, highest cost"
 msgstr ""
 
-#: includes/class-ai-models.php:87
+#: includes/class-ai-models.php:89
 msgid "GPT-5.6 Luna — previous generation"
 msgstr ""
 
-#: includes/class-ai-models.php:88
+#: includes/class-ai-models.php:90
 msgid "GPT-5.4 mini — used by this plugin through 2.23"
 msgstr ""
 
-#: includes/class-ai-models.php:91
+#: includes/class-ai-models.php:93
 msgid "Gemini 3.6 Flash — balanced (recommended)"
 msgstr ""
 
-#: includes/class-ai-models.php:92
+#: includes/class-ai-models.php:94
 msgid "Gemini 3.5 Flash-Lite — lowest cost"
 msgstr ""
 
-#: includes/class-ai-models.php:93
+#: includes/class-ai-models.php:95
 msgid "Gemini 3.8 Flash — newest, most capable Flash"
 msgstr ""
 
-#: includes/class-ai-models.php:94
+#: includes/class-ai-models.php:96
+msgid "Gemini 4 Hydrogen — Google’s default model since November 2026, higher cost"
+msgstr ""
+
+#: includes/class-ai-models.php:97
 msgid "Gemini 3.7 Flash"
 msgstr ""
 
-#: includes/class-ai-models.php:95
+#: includes/class-ai-models.php:98
 msgid "Gemini 3.5 Flash"
 msgstr ""
 
-#: includes/class-ai-models.php:96
+#: includes/class-ai-models.php:99
 msgid "Gemini 2.5 Flash — legacy; only for accounts already using it"
 msgstr ""
 
-#: includes/class-ai-models.php:113
+#: includes/class-ai-models.php:116
 msgid "Claude Haiku 5.5 — reads images, about 1c per 100 items (recommended)"
 msgstr ""
 
-#: includes/class-ai-models.php:114
+#: includes/class-ai-models.php:117
 msgid "GPT-5 Nano — reads images, about 0.7c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:115
+#: includes/class-ai-models.php:118
 msgid "Gemma 3 12B — reads images, about 0.5c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:116
+#: includes/class-ai-models.php:119
 msgid "DeepSeek V4.1 Flash — reads images, about 0.4c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:117
+#: includes/class-ai-models.php:120
 msgid "Muse Ember (Meta) — reads images, about 1c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:118
+#: includes/class-ai-models.php:121
 msgid "Mistral Nemo — text only, about 0.2c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:119
+#: includes/class-ai-models.php:122
 msgid "Llama 3.1 8B — text only, the cheapest here"
 msgstr ""
 
-#: includes/class-ai-models.php:120
+#: includes/class-ai-models.php:123
 msgid "Perplexity Sonar — reads images, about 8c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:121
+#: includes/class-ai-models.php:124
 msgid "Grok 4.3 — reads images, about 11c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:122
+#: includes/class-ai-models.php:125
 msgid "Free: whichever free model is free right now — reads images, rate limited"
 msgstr ""
 
-#: includes/class-ai-models.php:123
+#: includes/class-ai-models.php:126
 msgid "Free: Nemotron 3.5 Lightning — text only, rate limited"
 msgstr ""
 
@@ -17904,7 +18062,7 @@ msgid "The site already has %d questions of its own, the most allowed. Switch so
 msgstr ""
 
 #: includes/class-owner-actions.php:882
-#: includes/class-visibility.php:943
+#: includes/class-visibility.php:961
 msgid "Your question"
 msgstr ""
 
@@ -19464,32 +19622,32 @@ msgstr ""
 msgid "Not a usable http(s) address."
 msgstr ""
 
-#: includes/class-visibility.php:693
+#: includes/class-visibility.php:711
 msgid "Allocation saved. Runs will use these numbers until you change them."
 msgstr ""
 
-#: includes/class-visibility.php:719
+#: includes/class-visibility.php:737
 msgid "Question set reset to the templates."
 msgstr ""
 
-#: includes/class-visibility.php:739
+#: includes/class-visibility.php:757
 msgid "The AI client is not available on this install."
 msgstr ""
 
-#: includes/class-visibility.php:743
+#: includes/class-visibility.php:761
 msgid "Build and save the question list first — polishing works on the saved set."
 msgstr ""
 
-#: includes/class-visibility.php:845
+#: includes/class-visibility.php:863
 msgid "Build the question list first, then save it."
 msgstr ""
 
-#: includes/class-visibility.php:899
+#: includes/class-visibility.php:917
 msgid "Nothing to save."
 msgstr ""
 
 #. translators: 1: enabled count, 2: total count
-#: includes/class-visibility.php:908
+#: includes/class-visibility.php:926
 #, php-format
 msgid "%1$d of %2$d questions enabled. Runs ask the enabled ones."
 msgstr ""
