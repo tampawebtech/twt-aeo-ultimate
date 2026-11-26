@@ -76,6 +76,7 @@ class TWTAEO_Lead_Attribution {
 		'copilot'    => 'Copilot',
 		'claude'     => 'Claude',
 		'deepseek'   => 'DeepSeek',
+		'qwen'       => 'Qwen',
 		'grok'       => 'Grok',
 		'meta ai'    => 'Meta AI',
 		'le chat'    => 'Le Chat',

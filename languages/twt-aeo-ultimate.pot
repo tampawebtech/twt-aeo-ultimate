@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: TWT AEO Ultimate 2.36.1\n"
+"Project-Id-Version: TWT AEO Ultimate 2.37.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/twt-aeo-ultimate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-14T15:28:32+00:00\n"
+"POT-Creation-Date: 2026-11-26T22:12:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: twt-aeo-ultimate\n"
@@ -990,7 +990,7 @@ msgstr ""
 #: admin/pages/class-page-image-seo.php:159
 #: admin/pages/class-page-not-indexed.php:187
 #: admin/pages/class-page-not-indexed.php:275
-#: admin/pages/class-page-rag-engine.php:901
+#: admin/pages/class-page-rag-engine.php:902
 #: admin/pages/class-page-schema-detector.php:293
 #: admin/pages/class-page-schema-detector.php:659
 #: admin/pages/class-page-schema-detector.php:1063
@@ -2306,7 +2306,7 @@ msgid "These checks call the assistants’ APIs with web search on your own keys
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:304
-msgid "Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek and Muse the questions people ask about your company, your brands, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one model call with one web search on your key, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing."
+msgid "Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen the questions people ask about your company, your brands, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one model call with one web search on your key, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing."
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:319
@@ -2637,7 +2637,7 @@ msgid "City"
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:806
-msgid "The consumer apps know roughly where the person asking is, and search results change with it. Without a location, a check searches from wherever the provider's servers are. Automatic uses your business's own location; one location per run, so to see several markets or branches, run once for each. Claude, ChatGPT, Perplexity, DeepSeek and Muse search from the location; Gemini, Grok and Le Chat have no search location in their APIs, so they are only told where the user is."
+msgid "The consumer apps know roughly where the person asking is, and search results change with it. Without a location, a check searches from wherever the provider's servers are. Automatic uses your business's own location; one location per run, so to see several markets or branches, run once for each. Claude, ChatGPT, Perplexity, DeepSeek and Muse search from the location; Gemini, Grok, Le Chat and Qwen have no search location in their APIs, so they are only told where the user is."
 msgstr ""
 
 #: admin/pages/class-page-ai-visibility.php:876
@@ -4946,7 +4946,7 @@ msgstr ""
 #: admin/pages/class-page-command-center.php:861
 #: admin/pages/class-page-command-center.php:876
 #: admin/pages/class-page-command-center.php:1252
-#: admin/pages/class-page-settings.php:465
+#: admin/pages/class-page-settings.php:473
 #: admin/pages/class-page-woocommerce-detector.php:1681
 #: admin/pages/class-page-woocommerce-detector.php:2130
 msgid "Connected"
@@ -5668,7 +5668,7 @@ msgstr ""
 
 #: admin/pages/class-page-command-center.php:1273
 #: admin/pages/class-page-index-now.php:151
-#: admin/pages/class-page-settings.php:443
+#: admin/pages/class-page-settings.php:451
 msgid "API Key"
 msgstr ""
 
@@ -6161,9 +6161,9 @@ msgstr ""
 #: admin/pages/class-page-command-center.php:2617
 #: admin/pages/class-page-command-center.php:2816
 #: admin/pages/class-page-documents.php:558
-#: admin/pages/class-page-rag-engine.php:642
-#: admin/pages/class-page-rag-engine.php:762
-#: admin/pages/class-page-rag-engine.php:903
+#: admin/pages/class-page-rag-engine.php:643
+#: admin/pages/class-page-rag-engine.php:763
+#: admin/pages/class-page-rag-engine.php:904
 msgid "Edit page"
 msgstr ""
 
@@ -6463,7 +6463,7 @@ msgid "Google account connected successfully."
 msgstr ""
 
 #: admin/pages/class-page-command-center.php:3492
-#: admin/pages/class-page-rag-engine.php:1053
+#: admin/pages/class-page-rag-engine.php:1054
 msgid "Refresh data"
 msgstr ""
 
@@ -7476,7 +7476,7 @@ msgstr ""
 
 #: admin/pages/class-page-documents.php:275
 #: admin/pages/class-page-rag-engine.php:189
-#: admin/pages/class-page-rag-engine.php:1030
+#: admin/pages/class-page-rag-engine.php:1031
 msgid "Upload documents"
 msgstr ""
 
@@ -7547,7 +7547,7 @@ msgid "Your documents"
 msgstr ""
 
 #: admin/pages/class-page-documents.php:368
-#: admin/pages/class-page-rag-engine.php:1027
+#: admin/pages/class-page-rag-engine.php:1028
 msgid "No documents yet."
 msgstr ""
 
@@ -7599,7 +7599,7 @@ msgstr ""
 
 #: admin/pages/class-page-documents.php:462
 #: admin/pages/class-page-rag-engine.php:199
-#: admin/pages/class-page-rag-engine.php:1039
+#: admin/pages/class-page-rag-engine.php:1040
 msgid "Index my pages"
 msgstr ""
 
@@ -8230,7 +8230,7 @@ msgstr ""
 #: admin/pages/class-page-index-now.php:124
 #: admin/pages/class-page-lead-attribution.php:33
 #: admin/pages/class-page-local-pack.php:122
-#: admin/pages/class-page-settings.php:583
+#: admin/pages/class-page-settings.php:592
 #: admin/pages/class-page-smart-collections.php:277
 msgid "Settings saved."
 msgstr ""
@@ -8573,7 +8573,7 @@ msgstr ""
 #: admin/pages/class-page-local-pack.php:669
 #: admin/pages/class-page-news.php:215
 #: admin/pages/class-page-reviews.php:446
-#: admin/pages/class-page-settings.php:503
+#: admin/pages/class-page-settings.php:511
 #: admin/pages/class-page-sitemap.php:326
 #: admin/pages/class-page-woocommerce-detector.php:1734
 #: admin/pages/class-page-woocommerce-detector.php:2192
@@ -10695,7 +10695,7 @@ msgid "No AI citation check has been run yet."
 msgstr ""
 
 #: admin/pages/class-page-rag-engine.php:440
-msgid "Run an AI Visibility check first. It asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek and Muse the questions your customers ask and records who they cite; this tab then shows which of those answers your documents could win."
+msgid "Run an AI Visibility check first. It asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen the questions your customers ask and records who they cite; this tab then shows which of those answers your documents could win."
 msgstr ""
 
 #: admin/pages/class-page-rag-engine.php:441
@@ -10772,26 +10772,26 @@ msgstr ""
 msgid "When asked: %s"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:564
+#: admin/pages/class-page-rag-engine.php:565
 msgid "Next questions"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:566
+#: admin/pages/class-page-rag-engine.php:567
 msgid "With each answer, the AI engines also predict what the buyer is likely to ask next. These are those follow-up questions, checked against your pages and your documents. They are each engine's prediction — not questions real people typed — so treat them as a map of where the conversation goes after the first answer."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:571
+#: admin/pages/class-page-rag-engine.php:572
 msgid "The latest AI Visibility run recorded no follow-up questions. Runs from before follow-ups were added have none — run a new check to see them here."
 msgstr ""
 
 #. translators: 1: follow-ups predicted, 2: distinct questions, 3: already answered, 4: looking for a business.
-#: admin/pages/class-page-rag-engine.php:581
+#: admin/pages/class-page-rag-engine.php:582
 #, php-format
 msgid "%1$s follow-ups predicted, %2$s different questions: %3$s already answered on your pages, %4$s looking for a business to hire (your service pages, reviews and local listings answer those, not documents)."
 msgstr ""
 
 #. translators: %s: number of questions.
-#: admin/pages/class-page-rag-engine.php:590
+#: admin/pages/class-page-rag-engine.php:591
 #, php-format
 msgid "%s asks about your business itself."
 msgid_plural "%s ask about your business itself."
@@ -10799,117 +10799,117 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: persona the run was asked as.
-#: admin/pages/class-page-rag-engine.php:594
+#: admin/pages/class-page-rag-engine.php:595
 #, php-format
 msgid "The run was asked as %s."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:604
+#: admin/pages/class-page-rag-engine.php:605
 msgid "Your documents answer these"
 msgstr ""
 
 #. translators: 1: engine names, 2: the question it followed.
-#: admin/pages/class-page-rag-engine.php:609
+#: admin/pages/class-page-rag-engine.php:610
 #, php-format
 msgid "Predicted by %1$s · after “%2$s”"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:619
+#: admin/pages/class-page-rag-engine.php:620
 msgid "Nothing answers these yet"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:621
+#: admin/pages/class-page-rag-engine.php:622
 msgid "Neither your pages nor your documents cover these. They are the next thing your buyers are expected to ask — content that answers them gives the engines something of yours to cite at the next step of the conversation."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:626
+#: admin/pages/class-page-rag-engine.php:627
 msgid "Next question"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:627
+#: admin/pages/class-page-rag-engine.php:628
 msgid "Predicted by"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:628
+#: admin/pages/class-page-rag-engine.php:629
 msgid "After"
 msgstr ""
 
 #. translators: %s: page title.
-#: admin/pages/class-page-rag-engine.php:639
+#: admin/pages/class-page-rag-engine.php:640
 #, php-format
 msgid "Partly answered on “%s”."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:656
+#: admin/pages/class-page-rag-engine.php:657
 msgid "Every predicted follow-up is either answered on your pages or looking for a business to hire."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:671
+#: admin/pages/class-page-rag-engine.php:672
 msgid "Turnaround and lead time"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:672
+#: admin/pages/class-page-rag-engine.php:673
 msgid "Warranty"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:673
+#: admin/pages/class-page-rag-engine.php:674
 msgid "Rush, emergency and on-site service"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:674
+#: admin/pages/class-page-rag-engine.php:675
 msgid "Shipping, pickup and drop-off"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:675
+#: admin/pages/class-page-rag-engine.php:676
 msgid "Returns and cancellations"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:676
+#: admin/pages/class-page-rag-engine.php:677
 msgid "Reviews, trust and references"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:677
+#: admin/pages/class-page-rag-engine.php:678
 msgid "Pricing"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:678
+#: admin/pages/class-page-rag-engine.php:679
 msgid "What you work on"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:679
+#: admin/pages/class-page-rag-engine.php:680
 msgid "Quotes and contact"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:680
+#: admin/pages/class-page-rag-engine.php:681
 msgid "Other questions about you"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:689
+#: admin/pages/class-page-rag-engine.php:690
 msgid "Questions about your business"
 msgstr ""
 
 #. translators: %s: number of questions.
-#: admin/pages/class-page-rag-engine.php:695
+#: admin/pages/class-page-rag-engine.php:696
 #, php-format
 msgid "%s predicted follow-up asks about your business itself. No document answers these; your own pages do. A clear page (or FAQ) on the topics buyers ask about most gives every engine something of yours to cite at this step."
 msgid_plural "%s predicted follow-ups ask about your business itself. No document answers these; your own pages do. A clear page (or FAQ) on the topics buyers ask about most gives every engine something of yours to cite at this step."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/class-page-rag-engine.php:709
+#: admin/pages/class-page-rag-engine.php:710
 msgid "Topic"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:710
+#: admin/pages/class-page-rag-engine.php:711
 msgid "What buyers are expected to ask"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:711
+#: admin/pages/class-page-rag-engine.php:712
 msgid "Closest page you have"
 msgstr ""
 
 #. translators: 1: number of questions, 2: engine names.
-#: admin/pages/class-page-rag-engine.php:737
+#: admin/pages/class-page-rag-engine.php:738
 #, php-format
 msgid "%1$s question · %2$s"
 msgid_plural "%1$s questions · %2$s"
@@ -10917,160 +10917,160 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of further questions.
-#: admin/pages/class-page-rag-engine.php:752
+#: admin/pages/class-page-rag-engine.php:753
 #, php-format
 msgid "and %s more like these"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:759
+#: admin/pages/class-page-rag-engine.php:760
 msgid "your page for this topic: check it answers these"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:765
+#: admin/pages/class-page-rag-engine.php:766
 msgid "No page for this topic yet. A page (or an FAQ section) that answers these gives the engines something of yours to cite here."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:784
+#: admin/pages/class-page-rag-engine.php:785
 msgid "does not answer it"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:785
+#: admin/pages/class-page-rag-engine.php:786
 msgid "only partly answers it"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:786
+#: admin/pages/class-page-rag-engine.php:787
 msgid "already answers it"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:787
+#: admin/pages/class-page-rag-engine.php:788
 msgid "not matched to a page"
 msgstr ""
 
 #. translators: %s: document title.
-#: admin/pages/class-page-rag-engine.php:825
+#: admin/pages/class-page-rag-engine.php:826
 #, php-format
 msgid "People are searching for this document, and you have it: \"%s\". Publish it — a page with a short summary of what it covers and the PDF attached — so the search has something to land on. Link to it from the page below:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:830
+#: admin/pages/class-page-rag-engine.php:831
 msgid "Bing does not report which page ranks. These are your likeliest pages, most likely first — Bing favours pages with the search words in their web address:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:831
+#: admin/pages/class-page-rag-engine.php:832
 msgid "Bing does not report which page ranks. Your likeliest page:"
 msgstr ""
 
 #. translators: 1: page Google ranks, 2: more specific page.
-#: admin/pages/class-page-rag-engine.php:835
+#: admin/pages/class-page-rag-engine.php:836
 #, php-format
 msgid "Google ranks \"%1$s\" for this search, but \"%2$s\" is the page for this exact model. Add the answer to the model page and make sure \"%1$s\" links to it:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:840
+#: admin/pages/class-page-rag-engine.php:841
 msgid "The page Google ranks for this search:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:856
+#: admin/pages/class-page-rag-engine.php:857
 msgid "in the Trash"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:857
+#: admin/pages/class-page-rag-engine.php:858
 msgid "back to a draft"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:858
+#: admin/pages/class-page-rag-engine.php:859
 msgid "waiting for review"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:859
+#: admin/pages/class-page-rag-engine.php:860
 msgid "set to private"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:865
+#: admin/pages/class-page-rag-engine.php:866
 msgid "Restore from Trash"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:865
+#: admin/pages/class-page-rag-engine.php:866
 msgid "Open it to publish"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:868
+#: admin/pages/class-page-rag-engine.php:869
 msgid "You used to have a page for this."
 msgstr ""
 
 #. translators: 1: page title, 2: where it is now, e.g. "in the Trash".
-#: admin/pages/class-page-rag-engine.php:873
+#: admin/pages/class-page-rag-engine.php:874
 #, php-format
 msgid "\"%1$s\" is %2$s, and the search still ranks. Putting the page back at its old address is the quickest way to keep that ranking; a new page starts from nothing. If it was removed on purpose, redirect its old address to the closest page instead."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:874
+#: admin/pages/class-page-rag-engine.php:875
 msgid "(no title)"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:909
+#: admin/pages/class-page-rag-engine.php:910
 msgid "Ranking URL (not a page on this site):"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:911
+#: admin/pages/class-page-rag-engine.php:912
 msgid "No page on your site matches this yet — add the answer where it fits best, or give it a page of its own."
 msgstr ""
 
 #. translators: %s: model or part number(s).
-#: admin/pages/class-page-rag-engine.php:920
+#: admin/pages/class-page-rag-engine.php:921
 #, php-format
 msgid "No page on your site is named for %s. If it matters to your business, a page of its own — linked from the most relevant page above — will usually outrank a mention inside a broader page."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:930
+#: admin/pages/class-page-rag-engine.php:931
 msgid "Your domain name spells out this search. Bing gives that a lot of weight, so your home page may be the one ranking — consider adding the answer there too."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:936
+#: admin/pages/class-page-rag-engine.php:937
 msgid "Where engines did cite you:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:978
+#: admin/pages/class-page-rag-engine.php:979
 msgid "Legal question."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:981
+#: admin/pages/class-page-rag-engine.php:982
 msgid "Your documents have the law as written but no explanation of it. Publish the text word for word, with its citation."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:983
+#: admin/pages/class-page-rag-engine.php:984
 msgid "Law and code text is shown word for word with its citation. Any explanation comes from a document you uploaded, and is credited to it."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:985
+#: admin/pages/class-page-rag-engine.php:986
 msgid "The answer below comes from a document you uploaded, and is credited to it. Upload the law or code itself to publish its exact wording beside it."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:993
+#: admin/pages/class-page-rag-engine.php:994
 msgid "What the document covers (a start for the summary):"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:993
+#: admin/pages/class-page-rag-engine.php:994
 msgid "Your documents answer it — copy, then paste into the page:"
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:1008
+#: admin/pages/class-page-rag-engine.php:1009
 msgid "Tip: passages marked \"Explain from this document\" are a source, not finished copy. When many sellers publish the same manufacturer text, the page that answers the question in its own words — with your own experience added — usually ranks better than a straight copy. Passages marked \"Quote exactly\" (laws, codes, safety data, contracts) are the opposite: publish them word for word with their citation."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:1028
+#: admin/pages/class-page-rag-engine.php:1029
 msgid "Opportunities come from matching your documents against the searches and questions below. Upload some first."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:1036
+#: admin/pages/class-page-rag-engine.php:1037
 msgid "Your pages aren't indexed yet."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:1037
+#: admin/pages/class-page-rag-engine.php:1038
 msgid "To tell whether a page already answers a search, the RAG Engine needs your pages indexed."
 msgstr ""
 
-#: admin/pages/class-page-rag-engine.php:1054
+#: admin/pages/class-page-rag-engine.php:1055
 msgid "Ranking data is cached for 12 hours."
 msgstr ""
 
@@ -12108,12 +12108,12 @@ msgid "Used by the plugin's AI features — meta descriptions, PR Bridge, WooCom
 msgstr ""
 
 #: admin/pages/class-page-settings.php:115
-#: admin/pages/class-page-settings.php:449
+#: admin/pages/class-page-settings.php:457
 msgid "— protected via server constant —"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:134
-#: admin/pages/class-page-settings.php:287
+#: admin/pages/class-page-settings.php:295
 #: admin/pages/class-page-setup-wizard.php:768
 msgid "Claude (Anthropic)"
 msgstr ""
@@ -12123,7 +12123,7 @@ msgid "Descriptions & PR"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:142
-#: admin/pages/class-page-settings.php:288
+#: admin/pages/class-page-settings.php:296
 #: admin/pages/class-page-setup-wizard.php:777
 msgid "OpenAI (ChatGPT)"
 msgstr ""
@@ -12133,7 +12133,7 @@ msgid "Descriptions & images"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:150
-#: admin/pages/class-page-settings.php:289
+#: admin/pages/class-page-settings.php:297
 msgid "Gemini (Google)"
 msgstr ""
 
@@ -12142,7 +12142,7 @@ msgid "Summaries & meta"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:158
-#: admin/pages/class-page-settings.php:269
+#: admin/pages/class-page-settings.php:277
 msgid "Perplexity"
 msgstr ""
 
@@ -12151,7 +12151,7 @@ msgid "Brand & gap research"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:166
-#: admin/pages/class-page-settings.php:290
+#: admin/pages/class-page-settings.php:298
 msgid "OpenRouter"
 msgstr ""
 
@@ -12198,212 +12198,220 @@ msgstr ""
 msgid "Muse (Meta AI)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:237
-msgid "AI Enrichment"
+#: admin/pages/class-page-settings.php:225
+msgid "Qwen (Alibaba Cloud)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:240
-msgid "Which providers power on-demand product enrichment (extract attributes from descriptions, resolve brand authority links). Uses the API keys above."
+#: admin/pages/class-page-settings.php:227
+msgid "AI Visibility checks, any region"
 msgstr ""
 
 #: admin/pages/class-page-settings.php:245
+msgid "AI Enrichment"
+msgstr ""
+
+#: admin/pages/class-page-settings.php:248
+msgid "Which providers power on-demand product enrichment (extract attributes from descriptions, resolve brand authority links). Uses the API keys above."
+msgstr ""
+
+#: admin/pages/class-page-settings.php:253
 msgid "Attribute extraction"
 msgstr ""
 
 #. translators: %s: inherited provider name.
-#: admin/pages/class-page-settings.php:252
+#: admin/pages/class-page-settings.php:260
 #, php-format
 msgid "Inherit meta-description provider (%s)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:259
+#: admin/pages/class-page-settings.php:267
 msgid "Parses product text into structured attributes (color, material, dimensions, specs)."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:264
+#: admin/pages/class-page-settings.php:272
 msgid "Live retrieval"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:268
+#: admin/pages/class-page-settings.php:276
 msgid "Gemini (Google Search grounding)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:271
+#: admin/pages/class-page-settings.php:279
 msgid "Used for web-grounded lookups such as brand sameAs authority links."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:279
+#: admin/pages/class-page-settings.php:287
 msgid "AI Models"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:282
+#: admin/pages/class-page-settings.php:290
 msgid "Which model each provider uses for meta descriptions, enrichment and extraction. Stronger models write better but cost more per request. AI Visibility checks are not affected — they always use each app's own default model, so results match what your customers see."
 msgstr ""
 
 #. translators: %s: model ID.
-#: admin/pages/class-page-settings.php:310
+#: admin/pages/class-page-settings.php:318
 #, php-format
 msgid "%s (your current model)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:317
+#: admin/pages/class-page-settings.php:325
 msgid "The free options cost nothing but OpenRouter rate limits them per account, so they suit one item at a time, a title or a description. A bulk run across many pages will hit the limit part way through. Everything else here is billed by OpenRouter at the rate that model charges."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:321
+#: admin/pages/class-page-settings.php:329
 msgid "Or enter any model ID (for models released after this plugin version):"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:332
+#: admin/pages/class-page-settings.php:340
 msgid "Usage Telemetry"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:335
+#: admin/pages/class-page-settings.php:343
 msgid "Help us publish real-world AI cost estimates by sharing anonymous token counts from your content generations. This data is aggregated across all plugin users — no content, titles, URLs, or site information is ever collected."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:340
+#: admin/pages/class-page-settings.php:348
 msgid "Share token usage"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:348
+#: admin/pages/class-page-settings.php:356
 msgid "Opt in to anonymous token telemetry"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:354
+#: admin/pages/class-page-settings.php:362
 msgid "What we collect"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:356
+#: admin/pages/class-page-settings.php:364
 msgid "Provider (Claude / OpenAI / Perplexity)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:357
+#: admin/pages/class-page-settings.php:365
 msgid "Model name"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:358
+#: admin/pages/class-page-settings.php:366
 msgid "Input and output token counts"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:359
+#: admin/pages/class-page-settings.php:367
 msgid "Cache hit / miss token counts (Claude)"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:360
+#: admin/pages/class-page-settings.php:368
 msgid "Plugin version"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:364
+#: admin/pages/class-page-settings.php:372
 msgid "What we never collect"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:366
+#: admin/pages/class-page-settings.php:374
 msgid "Page titles or content"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:367
+#: admin/pages/class-page-settings.php:375
 msgid "Site URL or name"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:368
+#: admin/pages/class-page-settings.php:376
 msgid "API keys"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:369
+#: admin/pages/class-page-settings.php:377
 msgid "User or account information"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:377
+#: admin/pages/class-page-settings.php:385
 msgid "Wire Service API Keys"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:380
+#: admin/pages/class-page-settings.php:388
 msgid "Used by PR Bridge AI to distribute press releases. Add a key for each wire service you have an account with."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:387
+#: admin/pages/class-page-settings.php:395
 msgid "EIN Presswire"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:389
+#: admin/pages/class-page-settings.php:397
 msgid "EIN Presswire Bearer token"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:389
+#: admin/pages/class-page-settings.php:397
 msgid "SMBs & agencies"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:395
+#: admin/pages/class-page-settings.php:403
 msgid "EasyPRWire"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:397
+#: admin/pages/class-page-settings.php:405
 msgid "EasyPRWire API key"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:397
+#: admin/pages/class-page-settings.php:405
 msgid "Niche & local"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:405
+#: admin/pages/class-page-settings.php:413
 msgid "TWT Agency"
 msgstr ""
 
 #. translators: %s: URL to learn more about TWT Agency.
-#: admin/pages/class-page-settings.php:412
+#: admin/pages/class-page-settings.php:420
 #, php-format
 msgid "Connect this site to <strong>TWT Agency</strong> so your SEO professional can monitor changes and generate monthly reports. Your professional will provide the Dashboard URL and API Key. <a href=\"%s\" target=\"_blank\">Learn more.</a>"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:422
+#: admin/pages/class-page-settings.php:430
 msgid "Enable Connection"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:430
+#: admin/pages/class-page-settings.php:438
 msgid "Send data to TWT Agency"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:434
+#: admin/pages/class-page-settings.php:442
 msgid "Dashboard URL"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:457
+#: admin/pages/class-page-settings.php:465
 msgid "Provided by your SEO professional"
 msgstr ""
 
 #. translators: %s: date and time of last sync.
-#: admin/pages/class-page-settings.php:468
+#: admin/pages/class-page-settings.php:476
 #, php-format
 msgid "Last sync: %s"
 msgstr ""
 
 #. translators: %s: date and time of last sync.
-#: admin/pages/class-page-settings.php:468
+#: admin/pages/class-page-settings.php:476
 msgid "Never"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:474
+#: admin/pages/class-page-settings.php:482
 msgid "Don't have a TWT Agency account yet?"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:475
+#: admin/pages/class-page-settings.php:483
 msgid "Learn more about TWT Agency &rarr;"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:483
+#: admin/pages/class-page-settings.php:491
 msgid "Agency Security: Protecting Client API Keys"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:486
+#: admin/pages/class-page-settings.php:494
 msgid "Keys entered in the form above are stored in the WordPress database. Anyone with database access (hosting panel, phpMyAdmin, staging sync, DB backup) can read them. For agency-managed client sites, define keys as PHP constants or server environment variables instead — they are never written to the database, never logged, and take priority over any database value."
 msgstr ""
 
-#: admin/pages/class-page-settings.php:488
+#: admin/pages/class-page-settings.php:496
 msgid "Add to wp-config.php (above \"That's all, stop editing\"):"
 msgstr ""
 
-#: admin/pages/class-page-settings.php:498
+#: admin/pages/class-page-settings.php:506
 msgid "Alternatively, set the same names as server environment variables (LSAPI_CHILDREN, Nginx fastcgi_param, or Docker ENV). On WordPress 7.0 you can instead leave the Claude and OpenAI fields blank and connect those providers at Settings → Connectors; the plugin then generates through the WordPress AI Client without ever handling the key."
 msgstr ""
 
@@ -14660,62 +14668,66 @@ msgid "Empty question."
 msgstr ""
 
 #. translators: %s: engine id
-#: includes/ai-visibility/class-visibility-engines.php:229
-#: includes/ai-visibility/class-visibility-engines.php:561
-#: includes/ai-visibility/class-visibility-engines.php:1526
+#: includes/ai-visibility/class-visibility-engines.php:232
+#: includes/ai-visibility/class-visibility-engines.php:682
+#: includes/ai-visibility/class-visibility-engines.php:1669
 #, php-format
 msgid "Unknown engine: %s"
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:404
+#: includes/ai-visibility/class-visibility-engines.php:403
+msgid "(Every Qwen region refused this key.)"
+msgstr ""
+
+#: includes/ai-visibility/class-visibility-engines.php:525
 msgid "The provider declined this question."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:578
+#: includes/ai-visibility/class-visibility-engines.php:699
 msgid "The provider accepted the question but returned no response id."
 msgstr ""
 
 #. translators: %s: provider's reason
-#: includes/ai-visibility/class-visibility-engines.php:631
+#: includes/ai-visibility/class-visibility-engines.php:752
 #, php-format
 msgid "The answer stopped before it finished (%s)."
 msgstr ""
 
 #. translators: %s: provider's reason
-#: includes/ai-visibility/class-visibility-engines.php:636
+#: includes/ai-visibility/class-visibility-engines.php:757
 #, php-format
 msgid "The provider did not answer (%s)."
 msgstr ""
 
 #. translators: %s: provider block reason
-#: includes/ai-visibility/class-visibility-engines.php:874
+#: includes/ai-visibility/class-visibility-engines.php:995
 #, php-format
 msgid "The provider declined this question (%s)."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:875
+#: includes/ai-visibility/class-visibility-engines.php:996
 msgid "The provider returned no answer."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1303
+#: includes/ai-visibility/class-visibility-engines.php:1424
 msgid "No answer to follow up on."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1326
+#: includes/ai-visibility/class-visibility-engines.php:1447
 msgid "The engine suggested no follow-up questions."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-engines.php:1545
+#: includes/ai-visibility/class-visibility-engines.php:1688
 msgid "The provider declined to suggest follow-ups."
 msgstr ""
 
 #. translators: %d: seconds
-#: includes/ai-visibility/class-visibility-http.php:102
+#: includes/ai-visibility/class-visibility-http.php:110
 #, php-format
 msgid "No answer within %d s."
 msgstr ""
 
-#: includes/ai-visibility/class-visibility-http.php:118
+#: includes/ai-visibility/class-visibility-http.php:126
 msgid "The provider returned something that was not JSON."
 msgstr ""
 
@@ -15911,31 +15923,43 @@ msgstr ""
 msgid "DeepSeek V4.1 Flash — reads images, about 0.4c per 100 items"
 msgstr ""
 
-#: includes/class-ai-models.php:120
-msgid "Muse Ember (Meta) — reads images, about 1c per 100 items"
-msgstr ""
-
 #: includes/class-ai-models.php:121
-msgid "Mistral Nemo — text only, about 0.2c per 100 items"
+msgid "Qwen3.8 Flash (Alibaba) — reads images, about 0.4c per 100 items"
 msgstr ""
 
 #: includes/class-ai-models.php:122
-msgid "Llama 3.1 8B — text only, the cheapest here"
+msgid "Qwen3.7 Flash (Alibaba) — reads images, about 0.1c per 100 items"
 msgstr ""
 
 #: includes/class-ai-models.php:123
-msgid "Perplexity Sonar — reads images, about 8c per 100 items"
+msgid "Qwen4 Max (Alibaba) — reads images, flagship, about 4c per 100 items"
 msgstr ""
 
 #: includes/class-ai-models.php:124
-msgid "Grok 4.3 — reads images, about 11c per 100 items"
+msgid "Muse Ember (Meta) — reads images, about 1c per 100 items"
 msgstr ""
 
 #: includes/class-ai-models.php:125
-msgid "Free: whichever free model is free right now — reads images, rate limited"
+msgid "Mistral Nemo — text only, about 0.2c per 100 items"
 msgstr ""
 
 #: includes/class-ai-models.php:126
+msgid "Llama 3.1 8B — text only, the cheapest here"
+msgstr ""
+
+#: includes/class-ai-models.php:127
+msgid "Perplexity Sonar — reads images, about 8c per 100 items"
+msgstr ""
+
+#: includes/class-ai-models.php:128
+msgid "Grok 4.3 — reads images, about 11c per 100 items"
+msgstr ""
+
+#: includes/class-ai-models.php:129
+msgid "Free: whichever free model is free right now — reads images, rate limited"
+msgstr ""
+
+#: includes/class-ai-models.php:130
 msgid "Free: Nemotron 3.5 Lightning — text only, rate limited"
 msgstr ""
 
@@ -17570,23 +17594,23 @@ msgstr ""
 msgid "Your copy is dated %s, within the last year. Laws can still change at any time — check it before publishing."
 msgstr ""
 
-#: includes/class-lead-attribution.php:936
+#: includes/class-lead-attribution.php:937
 msgid "Confirmed AI"
 msgstr ""
 
-#: includes/class-lead-attribution.php:937
+#: includes/class-lead-attribution.php:938
 msgid "Correlated AI"
 msgstr ""
 
-#: includes/class-lead-attribution.php:938
+#: includes/class-lead-attribution.php:939
 msgid "Self-reported AI"
 msgstr ""
 
-#: includes/class-lead-attribution.php:939
+#: includes/class-lead-attribution.php:940
 msgid "Earlier AI visit"
 msgstr ""
 
-#: includes/class-lead-attribution.php:940
+#: includes/class-lead-attribution.php:941
 msgid "No AI signal"
 msgstr ""
 

@@ -40,6 +40,10 @@ class TWTAEO_AI_Referrals {
 		'chat.deepseek.com'    => 'DeepSeek',
 		'deepseek.com'         => 'DeepSeek',
 		'meta.ai'              => 'Meta AI',
+		'chat.qwen.ai'         => 'Qwen',
+		'qwen.ai'              => 'Qwen',
+		'qianwen.com'          => 'Qwen',
+		'tongyi.com'           => 'Qwen',
 	);
 
 	/**

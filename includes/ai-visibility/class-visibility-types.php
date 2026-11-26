@@ -49,10 +49,11 @@ final class TWTAEO_Visibility_Types {
 		'mistral'    => array( 'label' => 'Le Chat (Mistral)', 'key' => 'mistral' ),
 		'deepseek'   => array( 'label' => 'DeepSeek',          'key' => 'deepseek' ),
 		'meta'       => array( 'label' => 'Muse (Meta AI)',    'key' => 'meta' ),
+		'qwen'       => array( 'label' => 'Qwen',              'key' => 'qwen' ),
 	);
 
 	/** Engines that ship in this build; an engine joins when its Settings key field exists. */
-	const ENGINES_V1 = array( 'chatgpt', 'gemini', 'claude', 'perplexity', 'grok', 'mistral', 'deepseek', 'meta' );
+	const ENGINES_V1 = array( 'chatgpt', 'gemini', 'claude', 'perplexity', 'grok', 'mistral', 'deepseek', 'meta', 'qwen' );
 
 	/**
 	 * Probing models mirror each CONSUMER APP'S DEFAULT model -- what a shopper's
@@ -91,6 +92,15 @@ final class TWTAEO_Visibility_Types {
 		// "-contributor" variants: those let Meta train on prompts and answers,
 		// which here are a client's questions and personas.
 		'meta'       => 'muse-spark-1.3',
+		/*
+		 * Qwen4-Max: Alibaba's flagship since 2026-11-16 and the model Qwen
+		 * Studio (the Qwen Chat app) offers first; qwen4-max-preview was
+		 * retired into it on 2026-11-25. Asked through the OpenAI-compatible
+		 * Responses API with the `web_search` tool, the path Alibaba documents
+		 * search SOURCES for (Chat Completions' enable_search returns none).
+		 * Thinking is turned off, as the app's Thinking toggle is by default.
+		 */
+		'qwen'       => 'qwen4-max',
 	);
 
 	/**
@@ -296,7 +306,8 @@ final class TWTAEO_Visibility_Types {
 	 * as Claude Free -- what it buys is more thinking, which is the dial, not a
 	 * model. Perplexity Pro unlocks a model PICKER rather than changing the
 	 * default routing, so it has no single paid model to name. Grok, Mistral,
-	 * DeepSeek and Muse publish nothing usable.
+	 * DeepSeek, Muse and Qwen publish nothing usable (Qwen Chat has no paid
+	 * plan to measure).
 	 */
 	const MODELS_PAID = array(
 		'chatgpt' => 'gpt-6.1-sol',
@@ -392,6 +403,7 @@ final class TWTAEO_Visibility_Types {
 		'mistral'    => '',
 		'deepseek'   => '',
 		'meta'       => '',
+		'qwen'       => '',
 	);
 
 	/** Referrer hosts that mean "an AI assistant sent this visit" (observed layer, GA4 sessionSource). */
@@ -416,6 +428,10 @@ final class TWTAEO_Visibility_Types {
 		'you.com'               => 'you',
 		'duckduckgo.com'        => 'duckduckgo',
 		'meta.ai'               => 'meta',
+		'chat.qwen.ai'          => 'qwen',
+		'qwen.ai'               => 'qwen',
+		'qianwen.com'           => 'qwen',
+		'tongyi.com'            => 'qwen',
 	);
 
 	/** Option / table names, in one place. */

@@ -117,6 +117,10 @@ final class TWTAEO_AI_Models {
 				'openai/gpt-5-nano'                 => __( 'GPT-5 Nano — reads images, about 0.7c per 100 items', 'twt-aeo-ultimate' ),
 				'google/gemma-3-12b-it'             => __( 'Gemma 3 12B — reads images, about 0.5c per 100 items', 'twt-aeo-ultimate' ),
 				'deepseek/deepseek-v4.1-flash-1017' => __( 'DeepSeek V4.1 Flash — reads images, about 0.4c per 100 items', 'twt-aeo-ultimate' ),
+				// Qwen prices checked on 2026-11-26 against the live catalogue.
+				'qwen/qwen3.8-flash'                => __( 'Qwen3.8 Flash (Alibaba) — reads images, about 0.4c per 100 items', 'twt-aeo-ultimate' ),
+				'qwen/qwen3.7-flash'                => __( 'Qwen3.7 Flash (Alibaba) — reads images, about 0.1c per 100 items', 'twt-aeo-ultimate' ),
+				'qwen/qwen4-max'                    => __( 'Qwen4 Max (Alibaba) — reads images, flagship, about 4c per 100 items', 'twt-aeo-ultimate' ),
 				'meta/muse-ember'                   => __( 'Muse Ember (Meta) — reads images, about 1c per 100 items', 'twt-aeo-ultimate' ),
 				'mistralai/mistral-nemo'            => __( 'Mistral Nemo — text only, about 0.2c per 100 items', 'twt-aeo-ultimate' ),
 				'meta-llama/llama-3.1-8b-instruct'  => __( 'Llama 3.1 8B — text only, the cheapest here', 'twt-aeo-ultimate' ),

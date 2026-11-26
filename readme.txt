@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.36.1
+Stable tag: 2.37.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,9 +37,11 @@ Nothing is published for you: every suggestion comes with a Copy button and an E
 
 = AI Visibility =
 
-Asks eight AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI and DeepSeek) the questions your customers ask, on your own API keys, and shows per engine whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all. Answers about your products are also checked against your real prices, stock and policies.
+Asks nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI, DeepSeek and Qwen) the questions your customers ask, on your own API keys, and shows per engine whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all. Answers about your products are also checked against your real prices, stock and policies.
 
 DeepSeek support is new: it works, and is still being tested. Most of DeepSeek's use is outside the US, led by Asia, with Russia and India near the top, and much of India searches in English. If your buyers are mostly in the US you can leave it off; if you sell internationally, especially into India, it is worth tracking.
+
+Qwen, Alibaba's assistant, is new in 2.37 and is still being tested. Its key comes from Alibaba Cloud Model Studio, from any region: the plugin finds the right one.
 
 * **The plan your buyers are on**: a citation check usually asks one model and treats that as the answer, but the plan decides the model. A free ChatGPT account gets GPT-6 Luna where Plus gets Sol, Gemini answers every plan with Gemini 4 Hydrogen, and an account past its daily allowance drops smaller again. Those answers cite different sources. Choose consumers or businesses, and each plan level is asked and reported on its own line rather than averaged into one number, with the model behind every level listed on screen.
 * **Search location**: each run searches from a place: automatically your business address (Local Pack) or store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers. Engines whose APIs take a search location use it; the others are told where the user is.
@@ -118,7 +120,7 @@ Customer reviews with AggregateRating and Review schema, a "Last Updated" freshn
 
 = External Services =
 
-Optional AI features connect to Anthropic Claude, OpenAI, Google Gemini, Perplexity, xAI Grok, Mistral, Meta (Muse) and DeepSeek using your own API keys. Other optional integrations cover Google and Microsoft APIs, IndexNow and press-release services. Nothing is sent anywhere until you configure a feature and use it. See the FAQ for the full list with terms and privacy links, and the bundled external-services.txt for the complete inventory.
+Optional AI features connect to Anthropic Claude, OpenAI, Google Gemini, Perplexity, xAI Grok, Mistral, Meta (Muse), DeepSeek and Alibaba Qwen using your own API keys. Other optional integrations cover Google and Microsoft APIs, IndexNow and press-release services. Nothing is sent anywhere until you configure a feature and use it. See the FAQ for the full list with terms and privacy links, and the bundled external-services.txt for the complete inventory.
 
 == Installation ==
 
@@ -185,6 +187,7 @@ Only the ones you configure, and only when you trigger them:
 * **Mistral (Le Chat)**: AI Visibility checks. [Terms](https://legal.mistral.ai/terms/commercial-terms-of-service) | [Privacy](https://legal.mistral.ai/terms/privacy-policy)
 * **Meta (Muse, Meta Model API)**: AI Visibility checks. [Terms](https://ai.developer.meta.com/legal/terms-of-service) | [Privacy](https://www.facebook.com/privacy/policy/)
 * **DeepSeek**: AI Visibility checks. [Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) | [Privacy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
+* **Qwen (Alibaba Cloud Model Studio)**: AI Visibility checks. A key works only in its own region, so the first check may try several regions. [Terms](https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service) | [Privacy](https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy)
 * **Google APIs**: Search Console, Analytics, Knowledge Graph, Business Profile, Merchant Center. [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
 * **Connect with Google** (only when you click it): Tampa Web Technologies' sign-in service at api.aeoultimate.app keeps the encrypted Google connection and gives this site short-lived access tokens; reports still come straight from Google to your site. Your own Google Cloud app or a service account still works instead. [Terms](https://tampawebtech.com/plugin-terms/) | [Privacy](https://aeoultimate.com/privacy-policy/)
 * **Microsoft / Bing APIs**: Webmaster Tools, Merchant Center, Maps Local Search. [Terms](https://www.microsoft.com/en-us/servicesagreement) | [Privacy](https://www.microsoft.com/en-us/privacy/privacystatement)
@@ -200,7 +203,7 @@ Each request sends only the data needed for that action, using your own API key.
 == Screenshots ==
 
 1. **AEO Score**: Your site graded 0–100, with the site-wide breakdown of where points are lost, the site-setup checklist, your score over time, and a per-page status table below: every point named, every gap linked to its fix.
-2. **AI Visibility (who gets cited instead)**: Ask eight AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse and DeepSeek) the questions your customers actually ask, then see per engine whether your site was cited, named without a link, or absent, and exactly which competitors were cited in your place. Shown here with one-click sample data, built from your own catalogue so you can see the board before a single API call is spent.
+2. **AI Visibility (who gets cited instead)**: Ask nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse, DeepSeek and Qwen) the questions your customers actually ask, then see per engine whether your site was cited, named without a link, or absent, and exactly which competitors were cited in your place. Shown here with one-click sample data, built from your own catalogue so you can see the board before a single API call is spent.
 3. **AI Visibility (every question, every engine)**: The full grid: each question against each engine, with the verdict and an accuracy check against your real prices, stock levels and policies. Open any row to read what the engine said and which sources it leaned on.
 4. **Command Center**: Real-time AI Crawler Watch monitor and bot traffic breakdown.
 5. **AI Ready Configuration**: Per-bot rate limits and block toggles for 20+ AI agents.
@@ -214,6 +217,13 @@ Each request sends only the data needed for that action, using your own API key.
 13. **RAG Engine**: Setup status for your documents, your pages, Search Console, Bing and AI citation checks, and where each tab takes you: Documents, Chunk View, Search Placement and AI Citations.
 
 == Changelog ==
+
+= 2.37.0 =
+* New: Qwen joins AI Visibility as the ninth engine. Add an Alibaba Cloud Model Studio key under Settings and each question is also asked of Qwen4 Max, Alibaba's flagship, with web search on and thinking off, the way the Qwen app answers by default. Qwen's sources are recorded like every other engine's, so you see whether it cited you, named you or left you out, and who it cited instead.
+* Alibaba keys work only in the region they were made in, and most people do not know which that was. The first Qwen check tries each region in turn and remembers the one that accepted the key, so there is no region setting to get wrong.
+* New: Qwen models through OpenRouter. Qwen3.8 Flash, Qwen3.7 Flash and Qwen4 Max are in the OpenRouter model list under Settings, AI Models, for titles, descriptions and alt text. Qwen3.7 Flash is the cheapest model there that reads images, at about a tenth of a cent per 100 items.
+* Visits from chat.qwen.ai and the Qwen app now count as AI referrals, and "Qwen" in a "How did you hear about us?" answer counts toward Lead Attribution.
+* Qwen support is new and still being tested against live keys.
 
 = 2.36.1 =
 * Changed: AI Visibility now asks Gemini 4 Hydrogen for Gemini, the model Google made the default across its products on 12 November, free and paid plans alike. It replaces Flash-Lite (free) and 3.8 Flash (paid), so Gemini is asked once per question instead of once per plan level, and Gemini's figures will step at this release. Every stored check records the model that answered it.
@@ -346,6 +356,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.37.0 =
+Adds Qwen as a ninth AI Visibility engine on your own Alibaba Cloud key, from any region, and Qwen models to the OpenRouter list.
 
 = 2.36.1 =
 AI Visibility now asks Gemini 4 Hydrogen, Google's new default, for Gemini, so Gemini's figures will step. Also fixes out-of-quota Claude checks failing.

@@ -43,6 +43,14 @@ final class TWTAEO_Visibility_Http {
 		'api.mistral.ai',
 		'api.deepseek.com',
 		'api.meta.ai',
+		// Qwen (Alibaba Cloud Model Studio). A key works only in the region
+		// it was made in, so each region's host is listed; see QWEN_REGIONS.
+		'ap-southeast-1.maas.qwencloudapi.com',
+		'us-east-1.maas.qwencloudapi.com',
+		'eu-central-1.maas.qwencloudapi.com',
+		'ap-northeast-1.maas.qwencloudapi.com',
+		'cn-hongkong.maas.qwencloudapi.com',
+		'cn-beijing.maas.qwencloudapi.com',
 	);
 
 	/** Longest provider error detail we keep (keys are already gone by then). */

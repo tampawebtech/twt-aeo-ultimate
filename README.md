@@ -13,7 +13,7 @@ AEO Ultimate makes a WordPress site readable, trustworthy and citable for AI ans
 ## Built for SEO professionals
 
 * **Free**: no license, no paid tier, no feature locked away.
-* **Bring your own key**: AI features run on your own Anthropic, OpenAI, Google, Perplexity, xAI, Mistral, Meta or DeepSeek key. You pay the provider directly and choose the model. Prefer one key and one bill? Connect OpenRouter (new in 2.35) by pasting a key or with one click, and pick any model it carries, including free ones.
+* **Bring your own key**: AI features run on your own Anthropic, OpenAI, Google, Perplexity, xAI, Mistral, Meta, DeepSeek or Alibaba Qwen key. You pay the provider directly and choose the model. Prefer one key and one bill? Connect OpenRouter (new in 2.35) by pasting a key or with one click, and pick any model it carries, including free ones.
 * **Bulk**: fill every missing alt text, social description and FAQ, Service or Contact schema across a site in one pass, and generate product schema for a whole catalogue.
 * **Semi-automated**: the plugin detects what each page is, adds schema only where it is missing, and suggests the missing E-E-A-T details for you to apply. AI-powered bulk actions show the number of billed calls and ask first.
 * **Modular**: 29 modules, each switched on or off on its own.
@@ -37,11 +37,13 @@ AI answer engines cut the web into short passages and write their answers from t
 
 Nothing is published for you: every suggestion comes with a Copy button and an Edit page link.
 
-### AI Visibility (eight engines and search location new in 2.28)
+### AI Visibility (nine engines; Qwen new in 2.37)
 
-Asks eight AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI and DeepSeek) the questions your customers ask and shows, per engine, whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all.
+Asks nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI, DeepSeek and Qwen) the questions your customers ask and shows, per engine, whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all.
 
 DeepSeek support is new: it works, and is still being tested. Most of DeepSeek's use is outside the US, led by Asia, with Russia and India near the top, and much of India searches in English. If your buyers are mostly in the US you can leave it off; if you sell internationally, especially into India, it is worth tracking.
+
+Qwen, Alibaba's assistant, is new in 2.37 and still being tested. Its key comes from Alibaba Cloud Model Studio, from any region: the plugin finds the right one.
 
 * **Search location**: each run searches from a place: automatically your business address or store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers. Engines whose APIs take a search location use it; the others are told where the user is.
 

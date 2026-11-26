@@ -173,7 +173,7 @@ final class TWTAEO_Visibility_Engines {
 	 * the system instructions beside the shopper prompt -- where the consumer
 	 * apps put what they know about the user -- never into the question.
 	 *
-	 * @param string $engine   chatgpt|gemini|claude|perplexity|grok|mistral
+	 * @param string $engine   chatgpt|gemini|claude|perplexity|grok|mistral|deepseek|meta|qwen
 	 * @param string $key      The merchant's key for that engine.
 	 * @param string $question
 	 * @param array  $opts     { persona?: string, history?: [ [ q, a ], … ], tier?: throttled|free|paid }
@@ -223,6 +223,9 @@ final class TWTAEO_Visibility_Engines {
 						break;
 					case 'meta':
 						$result = self::ask_meta( $key, $question, $model, $system, $history, $loc );
+						break;
+					case 'qwen':
+						$result = self::ask_qwen( $key, $question, $model, $system, $history );
 						break;
 					default:
 						/* translators: %s: engine id */
@@ -313,17 +316,135 @@ final class TWTAEO_Visibility_Engines {
 		// citation objects came back but a search did, a link in the answer
 		// counts as cited -- only if its site is among the search results,
 		// so a link the model made up is never scored as a citation.
-		if ( empty( $out['error'] ) && empty( $out['cited_urls'] ) && ! empty( $out['searched_urls'] ) ) {
-			$searched_hosts = array();
-			foreach ( $out['searched_urls'] as $u ) {
-				$searched_hosts[ self::bare_host( $u ) ] = true;
-			}
-			foreach ( self::urls_in_text( $out['text'] ) as $u ) {
-				if ( isset( $searched_hosts[ self::bare_host( $u ) ] ) ) {
-					$out['cited_urls'][] = $u;
-				}
+		if ( empty( $out['error'] ) && empty( $out['cited_urls'] ) ) {
+			$out['cited_urls'] = self::linked_results( $out['text'], $out['searched_urls'] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Links written into an answer whose site is among the search results, so
+	 * a link the model made up is never scored as a citation.
+	 *
+	 * @param string   $text
+	 * @param string[] $searched
+	 * @return string[]
+	 */
+	private static function linked_results( $text, array $searched ) {
+		$hosts = array();
+		foreach ( $searched as $u ) {
+			$hosts[ self::bare_host( $u ) ] = true;
+		}
+		$out = array();
+		if ( empty( $hosts ) ) {
+			return $out;
+		}
+		foreach ( self::urls_in_text( $text ) as $u ) {
+			if ( isset( $hosts[ self::bare_host( $u ) ] ) ) {
+				$out[] = $u;
 			}
 		}
+		return $out;
+	}
+
+	/* ──────────────────────────── Qwen ────────────────────────────── */
+
+	/**
+	 * Alibaba Cloud Model Studio regions, most likely first. A key works ONLY
+	 * in the region it was created in (the docs: "works only with that
+	 * region's endpoint"), and an owner rarely knows which that was, so the
+	 * caller finds it: a 401 from one region moves on to the next, and the
+	 * region that answered is remembered for that key.
+	 */
+	const QWEN_REGIONS = array( 'ap-southeast-1', 'us-east-1', 'eu-central-1', 'ap-northeast-1', 'cn-hongkong', 'cn-beijing' );
+
+	/** Where the region a Qwen key answered in is remembered: { fp, region }. Never the key itself. */
+	const QWEN_REGION_OPTION = 'twtaeo_qwen_region';
+
+	/**
+	 * POST to Qwen's OpenAI-compatible API in the key's region.
+	 *
+	 * @param string   $key
+	 * @param string   $path    '/responses' or '/chat/completions'.
+	 * @param array    $body
+	 * @param int|null $timeout Seconds, or null for the default.
+	 * @return array TWTAEO_Visibility_Http::post() result.
+	 */
+	private static function qwen_post( $key, $path, array $body, $timeout = null ) {
+		$fp    = substr( hash( 'sha256', (string) $key ), 0, 16 );
+		$saved = get_option( self::QWEN_REGION_OPTION, array() );
+		$known = ( is_array( $saved ) && isset( $saved['fp'], $saved['region'] ) && $fp === $saved['fp'] && in_array( $saved['region'], self::QWEN_REGIONS, true ) )
+			? (string) $saved['region']
+			: '';
+		$order = '' === $known ? self::QWEN_REGIONS : array_merge( array( $known ), array_values( array_diff( self::QWEN_REGIONS, array( $known ) ) ) );
+
+		$args = array(
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $key,
+				'content-type'  => 'application/json',
+			),
+			'body'    => $body,
+		);
+		if ( null !== $timeout ) {
+			$args['timeout'] = (int) $timeout;
+		}
+
+		$res = null;
+		foreach ( $order as $region ) {
+			$res = TWTAEO_Visibility_Http::post( 'https://' . $region . '.maas.qwencloudapi.com/compatible-mode/v1' . $path, $args, $key );
+			if ( 401 === (int) $res['status'] ) {
+				continue; // A key from another region, or no good anywhere.
+			}
+			if ( $region !== $known && 0 !== (int) $res['status'] ) {
+				update_option( self::QWEN_REGION_OPTION, array( 'fp' => $fp, 'region' => $region ), false );
+			}
+			return $res;
+		}
+		$res['error'] = (string) $res['error'] . ' ' . __( '(Every Qwen region refused this key.)', 'twt-aeo-ultimate' );
+		return $res;
+	}
+
+	/**
+	 * Qwen through Model Studio's OpenAI-compatible Responses API with the
+	 * `web_search` tool. That is the path Alibaba documents search SOURCES
+	 * for: Chat Completions' `enable_search` answers from the web but returns
+	 * no sources, which would make every Qwen check read "absent".
+	 *
+	 * Sources come back as `web_search_call` items (`action.sources[]`), the
+	 * shape Muse uses, so the reply goes through parse_meta(): url_citation
+	 * annotations when present, otherwise a search result counts as cited
+	 * when the answer names its site or links to it.
+	 *
+	 * Thinking is off, matching the Qwen app, where Thinking is a toggle the
+	 * user turns on. Qwen documents no search location, so the location only
+	 * reaches it in the system instructions.
+	 */
+	private static function ask_qwen( $key, $question, $model, $system, array $history = array() ) {
+		$out   = self::blank( $model, array( 'web_search' ) );
+		$input = array_merge(
+			array( array( 'role' => 'system', 'content' => (string) $system ) ),
+			self::turns( $history, $question )
+		);
+		$body  = array(
+			'model'           => $model,
+			'input'           => $input,
+			'tools'           => array( array( 'type' => 'web_search' ) ),
+			'enable_thinking' => false,
+		);
+		$res = self::qwen_post( $key, '/responses', $body );
+		// A model that will not run without thinking: ask once more on its default.
+		if ( ! $res['ok'] && 400 === (int) $res['status'] && false !== stripos( (string) $res['error'], 'thinking' ) ) {
+			unset( $body['enable_thinking'] );
+			$res = self::qwen_post( $key, '/responses', $body );
+		}
+		if ( ! $res['ok'] ) {
+			$out['error'] = $res['error'];
+			return $out;
+		}
+		$out = self::parse_meta( is_array( $res['body'] ) ? $res['body'] : array(), $out );
+		// A link in the answer to a site it searched is a citation even when
+		// another source was already matched by name.
+		$out['cited_urls'] = array_merge( $out['cited_urls'], self::linked_results( $out['text'], $out['searched_urls'] ) );
 		return $out;
 	}
 
@@ -1502,6 +1623,28 @@ final class TWTAEO_Visibility_Engines {
 				);
 				break;
 
+			case 'qwen':
+				// Chat Completions, thinking off. Structured output is not
+				// relied on: parse_follow_ups() reads plain lists as well.
+				$res = self::qwen_post(
+					$key,
+					'/chat/completions',
+					array(
+						'model'           => $model,
+						'max_tokens'      => self::FOLLOW_UP_MAX_TOKENS,
+						'enable_thinking' => false,
+						'messages'        => array(
+							array( 'role' => 'system', 'content' => $system ),
+							array( 'role' => 'user', 'content' => $prompt ),
+						),
+					),
+					self::FOLLOW_UP_TIMEOUT
+				);
+				if ( ! $res['ok'] ) {
+					return array( 'ok' => false, 'status' => (int) $res['status'], 'error' => (string) $res['error'], 'text' => '' );
+				}
+				return array( 'ok' => true, 'status' => (int) $res['status'], 'error' => '', 'text' => self::follow_up_text( 'qwen', is_array( $res['body'] ) ? $res['body'] : array() ) );
+
 			case 'mistral':
 				$url     = 'https://api.mistral.ai/v1/chat/completions';
 				$headers = $bearer;
@@ -1584,6 +1727,7 @@ final class TWTAEO_Visibility_Engines {
 				$texts[] = (string) TWTAEO_AI_Client::perplexity_answer_text( $body );
 				break;
 			case 'mistral':
+			case 'qwen':
 				$content = $body['choices'][0]['message']['content'] ?? '';
 				if ( is_string( $content ) ) {
 					$texts[] = $content;
