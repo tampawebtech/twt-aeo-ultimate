@@ -159,6 +159,20 @@ class TWTAEO_Plugin {
 		if ( $this->modules->is_active( 'social-graph' ) ) {
 			add_action( 'init', array( 'TWTAEO_OG_Writer', 'register_hooks' ) );
 			add_action( 'init', array( 'TWTAEO_Twitter_Writer', 'register_hooks' ) );
+		} else {
+			// The Social Graph module (the editor and AI tools) is off by default,
+			// but a site with no SEO plugin still needs share tags on every page:
+			// print the automatic ones. Classic_SEO::active() is false whenever an
+			// SEO plugin is active, so this never doubles their tags.
+			add_action( 'wp_head', static function () {
+				if ( class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) {
+					TWTAEO_OG_Writer::output_meta();
+					TWTAEO_Twitter_Writer::output_meta();
+				} elseif ( defined( 'WPSEO_VERSION' ) ) {
+					// With Yoast this prints only og:image:alt, which Yoast never writes.
+					TWTAEO_OG_Writer::output_meta();
+				}
+			}, 1 );
 		}
 
 		if ( $this->modules->is_active( 'index-now' ) ) {

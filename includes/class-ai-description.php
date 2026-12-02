@@ -882,6 +882,12 @@ class TWTAEO_AI_Description {
 		}
 
 		$desc = get_post_meta( get_the_ID(), self::META_KEY, true );
+		// Nothing written or generated yet: a plain description from the page's
+		// own excerpt or opening text, so no page goes out without one. No AI
+		// key needed; generating one with AI replaces it.
+		if ( empty( $desc ) && class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) {
+			$desc = TWTAEO_Classic_SEO::auto_description( get_the_ID() );
+		}
 		if ( empty( $desc ) ) {
 			return;
 		}
@@ -914,7 +920,20 @@ class TWTAEO_AI_Description {
 			return $desc;
 		}
 		$ours = get_post_meta( $post_id, self::META_KEY, true );
-		return $ours ? (string) $ours : $desc;
+		if ( $ours ) {
+			return (string) $ours;
+		}
+		// Nothing saved anywhere and the SEO plugin has nothing either (Yoast's
+		// free version writes none until one is typed): hand over the same
+		// automatic description a site without an SEO plugin gets, so stacking
+		// the two never leaves a page with no description.
+		if ( '' === trim( (string) $desc ) && class_exists( 'TWTAEO_Classic_SEO' ) ) {
+			$auto = TWTAEO_Classic_SEO::auto_description( $post_id );
+			if ( '' !== $auto ) {
+				return $auto;
+			}
+		}
+		return $desc;
 	}
 
 	/** Whether an SEO plugin publishes the description tag, so this one steps aside. */

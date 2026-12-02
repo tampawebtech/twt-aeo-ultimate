@@ -111,11 +111,16 @@ class TWTAEO_OG_Writer {
 	}
 
 	/**
-	 * Output OG meta tags on the frontend.
-	 * Skipped if Rank Math or Yoast is active — they manage OG themselves.
+	 * Output OG meta tags on the frontend, from saved values with automatic
+	 * fallbacks. Skipped if Rank Math or Yoast is active — they manage OG
+	 * themselves (Yoast gets only og:image:alt, which it never writes).
 	 */
 	public static function output_meta() {
-		if ( TWTAEO_SEO_Compatibility::rank_math_writes_head() || defined( 'WPSEO_VERSION' ) ) {
+		if ( defined( 'WPSEO_VERSION' ) ) {
+			self::output_yoast_image_alt();
+			return;
+		}
+		if ( TWTAEO_SEO_Compatibility::rank_math_writes_head() ) {
 			return;
 		}
 
@@ -134,13 +139,28 @@ class TWTAEO_OG_Writer {
 		$image     = get_post_meta( $post_id, self::META_IMAGE, true );
 		$image_alt = get_post_meta( $post_id, self::META_IMAGE_ALT, true );
 
-		if ( empty( $title ) && empty( $desc ) && empty( $type ) && empty( $image ) ) {
+		// Nothing saved: a dedicated SEO plugin would still write share tags for
+		// every page on install, so do the same with automatic values (unless the
+		// classic SEO basics are switched off).
+		$auto = class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active();
+		if ( ! $auto && empty( $title ) && empty( $desc ) && empty( $type ) && empty( $image ) ) {
 			return;
 		}
 
 		// Fallbacks.
 		if ( empty( $title ) ) $title = get_the_title( $post_id );
-		if ( empty( $type )  ) $type  = 'website';
+		// A blog post is an article. save() stores 'website' whenever no type
+		// was chosen, so a saved 'website' on a post is the default, not a choice.
+		$is_post = 'post' === get_post_type( $post_id ) && ! is_front_page();
+		if ( empty( $type ) || ( $is_post && 'website' === $type ) ) {
+			$type = $is_post ? 'article' : 'website';
+		}
+		if ( empty( $desc ) && $auto ) {
+			$desc = (string) get_post_meta( $post_id, '_twtaeo_meta_description', true );
+			if ( '' === $desc ) {
+				$desc = TWTAEO_Classic_SEO::auto_description( $post_id );
+			}
+		}
 		if ( empty( $image ) ) {
 			$resolved = self::effective_image( $post_id );
 			if ( $resolved ) {
@@ -168,6 +188,43 @@ class TWTAEO_OG_Writer {
 			if ( ! empty( $image_alt ) ) {
 				echo '<meta property="og:image:alt" content="' . esc_attr( $image_alt ) . '">' . "\n";
 			}
+		}
+	}
+
+	/**
+	 * Yoast writes og:image but never og:image:alt, so with Yoast active the
+	 * alt text this plugin wrote disappeared. Write just that tag, for the image
+	 * Yoast shares first: an image set in Yoast itself (its attachment's alt),
+	 * else ours (handed to Yoast by fill_yoast_image) with its saved alt, else
+	 * the featured or first content image — the same chain Yoast walks.
+	 */
+	private static function output_yoast_image_alt() {
+		if ( ! is_singular() ) {
+			return;
+		}
+		$post_id = get_queried_object_id();
+		if ( ! $post_id ) {
+			return;
+		}
+
+		$alt = '';
+		if ( '' !== (string) get_post_meta( $post_id, '_yoast_wpseo_opengraph-image', true ) ) {
+			$att_id = (int) get_post_meta( $post_id, '_yoast_wpseo_opengraph-image-id', true );
+			$alt    = $att_id ? self::image_label( $att_id ) : '';
+		} elseif ( '' !== (string) get_post_meta( $post_id, self::META_IMAGE, true ) ) {
+			$alt = (string) get_post_meta( $post_id, self::META_IMAGE_ALT, true );
+		} else {
+			$resolved = self::effective_image( $post_id );
+			if ( $resolved && $resolved['id'] ) {
+				$alt = self::image_label( $resolved['id'] );
+			}
+			if ( '' === $alt && $resolved ) {
+				$alt = (string) get_post_meta( $post_id, self::META_IMAGE_ALT, true );
+			}
+		}
+
+		if ( '' !== trim( $alt ) ) {
+			echo '<meta property="og:image:alt" content="' . esc_attr( $alt ) . '">' . "\n";
 		}
 	}
 

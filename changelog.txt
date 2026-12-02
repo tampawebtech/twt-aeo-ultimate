@@ -1,6 +1,17 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.38.0 =
+
+* **Classic SEO basics, automatic** (`includes/class-classic-seo.php`, new). Active only when no general SEO plugin writes head tags (`TWTAEO_AI_Description::seo_plugin_active()`); filter `twtaeo_classic_seo_enabled`. `wp_robots` adds index/follow/max-snippet:-1/max-video-preview:-1 unless noindexed; attachment pages 301 to the published parent or the file; `auto_description()` (excerpt or opening text, sentence cut near 155 chars) feeds the meta description and og:description; og:locale, og:image width/height/type, article:modified_time (all singular) and published_time/author (posts); Twitter label1/2 (Written by, reading time); `wp_sitemaps_posts_entry` adds lastmod; a posts-index home gets description and share tags from the name, tagline and logo. Share tags print even with the Social Graph module off (`class-plugin.php`), and posts default to og:type article.
+* **Full basic graph everywhere**: `TWTAEO_Knowledge_Graph::decide()` folds on any page with a WebPage node when no SEO plugin is active; WebPage gains primaryImageOfPage and a ReadAction.
+* **Yoast stacking**: our graph merges into Yoast's via `wpseo_schema_graph` (priority 30, after Schema Conflicts suppressions; `merge_graphs()` maps our @ids to Yoast's, fills gaps, unions the company's types and sameAs, appends the rest); fallback prints ours at wp_head 99 when Yoast prints none; the standalone BreadcrumbList stands down when Yoast's graph has one. The automatic description is handed to `wpseo_metadesc`/Rank Math when they have none; og:image:alt is written with Yoast (also with the module off); article:publisher/author go through `wpseo_og_article_publisher`/`wpseo_opengraph_author_facebook`; no AEO Sitemap: line when Yoast's XML sitemap is on.
+* **Fixed**: `delete_plugin_schema('yoast')` deleted the whole `wpseo_titles` option; now only its schema-* keys.
+* **Author links from the profile**: `TWTAEO_Author_Meta::get_social()` fills gaps from the plain user-meta keys (facebook, twitter, linkedin, instagram, youtube, pinterest, tiktok) and the Website field; bare X handles become x.com URLs. `normalize_handle()` turns an x.com/twitter.com URL into @name.
+* **Writing check** (`admin/assets/js/writing-check.js`, `analyze()`), rendered in the Publish Ready panel; focus phrase stored as `_twtaeo_focus_phrase` (REST in the block editor, the post form in the classic one).
+* **Google-Extended** moved from the training group to the search group in Content Signals and labelled grounding + training; sitemap generator purpose 'both'.
+* **One company node** on the homepage (a56ee41).
+
 = 2.37.0 =
 
 * **New: Qwen as the ninth AI Visibility engine** (`ask_qwen()` in `includes/ai-visibility/class-visibility-engines.php`). Probe model `qwen4-max` (Alibaba's flagship since 2026-11-16; `qwen4-max-preview` retired into it 2026-11-25). Asked through Model Studio's OpenAI-compatible Responses API with `tools: [{type: web_search}]`, because the Chat Completions `enable_search` path answers from the web but returns no sources. `enable_thinking: false`, matching the Qwen app's default; a 400 that mentions thinking retries once without the field. Sources arrive as `web_search_call` items (`action.sources[]`), the shape Muse uses, so the reply goes through `parse_meta()`, with the named-site and linked-site fallbacks when no `url_citation` annotations come back. Qwen documents no search location, so the location reaches it only in the system instructions.

@@ -521,8 +521,23 @@ class TWTAEO_Schema_Conflict_Detector {
 					'_yoast_wpseo_schema_page_type',
 					'_yoast_wpseo_schema_article_type'
 				) );
-				// Also clear Yoast's global schema graph option.
-				delete_option( 'wpseo_titles' );
+				// Also clear Yoast's site-wide schema type defaults. Only the
+				// schema-* keys: wpseo_titles also holds every title and meta
+				// description template, the separator and the archive settings,
+				// and deleting the whole option wiped a site's Yoast setup.
+				$titles = get_option( 'wpseo_titles' );
+				if ( is_array( $titles ) ) {
+					$changed = false;
+					foreach ( array_keys( $titles ) as $key ) {
+						if ( 0 === strpos( (string) $key, 'schema-page-type-' ) || 0 === strpos( (string) $key, 'schema-article-type-' ) ) {
+							unset( $titles[ $key ] );
+							$changed = true;
+						}
+					}
+					if ( $changed ) {
+						update_option( 'wpseo_titles', $titles );
+					}
+				}
 				return $rows;
 
 			case 'rank_math':

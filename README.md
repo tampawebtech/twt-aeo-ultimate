@@ -24,6 +24,10 @@ Short walkthroughs, one screen at a time, each with a written guide: E-E-A-T, Lo
 
 ## What's in it
 
+### Classic SEO basics and a writing check (new in 2.38)
+
+With no SEO plugin installed, every page gets what a dedicated SEO plugin writes on install: full robots directives, a meta description and share tags even when nothing was filled in (built from the page's opening text, no AI key), image sizes and dates, Twitter labels, last-modified dates in the WordPress sitemap, attachment pages redirected, and the full basic schema graph. A Writing check in the editor's Finish this page panel scores readability, your focus phrase, and whether AI assistants can quote the page. Running alongside Yoast SEO, the schema goes into Yoast's graph instead of a second one, and AEO Ultimate only fills what Yoast leaves empty. Author links are read from the WordPress profile automatically.
+
 ### RAG Engine (new in 2.25)
 
 AI answer engines cut the web into short passages and write their answers from the few that best match a question. The RAG Engine shows your site the way that process sees it, and works as a content gap finder: it finds the questions your customers search for that your pages don't answer, and the passage in your own documents that does.

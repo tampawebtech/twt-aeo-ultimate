@@ -240,6 +240,124 @@
 		}
 	}
 
+	/* ─────────────────────────── writing check ─────────────────────────── */
+
+	var FOCUS_META = '_twtaeo_focus_phrase';
+	var focusPhrase = cfg.focus || '';
+	var resultBoxes = [];
+
+	/** The body, title and URL slug as the author has them right now. */
+	function editorSnapshot() {
+		var out = { html: '', title: '', slug: '' };
+		if ( isBlockEditor() ) {
+			try {
+				var ed = wp.data.select( 'core/editor' );
+				out.html = ed.getEditedPostContent() || '';
+				out.title = ed.getEditedPostAttribute( 'title' ) || '';
+				out.slug = ed.getEditedPostAttribute( 'slug' ) || '';
+				var meta = ed.getEditedPostAttribute( 'meta' ) || {};
+				if ( typeof meta[ FOCUS_META ] === 'string' && ! focusTyping ) {
+					focusPhrase = meta[ FOCUS_META ];
+				}
+			} catch ( e ) {}
+			return out;
+		}
+		var content = document.getElementById( 'content' );
+		var title = document.getElementById( 'title' );
+		var slug = document.getElementById( 'editable-post-name-full' ) || document.getElementById( 'post_name' );
+		out.html = content ? content.value : '';
+		out.title = title ? title.value : '';
+		out.slug = slug ? ( slug.value || slug.textContent || '' ) : '';
+		return out;
+	}
+
+	function fieldValue( id ) {
+		var f = ( state.fields || [] ).filter( function ( x ) { return x.id === id; } )[ 0 ];
+		return f && f.value ? String( f.value ) : '';
+	}
+
+	var focusTyping = false;
+
+	function fillResults( box ) {
+		box.textContent = '';
+		if ( ! window.twtAeoWriting ) {
+			return;
+		}
+		var snap = editorSnapshot();
+		var result = window.twtAeoWriting.analyze( {
+			html: snap.html,
+			title: fieldValue( 'seo_title' ) || snap.title,
+			slug: snap.slug,
+			description: fieldValue( 'meta_description' ),
+			focus: focusPhrase
+		} );
+		var groups = [
+			[ i18n.writingReadability || 'Readability', result.readability ],
+			[ i18n.writingFocus || 'Focus phrase', result.focus ],
+			[ i18n.writingAnswers || 'AI answers', result.answers ]
+		];
+		groups.forEach( function ( g ) {
+			if ( ! g[ 1 ].length ) {
+				return;
+			}
+			box.appendChild( el( 'p', 'twtaeo-pr__wgroup', g[ 0 ] ) );
+			var list = el( 'ul', 'twtaeo-pr__wlist' );
+			g[ 1 ].forEach( function ( c ) {
+				var li = el( 'li', 'twtaeo-pr__wcheck is-' + c.status );
+				li.appendChild( el( 'span', 'twtaeo-pr__wdot' ) );
+				li.appendChild( el( 'span', 'twtaeo-pr__wtext', c.text ) );
+				list.appendChild( li );
+			} );
+			box.appendChild( list );
+		} );
+	}
+
+	function refreshWriting() {
+		resultBoxes = resultBoxes.filter( function ( b ) { return b.isConnected !== false; } );
+		resultBoxes.forEach( fillResults );
+	}
+
+	function renderWriting() {
+		var wrap = el( 'div', 'twtaeo-pr__writing' );
+		wrap.appendChild( el( 'p', 'twtaeo-pr__wtitle', i18n.writingTitle || 'Writing' ) );
+
+		var label = el( 'label', 'twtaeo-pr__wlabel', i18n.focusLabel || 'Focus phrase' );
+		var input = document.createElement( 'input' );
+		input.type = 'text';
+		input.className = 'twtaeo-pr__winput';
+		input.name = 'twtaeo_focus_phrase'; // Saved with the form in the classic editor.
+		input.placeholder = i18n.focusPlaceholder || 'The phrase people search for';
+		input.value = focusPhrase;
+		label.appendChild( input );
+		wrap.appendChild( label );
+
+		var box = el( 'div', 'twtaeo-pr__wresults' );
+		resultBoxes.push( box );
+		wrap.appendChild( box );
+
+		var timer = null;
+		input.addEventListener( 'focus', function () { focusTyping = true; } );
+		input.addEventListener( 'blur', function () { focusTyping = false; } );
+		input.addEventListener( 'input', function () {
+			focusPhrase = input.value;
+			if ( isBlockEditor() ) {
+				try {
+					var meta = {};
+					meta[ FOCUS_META ] = focusPhrase;
+					wp.data.dispatch( 'core/editor' ).editPost( { meta: meta } );
+				} catch ( e ) {}
+			}
+			window.clearTimeout( timer );
+			timer = window.setTimeout( refreshWriting, 250 );
+		} );
+
+		if ( ! isBlockEditor() ) {
+			wrap.appendChild( button( i18n.recheck || 'Check again', '', refreshWriting ) );
+		}
+		fillResults( box );
+		return wrap;
+	}
+
 	/* ─────────────────────────── rendering ─────────────────────────── */
 
 	function renderHeader() {
@@ -595,6 +713,8 @@
 			container.appendChild( renderField( field ) );
 		} );
 
+		container.appendChild( renderWriting() );
+
 		if ( busy ) {
 			container.appendChild( el( 'p', 'twtaeo-pr__hint', i18n.working ) );
 		}
@@ -741,6 +861,10 @@
 				return;
 			}
 			last = now;
+			refreshWriting(); // Local and cheap: follow the text as it is typed.
+			if ( focusTyping ) {
+				return; // Never redraw the panel under the focus-phrase box.
+			}
 
 			apiFetch( {
 				path: cfg.root + '/state',

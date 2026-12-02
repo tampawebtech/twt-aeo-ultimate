@@ -47,9 +47,192 @@ class TWTAEO_Knowledge_Graph {
 	/** Cached candidate graph from the fold decision, reused by output(). */
 	private static $graph = null;
 
+	/** True once this request's graph went out inside Yoast's. @var bool */
+	private static $merged_into_yoast = false;
+
+	/** The @types in Yoast's final graph on this request. @var string[] */
+	private static $yoast_types = array();
+
 	public static function register_hooks() {
 		// Priority 1 — decide and, if folding, emit the graph before the writers run.
 		add_action( 'wp_head', array( __CLASS__, 'output' ), 1 );
+
+		// With Yoast active, ship one graph instead of two: our nodes are merged
+		// into Yoast's. Priority 30 runs after the Schema Conflicts suppressions
+		// (20), so a Yoast node the merchant switched off is gone before ours is
+		// added. If Yoast prints no graph on a page, the fallback prints ours.
+		add_filter( 'wpseo_schema_graph', array( __CLASS__, 'merge_into_yoast' ), 30 );
+		add_action( 'wp_head', array( __CLASS__, 'output_fallback' ), 99 );
+	}
+
+	/** Whether Yoast is active, so the graph goes out through it. */
+	private static function yoast_active() {
+		return defined( 'WPSEO_VERSION' );
+	}
+
+	/**
+	 * Whether Yoast's printed graph on this request contains a node of $type.
+	 * Only meaningful after Yoast's head output (wp_head priority 1).
+	 *
+	 * @param string $type
+	 * @return bool
+	 */
+	public static function yoast_publishes_type( $type ) {
+		return in_array( $type, self::$yoast_types, true );
+	}
+
+	/**
+	 * Merge this page's graph into Yoast's: a node both describe (WebSite,
+	 * WebPage, Organization, BreadcrumbList, Article, the author) becomes one
+	 * node under Yoast's @id, with our details added where Yoast has none;
+	 * nodes Yoast lacks (LocalBusiness details, FAQPage, Service, credentials…)
+	 * are appended, with every reference pointed at Yoast's @ids.
+	 *
+	 * @param mixed $graph Yoast's @graph array.
+	 * @return mixed
+	 */
+	public static function merge_into_yoast( $graph ) {
+		if ( ! is_array( $graph ) || is_admin() ) {
+			return $graph;
+		}
+		if ( self::is_folding() && ! empty( self::$graph['@graph'] ) ) {
+			$graph                   = self::merge_graphs( array_values( $graph ), self::$graph['@graph'] );
+			self::$merged_into_yoast = true;
+		}
+		$types = array();
+		foreach ( $graph as $node ) {
+			foreach ( (array) ( $node['@type'] ?? array() ) as $t ) {
+				if ( is_string( $t ) ) {
+					$types[] = $t;
+				}
+			}
+		}
+		self::$yoast_types = array_values( array_unique( $types ) );
+		return $graph;
+	}
+
+	/**
+	 * The merge itself, kept free of WordPress state so it can be tested.
+	 *
+	 * @param array $theirs Yoast's nodes.
+	 * @param array $ours   Our nodes.
+	 * @return array
+	 */
+	public static function merge_graphs( array $theirs, array $ours ) {
+		// Index Yoast's nodes by @id, and the singletons by type.
+		$by_id   = array();
+		$by_type = array();
+		foreach ( $theirs as $i => $node ) {
+			if ( ! empty( $node['@id'] ) ) {
+				$by_id[ (string) $node['@id'] ] = $i;
+			}
+			foreach ( (array) ( $node['@type'] ?? array() ) as $t ) {
+				if ( is_string( $t ) ) {
+					$by_type[ $t ][] = $i;
+				}
+			}
+		}
+		$single = static function ( $type ) use ( $by_type, $theirs ) {
+			return ( isset( $by_type[ $type ] ) && 1 === count( $by_type[ $type ] ) ) ? $by_type[ $type ][0] : null;
+		};
+
+		// Which of our @ids stand for one of Yoast's nodes.
+		$map = array();
+		foreach ( $ours as $node ) {
+			$id = isset( $node['@id'] ) ? (string) $node['@id'] : '';
+			if ( '' === $id || isset( $by_id[ $id ] ) ) {
+				continue; // Same @id already (WebSite, Organization, Article usually are).
+			}
+			$types  = (array) ( $node['@type'] ?? array() );
+			$target = null;
+			foreach ( array( 'WebPage', 'BreadcrumbList', 'WebSite' ) as $t ) {
+				if ( in_array( $t, $types, true ) || ( 'WebPage' === $t && in_array( 'CollectionPage', $types, true ) ) ) {
+					$target = $single( $t );
+					if ( null === $target && 'WebPage' === $t ) {
+						$target = $single( 'CollectionPage' );
+					}
+					break;
+				}
+			}
+			if ( null === $target && in_array( 'Person', $types, true ) && ! empty( $node['name'] ) ) {
+				foreach ( $by_type['Person'] ?? array() as $i ) {
+					if ( isset( $theirs[ $i ]['name'] ) && 0 === strcasecmp( trim( $theirs[ $i ]['name'] ), trim( $node['name'] ) ) ) {
+						$target = $i;
+						break;
+					}
+				}
+			}
+			if ( null === $target && array_intersect( $types, array( 'Article', 'BlogPosting', 'NewsArticle' ) ) ) {
+				$target = $single( 'Article' );
+			}
+			if ( null !== $target && ! empty( $theirs[ $target ]['@id'] ) ) {
+				$map[ $id ] = (string) $theirs[ $target ]['@id'];
+			}
+		}
+
+		foreach ( $ours as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$node = self::remap_refs( $node, $map );
+			$id   = isset( $node['@id'] ) ? (string) $node['@id'] : '';
+			if ( '' === $id || ! isset( $by_id[ $id ] ) ) {
+				$theirs[] = $node;
+				if ( '' !== $id ) {
+					$by_id[ $id ] = count( $theirs ) - 1;
+				}
+				continue;
+			}
+			// Same entity: Yoast's values stay, ours fill what it lacks. The
+			// company also gets the union of types and profile links, so it is
+			// still read as a LocalBusiness and keeps every sameAs.
+			$i      = $by_id[ $id ];
+			$is_org = self::organization_id() === $id;
+			foreach ( $node as $key => $value ) {
+				if ( '@id' === $key ) {
+					continue;
+				}
+				if ( '@type' === $key ) {
+					if ( $is_org ) {
+						$theirs[ $i ]['@type'] = self::union_types( $theirs[ $i ]['@type'] ?? array(), $value );
+					}
+					continue;
+				}
+				if ( 'sameAs' === $key ) {
+					$theirs[ $i ]['sameAs'] = self::union_same_as( $theirs[ $i ]['sameAs'] ?? array(), $value, $theirs[ $i ]['url'] ?? '' );
+					continue;
+				}
+				if ( ! array_key_exists( $key, $theirs[ $i ] ) || '' === $theirs[ $i ][ $key ] || array() === $theirs[ $i ][ $key ] ) {
+					$theirs[ $i ][ $key ] = $value;
+				}
+			}
+		}
+		return array_values( $theirs );
+	}
+
+	/** Point every {"@id": x} reference (and the node's own @id) through $map. */
+	private static function remap_refs( $value, array $map ) {
+		if ( ! is_array( $value ) || empty( $map ) ) {
+			return $value;
+		}
+		foreach ( $value as $k => $v ) {
+			if ( '@id' === $k && is_string( $v ) && isset( $map[ $v ] ) ) {
+				$value[ $k ] = $map[ $v ];
+			} elseif ( is_array( $v ) ) {
+				$value[ $k ] = self::remap_refs( $v, $map );
+			}
+		}
+		return $value;
+	}
+
+	/** Prints our graph after all if Yoast was active but printed none. */
+	public static function output_fallback() {
+		if ( is_admin() || ! self::yoast_active() || self::$merged_into_yoast ) {
+			return;
+		}
+		if ( self::is_folding() ) {
+			self::print_graph();
+		}
 	}
 
 	/**
@@ -89,6 +272,21 @@ class TWTAEO_Knowledge_Graph {
 		}
 
 		self::$folding = ( $count >= self::FOLD_THRESHOLD );
+
+		// With no SEO plugin active, nothing else writes the basic WebSite →
+		// WebPage → Organization graph a dedicated SEO plugin prints on every
+		// page, so fold on any page that has a WebPage node, however few other
+		// nodes it carries. (With an SEO plugin the threshold stands: its own
+		// graph covers the basics, and ours merges into Yoast's.)
+		if ( ! self::$folding && class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) {
+			foreach ( $graph['@graph'] as $node ) {
+				$types = isset( $node['@type'] ) ? (array) $node['@type'] : array();
+				if ( in_array( 'WebPage', $types, true ) ) {
+					self::$folding = true;
+					break;
+				}
+			}
+		}
 	}
 
 	/**
@@ -287,14 +485,149 @@ class TWTAEO_Knowledge_Graph {
 			$nodes[ $id ] = $node;
 			return;
 		}
+		// The company is the one node several writers describe: the Company Profile,
+		// the Local Pack, a LocalBusiness saved as custom schema, and a Knowledge
+		// Graph entity for the business itself. For it, types and sameAs links are
+		// combined instead of first-writer-wins, so the merged node is still read as
+		// a LocalBusiness and keeps every profile link. Every other node keeps its
+		// first writer's type and sameAs.
+		$is_org = ( self::organization_id() === $id );
 		foreach ( $node as $key => $value ) {
-			if ( '@id' === $key || '@type' === $key ) {
-				continue; // Never reassign identity or type of an existing node.
+			if ( '@id' === $key ) {
+				continue; // Never reassign identity.
+			}
+			if ( '@type' === $key ) {
+				if ( $is_org ) {
+					$nodes[ $id ]['@type'] = self::union_types( $nodes[ $id ]['@type'] ?? array(), $value );
+				}
+				continue; // Other nodes never change type.
+			}
+			if ( $is_org && 'sameAs' === $key ) {
+				$nodes[ $id ]['sameAs'] = self::union_same_as( $nodes[ $id ]['sameAs'] ?? array(), $value, $nodes[ $id ]['url'] ?? '' );
+				continue;
 			}
 			if ( ! array_key_exists( $key, $nodes[ $id ] ) ) {
 				$nodes[ $id ][ $key ] = $value;
 			}
 		}
+	}
+
+	/**
+	 * Combine two @type values. A generic Thing is dropped once anything more
+	 * specific is present; a single type stays a string.
+	 *
+	 * @param mixed $a
+	 * @param mixed $b
+	 * @return string|string[]
+	 */
+	private static function union_types( $a, $b ) {
+		$types = array();
+		foreach ( array_merge( (array) $a, (array) $b ) as $t ) {
+			if ( is_string( $t ) && '' !== $t && ! in_array( $t, $types, true ) ) {
+				$types[] = $t;
+			}
+		}
+		if ( count( $types ) > 1 ) {
+			$types = array_values( array_diff( $types, array( 'Thing' ) ) );
+		}
+		return ( 1 === count( $types ) ) ? $types[0] : $types;
+	}
+
+	/**
+	 * Combine two sameAs lists without duplicates (ignoring case and a trailing
+	 * slash), leaving out links to the organization's own site: sameAs points at
+	 * other places that describe the entity, never at the site itself or its own
+	 * pages.
+	 *
+	 * @param mixed  $a
+	 * @param mixed  $b
+	 * @param string $own_url The organization's url.
+	 * @return string[]
+	 */
+	private static function union_same_as( $a, $b, $own_url ) {
+		$key   = static function ( $u ) {
+			return untrailingslashit( strtolower( trim( (string) $u ) ) );
+		};
+		$host  = static function ( $u ) {
+			$h = wp_parse_url( (string) $u, PHP_URL_HOST );
+			return is_string( $h ) ? preg_replace( '/^www\./', '', strtolower( $h ) ) : '';
+		};
+		$own   = array_filter( array( $host( $own_url ), $host( home_url( '/' ) ) ) );
+		$out   = array();
+		$seen  = array();
+		foreach ( array_merge( (array) $a, (array) $b ) as $u ) {
+			if ( ! is_string( $u ) || '' === trim( $u ) ) {
+				continue;
+			}
+			$k = $key( $u );
+			if ( isset( $seen[ $k ] ) || in_array( $host( $u ), $own, true ) ) {
+				continue;
+			}
+			$seen[ $k ] = true;
+			$out[]      = $u;
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether other writers may publish the company under the spine's
+	 * Organization @id: there is a Company Profile with a name, and the identity
+	 * output isn't switched off. When it is off, merging would hang data on a
+	 * node that never ships.
+	 *
+	 * @return bool
+	 */
+	public static function can_merge_into_organization() {
+		if ( ! class_exists( 'TWTAEO_Company_Profile' ) ) {
+			return false;
+		}
+		$c = TWTAEO_Company_Profile::get();
+		if ( empty( $c['name'] ) ) {
+			return false;
+		}
+		return ! class_exists( 'TWTAEO_Output_Control' ) || TWTAEO_Output_Control::enabled( 'schema_identity' );
+	}
+
+	/**
+	 * Whether a name is the site's own company (the Company Profile's name or
+	 * legal name), ignoring case, punctuation and legal suffixes such as Inc or
+	 * LLC. Lets the Local Pack, custom schema and Knowledge Graph entities publish
+	 * the company under the spine's @id instead of as a second, unconnected
+	 * company that answer engines read as a different business.
+	 *
+	 * @param string $name
+	 * @return bool
+	 */
+	public static function is_own_organization_name( $name ) {
+		if ( ! class_exists( 'TWTAEO_Company_Profile' ) ) {
+			return false;
+		}
+		$target = self::normalize_org_name( $name );
+		if ( '' === $target ) {
+			return false;
+		}
+		$c = TWTAEO_Company_Profile::get();
+		foreach ( array( $c['name'] ?? '', $c['legal_name'] ?? '' ) as $candidate ) {
+			if ( '' !== (string) $candidate && self::normalize_org_name( $candidate ) === $target ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Lowercase, punctuation-free company name without legal suffixes, so
+	 * "Tampa Web Technologies, Inc." and "Tampa Web Technologies" compare equal.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	private static function normalize_org_name( $name ) {
+		$n = strtolower( html_entity_decode( wp_strip_all_tags( (string) $name ), ENT_QUOTES, 'UTF-8' ) );
+		$n = str_replace( '&', ' and ', $n );
+		$n = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $n );
+		$n = preg_replace( '/\b(inc|incorporated|llc|ltd|limited|corp|corporation|plc|gmbh|pllc|llp)\b/u', ' ', (string) $n );
+		return trim( (string) preg_replace( '/\s+/', ' ', (string) $n ) );
 	}
 
 	/**
@@ -503,8 +836,33 @@ class TWTAEO_Knowledge_Graph {
 			if ( $post ) {
 				$node['datePublished'] = get_post_time( 'c', true, $post );
 				$node['dateModified']  = get_post_modified_time( 'c', true, $post );
+
+				// The page's featured image, described once, as SEO plugins do.
+				$thumb = (int) get_post_thumbnail_id( $post );
+				$src   = $thumb ? wp_get_attachment_image_src( $thumb, 'full' ) : false;
+				if ( $src ) {
+					$image = array(
+						'@type'      => 'ImageObject',
+						'@id'        => $url . '#primaryimage',
+						'url'        => $src[0],
+						'contentUrl' => $src[0],
+						'width'      => (int) $src[1],
+						'height'     => (int) $src[2],
+					);
+					$alt = trim( (string) get_post_meta( $thumb, '_wp_attachment_image_alt', true ) );
+					if ( '' !== $alt ) {
+						$image['caption'] = $alt;
+					}
+					$node['primaryImageOfPage'] = $image;
+				}
 			}
 		}
+		$node['potentialAction'] = array(
+			array(
+				'@type'  => 'ReadAction',
+				'target' => array( $url ),
+			),
+		);
 		return $node;
 	}
 
@@ -548,6 +906,16 @@ class TWTAEO_Knowledge_Graph {
 		if ( ! self::is_folding() ) {
 			return;
 		}
+		// With Yoast active the graph goes out inside Yoast's (merge_into_yoast),
+		// or from output_fallback() if Yoast prints none.
+		if ( self::yoast_active() ) {
+			return;
+		}
+		self::print_graph();
+	}
+
+	/** Echo the graph as one JSON-LD script. */
+	private static function print_graph() {
 		$graph = self::$graph;
 		if ( empty( $graph['@graph'] ) ) {
 			return;

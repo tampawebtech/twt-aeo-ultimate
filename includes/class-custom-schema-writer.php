@@ -84,9 +84,15 @@ class TWTAEO_Custom_Schema_Writer {
 		}
 		$post_id = get_the_ID();
 		$all     = self::get_all( $post_id );
-		foreach ( $all as $schema ) {
+		foreach ( $all as $type => $schema ) {
 			if ( empty( $schema ) ) {
 				continue;
+			}
+			// Same rule as kg_nodes(): the site's own company carries the spine's
+			// Organization @id, so separate blocks still describe one entity.
+			if ( is_array( $schema ) && empty( $schema['@id'] )
+				&& self::describes_own_organization( $schema, (string) $type, array( 'Article', 'NewsArticle', 'FAQPage', 'Product', 'Service', 'Event' ) ) ) {
+				$schema['@id'] = TWTAEO_Knowledge_Graph::organization_id();
 			}
 			if ( ! isset( $schema['@context'] ) ) {
 				$schema['@context'] = 'https://schema.org';
@@ -133,6 +139,13 @@ class TWTAEO_Custom_Schema_Writer {
 			}
 			unset( $schema['@context'] );
 
+			if ( empty( $schema['@id'] ) && self::describes_own_organization( $schema, (string) $type, $page_types ) ) {
+				// A LocalBusiness / Organization saved here for the site's own company
+				// is the same entity as the spine Organization: share its @id so the
+				// address, hours and type merge into that node rather than publishing
+				// a second, unconnected company.
+				$schema['@id'] = TWTAEO_Knowledge_Graph::organization_id();
+			}
 			if ( empty( $schema['@id'] ) ) {
 				$raw_type      = $schema['@type'] ?? $type;
 				$node_type     = is_array( $raw_type ) ? reset( $raw_type ) : $raw_type;
@@ -149,6 +162,33 @@ class TWTAEO_Custom_Schema_Writer {
 		}
 
 		return $nodes;
+	}
+
+	/**
+	 * Whether a stored custom schema describes the site's own company: an
+	 * entity-type node (not a page type, not a Person) whose name is the Company
+	 * Profile's. Skipped while local schema is handed over to AEO Ultimate for
+	 * WooCommerce, so a LocalBusiness type never lands on the Organization that
+	 * the hand-over is about to judge by type.
+	 *
+	 * @param array    $schema
+	 * @param string   $type       The storage key (template type).
+	 * @param string[] $page_types Page-level types that are never the company.
+	 * @return bool
+	 */
+	private static function describes_own_organization( array $schema, $type, array $page_types ) {
+		if ( ! class_exists( 'TWTAEO_Knowledge_Graph' ) || ! TWTAEO_Knowledge_Graph::can_merge_into_organization() ) {
+			return false;
+		}
+		$types = (array) ( $schema['@type'] ?? $type );
+		if ( array_intersect( $types, array_merge( $page_types, array( 'Person', 'WebPage', 'WebSite' ) ) ) || in_array( $type, $page_types, true ) ) {
+			return false;
+		}
+		if ( class_exists( 'TWTAEO_Commerce_Handoff' ) && TWTAEO_Commerce_Handoff::stands_down( 'schema_local' ) ) {
+			return false;
+		}
+		$name = isset( $schema['name'] ) && is_string( $schema['name'] ) ? $schema['name'] : '';
+		return TWTAEO_Knowledge_Graph::is_own_organization_name( $name );
 	}
 
 	// ── Templates ─────────────────────────────────────────────────────────────

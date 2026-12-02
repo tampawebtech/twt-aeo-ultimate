@@ -334,7 +334,7 @@ class TWTAEO_Sitemap_Generator {
 			'anthropic-ai'       => array( 'company' => 'Anthropic',    'purpose' => 'training'  ),
 			'Claude-SearchBot'   => array( 'company' => 'Anthropic',    'purpose' => 'retrieval' ),
 			'Claude-User'        => array( 'company' => 'Anthropic',    'purpose' => 'retrieval' ),
-			'Google-Extended'    => array( 'company' => 'Google',       'purpose' => 'training'  ),
+			'Google-Extended'    => array( 'company' => 'Google',       'purpose' => 'both'      ), // Gemini grounding + training
 			'Gemini'             => array( 'company' => 'Google',       'purpose' => 'retrieval' ),
 			'PerplexityBot'      => array( 'company' => 'Perplexity',   'purpose' => 'retrieval' ),
 			'Perplexity-User'    => array( 'company' => 'Perplexity',   'purpose' => 'retrieval' ),

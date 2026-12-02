@@ -131,9 +131,34 @@ class TWTAEO_KG_Entities {
 		return $out;
 	}
 
-	/** Canonical @id for an entity (a hash node off the site root). */
+	/**
+	 * Canonical @id for an entity (a hash node off the site root).
+	 *
+	 * An entity that is the site's own company resolves to the spine's
+	 * Organization @id, so its sameAs links merge into that node and every
+	 * about / mentions / relationship reference points at the one company,
+	 * instead of a second Organization that answer engines read as a different
+	 * business.
+	 */
 	public static function entity_id( $id ) {
+		if ( self::is_own_organization_entity( $id ) ) {
+			return TWTAEO_Knowledge_Graph::organization_id();
+		}
 		return home_url( '/#' . $id );
+	}
+
+	/**
+	 * Whether the entity with this id is the site's own company.
+	 *
+	 * @param string $id
+	 * @return bool
+	 */
+	private static function is_own_organization_entity( $id ) {
+		if ( ! class_exists( 'TWTAEO_Knowledge_Graph' ) || ! TWTAEO_Knowledge_Graph::can_merge_into_organization() ) {
+			return false;
+		}
+		$e = self::find_entity( $id );
+		return $e && TWTAEO_Knowledge_Graph::is_own_organization_name( $e['name'] ?? '' );
 	}
 
 	// ── Save (from the admin form) ───────────────────────────────────────────────

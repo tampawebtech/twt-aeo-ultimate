@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: TWT AEO Ultimate 2.37.0\n"
+"Project-Id-Version: TWT AEO Ultimate 2.38.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/twt-aeo-ultimate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T22:12:48+00:00\n"
+"POT-Creation-Date: 2026-12-02T05:10:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: twt-aeo-ultimate\n"
@@ -204,7 +204,7 @@ msgid "Building the list — reads your catalogue, spends nothing…"
 msgstr ""
 
 #: admin/class-admin-assets.php:301
-#: admin/class-publish-ready-metabox.php:74
+#: admin/class-publish-ready-metabox.php:124
 msgid "Loading…"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgid "Not you — we will not ask again."
 msgstr ""
 
 #: admin/class-admin-assets.php:332
-#: admin/class-publish-ready-metabox.php:195
+#: admin/class-publish-ready-metabox.php:254
 #: admin/pages/class-page-ai-visibility.php:1264
 #: admin/pages/class-page-command-center.php:1734
 #: admin/pages/class-page-contact-detector.php:183
@@ -735,7 +735,7 @@ msgstr ""
 #: admin/pages/class-page-command-center.php:2954
 #: admin/pages/class-page-not-indexed.php:350
 #: admin/pages/class-page-social-graph.php:1279
-#: includes/class-author-meta.php:722
+#: includes/class-author-meta.php:740
 msgid "Generating…"
 msgstr ""
 
@@ -1037,69 +1037,69 @@ msgstr ""
 msgid "Save as Press Release"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:43
-#: admin/class-publish-ready-metabox.php:179
-#: admin/class-publish-ready-metabox.php:218
+#: admin/class-publish-ready-metabox.php:92
+#: admin/class-publish-ready-metabox.php:238
+#: admin/class-publish-ready-metabox.php:277
 msgid "Finish this page"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:69
+#: admin/class-publish-ready-metabox.php:118
 msgid "Save a draft to see what this page still needs."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:78
+#: admin/class-publish-ready-metabox.php:128
 msgid "This panel needs JavaScript. The same fields are on the AEO Score, Social Graph and Image SEO screens."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:180
+#: admin/class-publish-ready-metabox.php:239
 msgid "Nothing outstanding on this page."
 msgstr ""
 
 #. translators: %d: number of fields still outstanding.
-#: admin/class-publish-ready-metabox.php:182
+#: admin/class-publish-ready-metabox.php:241
 #, php-format
 msgid "%d still to do"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:183
+#: admin/class-publish-ready-metabox.php:242
 msgid "done"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:184
+#: admin/class-publish-ready-metabox.php:243
 msgid "missing"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:185
+#: admin/class-publish-ready-metabox.php:244
 msgid "from a template"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:186
+#: admin/class-publish-ready-metabox.php:245
 msgid "inherited"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:187
+#: admin/class-publish-ready-metabox.php:246
 msgid "cannot tell"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:191
+#: admin/class-publish-ready-metabox.php:250
 #: admin/pages/class-page-command-center.php:2891
 #: admin/pages/class-page-not-indexed.php:389
 #: admin/pages/class-page-social-graph.php:747
 #: admin/pages/class-page-social-graph.php:819
-#: includes/class-author-meta.php:680
+#: includes/class-author-meta.php:698
 #: includes/class-product-faq-generator.php:455
 msgid "Generate with AI"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:192
+#: admin/class-publish-ready-metabox.php:251
 msgid "Rewrite with AI"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:193
+#: admin/class-publish-ready-metabox.php:252
 msgid "AI images need an OpenAI key."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:194
+#: admin/class-publish-ready-metabox.php:253
 #: admin/pages/class-page-command-center.php:2898
 #: admin/pages/class-page-eeat.php:565
 #: admin/pages/class-page-google-reviews.php:395
@@ -1111,7 +1111,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:196
+#: admin/class-publish-ready-metabox.php:255
 #: admin/pages/class-page-eeat.php:456
 #: admin/pages/class-page-eeat.php:570
 #: admin/pages/class-page-schema-detector.php:794
@@ -1123,15 +1123,15 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:197
+#: admin/class-publish-ready-metabox.php:256
 msgid "Choose image"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:198
+#: admin/class-publish-ready-metabox.php:257
 msgid "Change"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:199
+#: admin/class-publish-ready-metabox.php:258
 #: admin/pages/class-page-ai-visibility.php:646
 #: admin/pages/class-page-knowledge-graph.php:334
 #: admin/pages/class-page-local-pack.php:325
@@ -1141,81 +1141,106 @@ msgstr ""
 #: admin/pages/class-page-service-detector.php:223
 #: admin/pages/class-page-smart-404.php:161
 #: admin/pages/class-page-social-graph.php:728
-#: includes/class-author-meta.php:774
+#: includes/class-author-meta.php:792
 msgid "Remove"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:200
+#: admin/class-publish-ready-metabox.php:259
 msgid "Use first image in content"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:201
+#: admin/class-publish-ready-metabox.php:260
 msgid "Add alt text"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:202
+#: admin/class-publish-ready-metabox.php:261
 msgid "Save the page first. Alt text is written into the page content, so it cannot be changed while there are unsaved edits."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:203
+#: admin/class-publish-ready-metabox.php:262
 msgid "Describe this image"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:204
+#: admin/class-publish-ready-metabox.php:263
 msgid "Working…"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:205
+#: admin/class-publish-ready-metabox.php:264
 msgid "That did not go through. Try again."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:206
+#: admin/class-publish-ready-metabox.php:265
 msgid "Add an AI key under TWT AEO → Settings to generate this."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:207
+#: admin/class-publish-ready-metabox.php:266
 msgid "Choose an image"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:208
+#: admin/class-publish-ready-metabox.php:267
 #: admin/pages/class-page-image-seo.php:340
 #: admin/pages/class-page-social-graph.php:1068
 #: admin/assets/js/local-pack.js:326
 msgid "Use this image"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:209
+#: admin/class-publish-ready-metabox.php:268
 msgid "Your SEO plugin builds this from a pattern. Writing one here replaces the pattern for this page only."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:210
+#: admin/class-publish-ready-metabox.php:269
 msgid "This plugin cannot read where your SEO plugin keeps this field, so it may already be set."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:211
+#: admin/class-publish-ready-metabox.php:270
 msgid "Makes 1 AI call on your own API key."
 msgstr ""
 
 #. translators: %d: number of AI calls the action will make, each billed to the site owner's own API key.
-#: admin/class-publish-ready-metabox.php:213
+#: admin/class-publish-ready-metabox.php:272
 #, php-format
 msgid "Makes %d AI calls on your own API key."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:214
+#: admin/class-publish-ready-metabox.php:273
 msgid "Run it"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:215
+#: admin/class-publish-ready-metabox.php:274
 msgid "Do not ask me again"
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:216
+#: admin/class-publish-ready-metabox.php:275
 msgid "AI calls run without asking."
 msgstr ""
 
-#: admin/class-publish-ready-metabox.php:217
+#: admin/class-publish-ready-metabox.php:276
 msgid "Ask me again"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:278
+msgid "Writing"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:279
+#: admin/class-publish-ready-metabox.php:282
+msgid "Focus phrase"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:280
+msgid "The phrase people search for"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:281
+msgid "Readability"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:283
+msgid "AI answers"
+msgstr ""
+
+#: admin/class-publish-ready-metabox.php:284
+msgid "Check again"
 msgstr ""
 
 #: admin/class-video-help.php:33
@@ -2258,17 +2283,17 @@ msgstr ""
 #: admin/pages/class-page-sitemap.php:21
 #: admin/pages/class-page-smart-404.php:23
 #: admin/pages/class-page-smart-collections.php:35
-#: includes/class-plugin.php:2764
-#: includes/class-plugin.php:2782
-#: includes/class-plugin.php:2794
-#: includes/class-plugin.php:2806
-#: includes/class-plugin.php:2818
-#: includes/class-plugin.php:2837
-#: includes/class-plugin.php:2865
-#: includes/class-plugin.php:2893
-#: includes/class-plugin.php:2926
-#: includes/class-plugin.php:2948
-#: includes/class-plugin.php:2963
+#: includes/class-plugin.php:2778
+#: includes/class-plugin.php:2796
+#: includes/class-plugin.php:2808
+#: includes/class-plugin.php:2820
+#: includes/class-plugin.php:2832
+#: includes/class-plugin.php:2851
+#: includes/class-plugin.php:2879
+#: includes/class-plugin.php:2907
+#: includes/class-plugin.php:2940
+#: includes/class-plugin.php:2962
+#: includes/class-plugin.php:2977
 #: includes/class-roles.php:117
 msgid "Permission denied."
 msgstr ""
@@ -4051,7 +4076,7 @@ msgstr[1] ""
 #: admin/pages/class-page-author-entity.php:249
 #: admin/pages/class-page-author.php:400
 #: admin/pages/class-page-author.php:472
-#: includes/class-author-meta.php:646
+#: includes/class-author-meta.php:664
 #: public/js/author-hover.js:120
 msgid "Certifications"
 msgstr ""
@@ -4179,8 +4204,8 @@ msgstr ""
 #: admin/pages/class-page-author-schema.php:150
 #: admin/pages/class-page-eeat.php:257
 #: admin/pages/class-page-setup-wizard.php:615
-#: includes/class-author-meta.php:205
-#: includes/class-author-meta.php:596
+#: includes/class-author-meta.php:223
+#: includes/class-author-meta.php:614
 msgid "Credentials"
 msgstr ""
 
@@ -4203,7 +4228,7 @@ msgstr ""
 
 #: admin/pages/class-page-author-schema.php:178
 #: admin/pages/class-page-eeat.php:258
-#: includes/class-author-meta.php:211
+#: includes/class-author-meta.php:229
 msgid "Expertise"
 msgstr ""
 
@@ -7826,8 +7851,8 @@ msgstr ""
 
 #: admin/pages/class-page-eeat.php:256
 #: admin/pages/class-page-setup-wizard.php:609
-#: includes/class-author-meta.php:199
-#: includes/class-author-meta.php:586
+#: includes/class-author-meta.php:217
+#: includes/class-author-meta.php:604
 msgid "Job Title"
 msgstr ""
 
@@ -12731,8 +12756,8 @@ msgid "SEO, WordPress, Marketing (comma-separated)"
 msgstr ""
 
 #: admin/pages/class-page-setup-wizard.php:629
-#: includes/class-author-meta.php:217
-#: includes/class-author-meta.php:616
+#: includes/class-author-meta.php:235
+#: includes/class-author-meta.php:634
 msgid "Years of Experience"
 msgstr ""
 
@@ -15808,33 +15833,33 @@ msgstr ""
 msgid "Could not add the image to the media library."
 msgstr ""
 
-#: includes/class-ai-description.php:1203
+#: includes/class-ai-description.php:1222
 msgid "AI social descriptions"
 msgstr ""
 
-#: includes/class-ai-description.php:1204
+#: includes/class-ai-description.php:1223
 msgid "AI meta descriptions"
 msgstr ""
 
 #. translators: 1: feature label, 2: number created, 3: error message.
-#: includes/class-ai-description.php:1209
+#: includes/class-ai-description.php:1228
 #, php-format
 msgid "%1$s stopped after creating %2$d — %3$s"
 msgstr ""
 
 #. translators: 1: feature label, 2: number created, 3: number skipped.
-#: includes/class-ai-description.php:1220
+#: includes/class-ai-description.php:1239
 #, php-format
 msgid "%1$s finished — %2$d created, %3$d skipped (not enough content to summarise)."
 msgstr ""
 
 #. translators: 1: feature label, 2: number of descriptions created.
-#: includes/class-ai-description.php:1228
+#: includes/class-ai-description.php:1247
 #, php-format
 msgid "%1$s finished — %2$d created."
 msgstr ""
 
-#: includes/class-ai-description.php:1243
+#: includes/class-ai-description.php:1262
 #: includes/class-background-scan.php:204
 msgid "Dismiss"
 msgstr ""
@@ -15967,215 +15992,215 @@ msgstr ""
 msgid "View Full Profile"
 msgstr ""
 
-#: includes/class-author-meta.php:201
+#: includes/class-author-meta.php:219
 msgid "e.g. Senior Editor"
 msgstr ""
 
-#: includes/class-author-meta.php:207
+#: includes/class-author-meta.php:225
 msgid "e.g. Ph.D., MBA"
 msgstr ""
 
-#: includes/class-author-meta.php:213
+#: includes/class-author-meta.php:231
 msgid "e.g. SEO, Content Marketing"
 msgstr ""
 
-#: includes/class-author-meta.php:359
+#: includes/class-author-meta.php:377
 msgid "Session expired — reload the page and try again."
 msgstr ""
 
-#: includes/class-author-meta.php:362
+#: includes/class-author-meta.php:380
 msgid "Unauthorized."
 msgstr ""
 
-#: includes/class-author-meta.php:365
+#: includes/class-author-meta.php:383
 msgid "The AI client module is not available."
 msgstr ""
 
-#: includes/class-author-meta.php:389
+#: includes/class-author-meta.php:407
 msgid "The AI returned an empty response — try again."
 msgstr ""
 
-#: includes/class-author-meta.php:406
+#: includes/class-author-meta.php:424
 msgid "Add at least one certification (or fill in the Credentials field) first — the statement is written from them."
 msgstr ""
 
-#: includes/class-author-meta.php:461
+#: includes/class-author-meta.php:479
 msgid "Professional Certification"
 msgstr ""
 
-#: includes/class-author-meta.php:462
+#: includes/class-author-meta.php:480
 msgid "Professional License"
 msgstr ""
 
-#: includes/class-author-meta.php:463
+#: includes/class-author-meta.php:481
 msgid "Degree"
 msgstr ""
 
-#: includes/class-author-meta.php:464
+#: includes/class-author-meta.php:482
 msgid "Certificate"
 msgstr ""
 
-#: includes/class-author-meta.php:465
+#: includes/class-author-meta.php:483
 msgid "Professional Membership"
 msgstr ""
 
-#: includes/class-author-meta.php:466
+#: includes/class-author-meta.php:484
 msgid "Accreditation"
 msgstr ""
 
-#: includes/class-author-meta.php:577
+#: includes/class-author-meta.php:595
 msgid "AEO Author Entity"
 msgstr ""
 
-#: includes/class-author-meta.php:580
+#: includes/class-author-meta.php:598
 msgid "These fields strengthen E-E-A-T signals, author schema, and AI entity recognition."
 msgstr ""
 
-#: includes/class-author-meta.php:591
+#: includes/class-author-meta.php:609
 msgid "e.g. Senior Marketing Strategist"
 msgstr ""
 
-#: includes/class-author-meta.php:592
+#: includes/class-author-meta.php:610
 msgid "Used in Person schema as jobTitle."
 msgstr ""
 
-#: includes/class-author-meta.php:601
+#: includes/class-author-meta.php:619
 msgid "e.g. MBA, Ph.D., CPA"
 msgstr ""
 
-#: includes/class-author-meta.php:602
+#: includes/class-author-meta.php:620
 msgid "Degrees and credential abbreviations shown after your name."
 msgstr ""
 
-#: includes/class-author-meta.php:606
+#: includes/class-author-meta.php:624
 msgid "Expertise Areas"
 msgstr ""
 
-#: includes/class-author-meta.php:611
+#: includes/class-author-meta.php:629
 msgid "e.g. SEO, Content Strategy, Analytics"
 msgstr ""
 
-#: includes/class-author-meta.php:612
+#: includes/class-author-meta.php:630
 msgid "Comma-separated. Used in knowsAbout schema property."
 msgstr ""
 
-#: includes/class-author-meta.php:626
+#: includes/class-author-meta.php:644
 msgid "Social Profiles (sameAs)"
 msgstr ""
 
-#: includes/class-author-meta.php:627
+#: includes/class-author-meta.php:645
 msgid "These URLs are added to the sameAs array in your Person schema to establish entity identity across the web."
 msgstr ""
 
-#: includes/class-author-meta.php:647
+#: includes/class-author-meta.php:665
 msgid "Each certification is added to your Person schema as an EducationalOccupationalCredential."
 msgstr ""
 
-#: includes/class-author-meta.php:663
+#: includes/class-author-meta.php:681
 msgid "Add Certification"
 msgstr ""
 
-#: includes/class-author-meta.php:672
+#: includes/class-author-meta.php:690
 msgid "Contextual Authority Statement"
 msgstr ""
 
-#: includes/class-author-meta.php:674
+#: includes/class-author-meta.php:692
 msgid "A short paragraph that spells out what your credentials mean — who issued them and what those institutions are. AI systems trained mostly on English content often cannot recognize regional or non-English credentials from the name alone; stating the relationship in plain prose (alongside the schema) makes the expertise machine-readable. Shown after your bio and included in your Person schema."
 msgstr ""
 
-#: includes/class-author-meta.php:677
+#: includes/class-author-meta.php:695
 msgid "e.g. Jane Doe is a First-Class Registered Architect certified by the Ministry of Land, Infrastructure, Transport and Tourism, the government body that licenses architects in Japan."
 msgstr ""
 
-#: includes/class-author-meta.php:685
+#: includes/class-author-meta.php:703
 msgid "Drafts from your certifications using your configured AI provider (one API call). Review and edit before saving — nothing is stored until you click \"Update Profile\"."
 msgstr ""
 
-#: includes/class-author-meta.php:689
+#: includes/class-author-meta.php:707
 msgid "Append this statement to my public author bio"
 msgstr ""
 
-#: includes/class-author-meta.php:738
+#: includes/class-author-meta.php:756
 msgid "Draft ready — review it, then click \"Update Profile\" to save."
 msgstr ""
 
-#: includes/class-author-meta.php:740
+#: includes/class-author-meta.php:758
 msgid "Generation failed."
 msgstr ""
 
-#: includes/class-author-meta.php:744
+#: includes/class-author-meta.php:762
 msgid "Request failed — check your connection and try again."
 msgstr ""
 
-#: includes/class-author-meta.php:781
+#: includes/class-author-meta.php:799
 msgid "Certification Name"
 msgstr ""
 
-#: includes/class-author-meta.php:784
+#: includes/class-author-meta.php:802
 msgid "e.g. First-Class Registered Architect"
 msgstr ""
 
-#: includes/class-author-meta.php:788
+#: includes/class-author-meta.php:806
 msgid "Credential Type"
 msgstr ""
 
-#: includes/class-author-meta.php:795
+#: includes/class-author-meta.php:813
 msgid "Output as credentialCategory. Use \"Professional License\" for government/regulatory licenses."
 msgstr ""
 
-#: includes/class-author-meta.php:799
+#: includes/class-author-meta.php:817
 msgid "Issuing Organization"
 msgstr ""
 
-#: includes/class-author-meta.php:801
+#: includes/class-author-meta.php:819
 msgid "e.g. Google, HubSpot, AWS"
 msgstr ""
 
-#: includes/class-author-meta.php:805
+#: includes/class-author-meta.php:823
 msgid "Organization Website"
 msgstr ""
 
-#: includes/class-author-meta.php:808
+#: includes/class-author-meta.php:826
 msgid "Official website of the issuing organization."
 msgstr ""
 
-#: includes/class-author-meta.php:812
+#: includes/class-author-meta.php:830
 msgid "Organization Wikipedia / Wikidata"
 msgstr ""
 
-#: includes/class-author-meta.php:814
+#: includes/class-author-meta.php:832
 msgid "https://en.wikipedia.org/wiki/..., https://www.wikidata.org/wiki/Q..."
 msgstr ""
 
-#: includes/class-author-meta.php:815
+#: includes/class-author-meta.php:833
 msgid "Comma-separated. Grounds the issuing body to a known entity so AI models can recognize what the credential represents — especially important for regional or non-English credentials."
 msgstr ""
 
-#: includes/class-author-meta.php:819
+#: includes/class-author-meta.php:837
 msgid "Credential ID"
 msgstr ""
 
-#: includes/class-author-meta.php:821
+#: includes/class-author-meta.php:839
 msgid "Optional credential ID or certificate number"
 msgstr ""
 
-#: includes/class-author-meta.php:825
+#: includes/class-author-meta.php:843
 msgid "Issue Date"
 msgstr ""
 
-#: includes/class-author-meta.php:831
+#: includes/class-author-meta.php:849
 msgid "Expiry Date"
 msgstr ""
 
-#: includes/class-author-meta.php:834
+#: includes/class-author-meta.php:852
 msgid "Leave blank if the certification does not expire."
 msgstr ""
 
-#: includes/class-author-meta.php:838
+#: includes/class-author-meta.php:856
 msgid "Verification URL"
 msgstr ""
 
-#: includes/class-author-meta.php:844
+#: includes/class-author-meta.php:862
 msgid "Description / Notes"
 msgstr ""
 
@@ -16682,6 +16707,23 @@ msgstr ""
 #: includes/class-chunker.php:635
 msgid "Contains figures but names no product, part, or entity they belong to."
 msgstr ""
+
+#: includes/class-classic-seo.php:203
+msgid "Written by"
+msgstr ""
+
+#. translators: %d: minutes
+#: includes/class-classic-seo.php:208
+msgid "Est. reading time"
+msgstr ""
+
+#. translators: %d: minutes
+#: includes/class-classic-seo.php:208
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/class-collection-schema-writer.php:81
 msgid "Yoast SEO"
@@ -17509,11 +17551,11 @@ msgstr ""
 msgid "Skipped: %s is not a public address, so search engines could not crawl these URLs."
 msgstr ""
 
-#: includes/class-kg-entities.php:408
+#: includes/class-kg-entities.php:433
 msgid "AI client unavailable."
 msgstr ""
 
-#: includes/class-kg-entities.php:413
+#: includes/class-kg-entities.php:438
 msgid "Enter a name to ground first."
 msgstr ""
 
@@ -18458,86 +18500,86 @@ msgstr ""
 msgid "Iframes load a whole extra document; add loading=\"lazy\" or defer non-critical embeds."
 msgstr ""
 
-#: includes/class-plugin.php:395
-#: includes/class-plugin.php:742
-#: includes/class-plugin.php:815
-#: includes/class-plugin.php:836
-#: includes/class-plugin.php:852
-#: includes/class-plugin.php:869
-#: includes/class-plugin.php:2678
-#: includes/class-plugin.php:2698
+#: includes/class-plugin.php:409
+#: includes/class-plugin.php:756
+#: includes/class-plugin.php:829
+#: includes/class-plugin.php:850
+#: includes/class-plugin.php:866
+#: includes/class-plugin.php:883
+#: includes/class-plugin.php:2692
+#: includes/class-plugin.php:2712
 msgid "Unauthorized"
 msgstr ""
 
-#: includes/class-plugin.php:399
+#: includes/class-plugin.php:413
 msgid "Handshake unavailable."
 msgstr ""
 
-#: includes/class-plugin.php:406
+#: includes/class-plugin.php:420
 msgid "Not connected to the Agency Hub. Add your Agency URL and API key in Settings first."
 msgstr ""
 
-#: includes/class-plugin.php:407
+#: includes/class-plugin.php:421
 msgid "The Agency Hub did not confirm receipt. Nothing was purged — will retry on the next scheduled sync."
 msgstr ""
 
-#: includes/class-plugin.php:413
+#: includes/class-plugin.php:427
 msgid "Handshake complete."
 msgstr ""
 
-#: includes/class-plugin.php:461
+#: includes/class-plugin.php:475
 msgid "No score yet — scan this page first."
 msgstr ""
 
-#: includes/class-plugin.php:489
+#: includes/class-plugin.php:503
 msgid "AI descriptions are not enabled — configure a provider under Settings first."
 msgstr ""
 
-#: includes/class-plugin.php:493
+#: includes/class-plugin.php:507
 msgid "Invalid post ID."
 msgstr ""
 
-#: includes/class-plugin.php:746
+#: includes/class-plugin.php:760
 #: includes/class-traffic-leak-scanner.php:73
 msgid "Connect your Google account in Settings first."
 msgstr ""
 
-#: includes/class-plugin.php:752
+#: includes/class-plugin.php:766
 msgid "Set your Search Console site URL in Settings first."
 msgstr ""
 
-#: includes/class-plugin.php:757
+#: includes/class-plugin.php:771
 msgid "Enter a URL to inspect."
 msgstr ""
 
-#: includes/class-plugin.php:821
+#: includes/class-plugin.php:835
 #: includes/Integrations/class-google-pagespeed.php:37
 msgid "Enter a URL to analyze."
 msgstr ""
 
-#: includes/class-plugin.php:2840
+#: includes/class-plugin.php:2854
 msgid "You do not have permission to add media."
 msgstr ""
 
-#: includes/class-plugin.php:2868
+#: includes/class-plugin.php:2882
 msgid "That image could not be found."
 msgstr ""
 
-#: includes/class-plugin.php:2872
+#: includes/class-plugin.php:2886
 msgid "Could not set the featured image."
 msgstr ""
 
-#: includes/class-plugin.php:3255
+#: includes/class-plugin.php:3269
 msgid "This is not a WooCommerce product."
 msgstr ""
 
-#: includes/class-plugin.php:3258
+#: includes/class-plugin.php:3272
 #: includes/class-smart-collections.php:413
 #: includes/class-smart-collections.php:1345
 msgid "WooCommerce is not active."
 msgstr ""
 
-#: includes/class-plugin.php:3266
+#: includes/class-plugin.php:3280
 msgid "Could not build schema for this product."
 msgstr ""
 

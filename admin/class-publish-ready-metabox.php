@@ -29,6 +29,55 @@ final class TWTAEO_Publish_Ready_Metabox {
 		// acts on belongs above the one they only read.
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ), 9 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'init', array( __CLASS__, 'register_focus_meta' ) );
+		add_action( 'save_post', array( __CLASS__, 'save_focus_classic' ), 10, 2 );
+	}
+
+	/** Post meta holding the writing check's focus phrase. */
+	const FOCUS_META = '_twtaeo_focus_phrase';
+
+	/**
+	 * The focus phrase is saved with the post: through the REST API in the
+	 * block editor (editPost meta), so it is registered for REST here.
+	 */
+	public static function register_focus_meta() {
+		register_post_meta(
+			'',
+			self::FOCUS_META,
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'sanitize_text_field',
+				'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
+					return current_user_can( 'edit_post', $post_id );
+				},
+			)
+		);
+	}
+
+	/**
+	 * Classic editor: the focus phrase box is a field in the post form.
+	 *
+	 * @param int     $post_id
+	 * @param WP_Post $post
+	 */
+	public static function save_focus_classic( $post_id, $post ) {
+		if ( ! isset( $_POST['twtaeo_focus_phrase'], $_POST['twtaeo_focus_nonce'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['twtaeo_focus_nonce'] ) ), 'twtaeo_focus_' . $post_id ) ) {
+			return;
+		}
+		if ( wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$phrase = sanitize_text_field( wp_unslash( $_POST['twtaeo_focus_phrase'] ) );
+		if ( '' === $phrase ) {
+			delete_post_meta( $post_id, self::FOCUS_META );
+		} else {
+			update_post_meta( $post_id, self::FOCUS_META, $phrase );
+		}
 	}
 
 	public static function add_meta_boxes() {
@@ -70,6 +119,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 			return;
 		}
 		?>
+		<?php wp_nonce_field( 'twtaeo_focus_' . $post->ID, 'twtaeo_focus_nonce' ); ?>
 		<div class="twtaeo-pr" data-twtaeo-pr-root="1">
 			<p class="twtaeo-pr__hint"><?php esc_html_e( 'Loading…', 'twt-aeo-ultimate' ); ?></p>
 		</div>
@@ -110,11 +160,19 @@ final class TWTAEO_Publish_Ready_Metabox {
 		);
 
 		wp_enqueue_script(
+			'twt-aeo-writing-check',
+			TWTAEO_PLUGIN_URL . 'admin/assets/js/writing-check.js',
+			array(),
+			self::asset_version( 'admin/assets/js/writing-check.js' ),
+			true
+		);
+
+		wp_enqueue_script(
 			'twt-aeo-publish-ready',
 			TWTAEO_PLUGIN_URL . 'admin/assets/js/publish-ready.js',
 			// wp-plugins / wp-edit-post are only used when the block editor is
 			// the one loading: the script checks before registering a sidebar.
-			array( 'wp-api-fetch', 'wp-element', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-data', 'wp-blocks', 'wp-components', 'wp-i18n' ),
+			array( 'twt-aeo-writing-check', 'wp-api-fetch', 'wp-element', 'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-data', 'wp-blocks', 'wp-components', 'wp-i18n' ),
 			self::asset_version( 'admin/assets/js/publish-ready.js' ),
 			true
 		);
@@ -126,6 +184,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 			'twtAeoPublishReady',
 			array(
 				'postId'  => (int) $post->ID,
+				'focus'   => (string) get_post_meta( $post->ID, self::FOCUS_META, true ),
 				'root'    => '/aeo/v1/publish-ready',
 				'initial' => array(
 					'post_id'             => (int) $post->ID,
@@ -216,6 +275,13 @@ final class TWTAEO_Publish_Ready_Metabox {
 			'askingOff'        => __( 'AI calls run without asking.', 'twt-aeo-ultimate' ),
 			'askingOn'         => __( 'Ask me again', 'twt-aeo-ultimate' ),
 			'sidebarName'      => __( 'Finish this page', 'twt-aeo-ultimate' ),
+			'writingTitle'     => __( 'Writing', 'twt-aeo-ultimate' ),
+			'focusLabel'       => __( 'Focus phrase', 'twt-aeo-ultimate' ),
+			'focusPlaceholder' => __( 'The phrase people search for', 'twt-aeo-ultimate' ),
+			'writingReadability' => __( 'Readability', 'twt-aeo-ultimate' ),
+			'writingFocus'     => __( 'Focus phrase', 'twt-aeo-ultimate' ),
+			'writingAnswers'   => __( 'AI answers', 'twt-aeo-ultimate' ),
+			'recheck'          => __( 'Check again', 'twt-aeo-ultimate' ),
 		);
 	}
 

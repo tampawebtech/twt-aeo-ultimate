@@ -22,31 +22,67 @@ class TWTAEO_Local_Pack {
 
 	public static function register_hooks() {
 		add_action( 'wp_head', array( __CLASS__, 'output_schema' ), 20 );
+		// Fold the LocalBusiness into the Knowledge Graph's @graph, onto the spine
+		// Organization when it is the same company.
+		add_filter( 'twtaeo_kg_nodes', array( __CLASS__, 'kg_nodes' ), 10, 2 );
 	}
 
 	// ── Schema Output ─────────────────────────────────────────────────────────
 
-	public static function output_schema() {
+	/**
+	 * The settings to publish on this request, or null when the Local Pack has
+	 * nothing to say here.
+	 *
+	 * @return array|null
+	 */
+	private static function settings_for_request() {
 		// Stand down when the merchant handed local schema to AEO Ultimate for
 		// WooCommerce and it is confirmed publishing a local entity on this request.
 		//
-		// This block carries no @id, so there is no identifier to match on and the
-		// replacement can only be confirmed by type. That is weaker than the @id
-		// check used for the graph spine, but it is still a check: without it, a
-		// page where that plugin publishes nothing would simply lose its
+		// The replacement can only be confirmed by type here. That is weaker than
+		// the @id check used for the graph spine, but it is still a check: without
+		// it, a page where that plugin publishes nothing would simply lose its
 		// LocalBusiness.
 		if ( TWTAEO_Commerce_Handoff::stands_down( 'schema_local' )
 			&& TWTAEO_Commerce_Handoff::superseded_type( array( 'LocalBusiness', 'Store' ) ) ) {
-			return;
+			return null;
 		}
 
 		$settings = self::get_settings();
+		if ( empty( $settings['business_name'] ) || ! self::should_output( $settings ) ) {
+			return null;
+		}
+		return $settings;
+	}
 
-		if ( empty( $settings['business_name'] ) ) {
+	/**
+	 * Contribute the LocalBusiness to the unified @graph. Same gating as the
+	 * standalone block; build_schema() decides whether it merges into the spine
+	 * Organization or stands as its own linked node.
+	 *
+	 * @param array $nodes
+	 * @param array $context
+	 * @return array
+	 */
+	public static function kg_nodes( $nodes, $context ) {
+		$settings = self::settings_for_request();
+		if ( ! $settings ) {
+			return $nodes;
+		}
+		$schema = self::build_schema( $settings );
+		unset( $schema['@context'] );
+		$nodes[] = $schema;
+		return $nodes;
+	}
+
+	public static function output_schema() {
+		// The Knowledge Graph module folds this node into its unified @graph.
+		if ( class_exists( 'TWTAEO_Knowledge_Graph' ) && TWTAEO_Knowledge_Graph::is_folding() ) {
 			return;
 		}
 
-		if ( ! self::should_output( $settings ) ) {
+		$settings = self::settings_for_request();
+		if ( ! $settings ) {
 			return;
 		}
 
@@ -88,6 +124,22 @@ class TWTAEO_Local_Pack {
 			'name'     => $settings['business_name'],
 			'url'      => ! empty( $settings['business_url'] ) ? $settings['business_url'] : home_url( '/' ),
 		);
+
+		// Identity. When the business is the site's own company (the Company
+		// Profile's name, ignoring Inc / LLC), share the spine Organization's @id so
+		// both describe one entity: in the folded graph the hours, address and
+		// price range merge onto that node, and as a standalone block crawlers still
+		// connect the two by @id. A different business (say a second location
+		// under another name) gets its own @id, linked to the company.
+		$can_merge = class_exists( 'TWTAEO_Knowledge_Graph' ) && TWTAEO_Knowledge_Graph::can_merge_into_organization();
+		if ( $can_merge && TWTAEO_Knowledge_Graph::is_own_organization_name( $settings['business_name'] ) ) {
+			$schema['@id'] = TWTAEO_Knowledge_Graph::organization_id();
+		} else {
+			$schema['@id'] = home_url( '/#localbusiness' );
+			if ( $can_merge ) {
+				$schema['parentOrganization'] = array( '@id' => TWTAEO_Knowledge_Graph::organization_id() );
+			}
+		}
 
 		if ( ! empty( $settings['phone'] ) ) {
 			$schema['telephone'] = $settings['phone'];

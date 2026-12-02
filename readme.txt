@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.37.0
+Stable tag: 2.38.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,16 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.38.0 =
+* New: the classic SEO basics, automatically, on sites with no SEO plugin. Every page gets full robots directives, a meta description and share tags even when nothing was filled in, image sizes and dates in the share tags, blog posts marked as articles, Twitter "Written by" and reading-time labels, last-modified dates in your WordPress sitemap, attachment pages sent to the post they belong to, and the full basic schema graph (WebSite, WebPage, Organization, breadcrumbs). The description is built from the page's opening text, with no AI key; generating one with AI replaces it.
+* New: a Writing check in Finish this page, updated as you type, with no AI key. Readability (reading ease, sentence and paragraph length, subheadings, passive voice), your focus phrase (title, first paragraph, a subheading, description, URL) and checks for AI answers: a direct opening, question headings answered right under them, and paragraphs an assistant can quote on their own.
+* Improved: running alongside Yoast SEO. Our schema now goes into Yoast's graph instead of a second one, so each entity appears once; the automatic description, share-image alt text, publisher and author links reach Yoast when it has none; robots.txt no longer lists the sitemap twice. Anything you set in Yoast still wins.
+* Improved: author links (Facebook, X, LinkedIn, Instagram and more) are read from the WordPress profile automatically, so posts get article:author and the author's schema lists those profiles without any setup.
+* Changed: Google-Extended now follows your search setting instead of training, because it also decides whether Gemini can read your pages to answer.
+* Fixed: clearing Yoast's schema overrides on Schema Conflicts no longer wipes Yoast's title and description templates.
+* Fixed: twitter:creator printed "@https://x.com/name" when the X link was a URL.
+* Fixed: the homepage could publish the company several times; it is now one node.
+
 = 2.37.0 =
 * New: Qwen joins AI Visibility as the ninth engine. Add an Alibaba Cloud Model Studio key under Settings and each question is also asked of Qwen4 Max, Alibaba's flagship, with web search on and thinking off, the way the Qwen app answers by default. Qwen's sources are recorded like every other engine's, so you see whether it cited you, named you or left you out, and who it cited instead.
 * Alibaba keys work only in the region they were made in, and most people do not know which that was. The first Qwen check tries each region in turn and remembers the one that accepted the key, so there is no region setting to get wrong.
@@ -356,6 +366,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.38.0 =
+The classic SEO basics on every page with no setup, a Writing check as you type, and a clean stack with Yoast: one schema graph, one description, nothing written twice.
 
 = 2.37.0 =
 Adds Qwen as a ninth AI Visibility engine on your own Alibaba Cloud key, from any region, and Qwen models to the OpenRouter list.

@@ -140,7 +140,7 @@ class TWTAEO_AI_Ready {
 			'Claude-Web'           => array( 'company' => 'Anthropic',    'desc' => 'Claude web browsing' ),
 			'anthropic-ai'         => array( 'company' => 'Anthropic',    'desc' => 'Training crawler' ),
 			// Google
-			'Google-Extended'        => array( 'company' => 'Google', 'desc' => 'Gemini AI training' ),
+			'Google-Extended'        => array( 'company' => 'Google', 'desc' => 'Gemini answers (grounding) + training' ),
 			'Googlebot-Extended'     => array( 'company' => 'Google', 'desc' => 'AI search indexer' ),
 			'Googlebot'              => array( 'company' => 'Google', 'desc' => 'Search Core — standard index & Discover' ),
 			'GoogleOther'            => array( 'company' => 'Google', 'desc' => 'AI content feeder — Gemini training & R&D' ),
@@ -564,7 +564,6 @@ class TWTAEO_AI_Ready {
 		// Training bots — crawlers that use content to train AI models.
 		$training_bots = array(
 			'GPTBot',            // OpenAI training
-			'Google-Extended',   // Google Gemini training
 			'CCBot',             // Common Crawl (widely used for LLM training)
 			'anthropic-ai',      // Anthropic training crawler
 			'Omgilibot',         // Webz.io / used for training datasets
@@ -577,6 +576,10 @@ class TWTAEO_AI_Ready {
 			'ClaudeBot',     // Anthropic — Claude.ai search
 			'PerplexityBot', // Perplexity AI search
 			'YouBot',        // You.com AI search
+			// Google-Extended also controls Gemini grounding (Gemini reading pages to
+			// answer), so it follows the search signal: blocking it with training would
+			// silently remove the site from Gemini answers.
+			'Google-Extended',
 		);
 
 		// Build the Content-Signal directive value (draft-romm-aipref-contentsignals).
@@ -635,7 +638,11 @@ class TWTAEO_AI_Ready {
 		}
 
 		// Sitemap: directive — only add if robots.txt doesn't already have one.
-		if ( stripos( $output, 'Sitemap:' ) === false && stripos( implode( "\n", $lines ), 'Sitemap:' ) === false ) {
+		// Yoast adds its own Sitemap: line later (robots_txt priority 99999)
+		// whenever its XML sitemap is on, so ours would list it twice.
+		$yoast_adds_sitemap = defined( 'WPSEO_VERSION' ) && class_exists( 'WPSEO_Options' )
+			&& WPSEO_Options::get( 'enable_xml_sitemap', false );
+		if ( ! $yoast_adds_sitemap && stripos( $output, 'Sitemap:' ) === false && stripos( implode( "\n", $lines ), 'Sitemap:' ) === false ) {
 			$sitemap_url = self::get_sitemap_url();
 			if ( ! $sitemap_url ) {
 				// Our virtual endpoint will serve or redirect at /sitemap.xml.
@@ -1423,6 +1430,11 @@ class TWTAEO_AI_Ready {
 		// carries no breadcrumb still needs this one.
 		if ( class_exists( 'TWTAEO_Knowledge_Graph' )
 			&& in_array( 'BreadcrumbList', TWTAEO_Knowledge_Graph::published_types(), true ) ) {
+			return;
+		}
+		// Yoast's graph (printed at wp_head priority 1, before this) already
+		// carries a BreadcrumbList on this page: a second one is a duplicate.
+		if ( class_exists( 'TWTAEO_Knowledge_Graph' ) && TWTAEO_Knowledge_Graph::yoast_publishes_type( 'BreadcrumbList' ) ) {
 			return;
 		}
 

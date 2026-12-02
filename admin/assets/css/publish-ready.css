@@ -228,3 +228,15 @@ textarea.twtaeo-pr__input {
 	border-radius: 2px;
 	border: 1px solid rgba( 0, 0, 0, 0.1 );
 }
+
+/* Writing check */
+.twtaeo-pr__writing{margin-top:16px;padding-top:12px;border-top:1px solid #dcdcde}
+.twtaeo-pr__wtitle{font-weight:600;margin:0 0 8px}
+.twtaeo-pr__wlabel{display:block;font-size:12px;color:#50575e;margin-bottom:8px}
+.twtaeo-pr__winput{display:block;width:100%;margin-top:4px}
+.twtaeo-pr__wgroup{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#646970;margin:12px 0 4px}
+.twtaeo-pr__wlist{margin:0;padding:0;list-style:none}
+.twtaeo-pr__wcheck{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.45;margin:0 0 6px}
+.twtaeo-pr__wdot{flex:0 0 10px;height:10px;margin-top:3px;border-radius:50%;background:#dba617}
+.twtaeo-pr__wcheck.is-good .twtaeo-pr__wdot{background:#00a32a}
+.twtaeo-pr__wcheck.is-fix .twtaeo-pr__wdot{background:#d63638}

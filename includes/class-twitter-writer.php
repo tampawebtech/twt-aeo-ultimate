@@ -147,13 +147,17 @@ class TWTAEO_Twitter_Writer {
 	}
 
 	/**
-	 * Ensure handle starts with @.
+	 * Ensure handle starts with @. A profile URL (x.com/name, twitter.com/name),
+	 * which is how the profile's social links are stored, becomes @name.
 	 *
 	 * @param string $handle
 	 * @return string
 	 */
 	public static function normalize_handle( $handle ) {
-		$handle = trim( $handle );
+		$handle = trim( (string) $handle );
+		if ( preg_match( '#^(?:https?://)?(?:www\.|mobile\.)?(?:x|twitter)\.com/@?([A-Za-z0-9_]{1,15})#i', $handle, $m ) ) {
+			return '@' . $m[1];
+		}
 		if ( $handle && $handle[0] !== '@' ) {
 			$handle = '@' . $handle;
 		}

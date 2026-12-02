@@ -132,16 +132,34 @@ class TWTAEO_Author_Meta {
 	 */
 	public static function get_social( $user_id ) {
 		$decoded = self::decode_meta( get_user_meta( $user_id, 'twtaeo_social', true ) );
-		if ( is_array( $decoded ) ) {
-			return $decoded;
-		}
+		$social  = is_array( $decoded ) ? $decoded : array();
 
-		// Fall back to native WP keys.
-		$user = get_userdata( $user_id );
-		return array(
-			'twitter'  => get_user_meta( $user_id, 'twitter', true ),
-			'website'  => $user ? $user->user_url : '',
-		);
+		// Fill anything not set here from the profile fields WordPress users
+		// already have: the contact fields Yoast, Rank Math and others add to
+		// Users → Profile (stored under these plain keys) and the Website field.
+		// Without this a fresh install ignored an author's Facebook link that
+		// every other SEO plugin reads, so posts had no article:author.
+		$native = array( 'facebook', 'twitter', 'linkedin', 'instagram', 'youtube', 'pinterest', 'tiktok' );
+		foreach ( $native as $key ) {
+			if ( empty( $social[ $key ] ) ) {
+				$value = trim( (string) get_user_meta( $user_id, $key, true ) );
+				// Yoast and Rank Math store X/Twitter as a bare handle; the
+				// profile form's URL box would refuse to save that.
+				if ( 'twitter' === $key && '' !== $value && ! preg_match( '#^https?://#i', $value ) ) {
+					$value = 'https://x.com/' . ltrim( $value, '@' );
+				}
+				if ( '' !== $value && filter_var( $value, FILTER_VALIDATE_URL ) ) {
+					$social[ $key ] = $value;
+				}
+			}
+		}
+		if ( empty( $social['website'] ) ) {
+			$user = get_userdata( $user_id );
+			if ( $user && $user->user_url ) {
+				$social['website'] = $user->user_url;
+			}
+		}
+		return $social;
 	}
 
 	/**
