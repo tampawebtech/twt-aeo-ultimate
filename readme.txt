@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.38.0
+Stable tag: 2.38.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,14 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.38.2 =
+* Code standards: two numbers in the Twitter label tags are now escaped the way Plugin Check asks. The tags themselves are unchanged.
+
+= 2.38.1 =
+* Fixed: since 2.38.0, sites running an SEO plugin could lose the WebSite, WebPage and Organization schema on pages with little other schema, such as the homepage or a download page, when that SEO plugin prints no schema of its own. The homepage could also print the business twice.
+* Fixed: with Yoast SEO active but its schema switched off, in Yoast or by another plugin, every page now gets the basic schema graph.
+* Fixed: a Person saved as custom schema on a post for the post's own author is merged into the author instead of appearing as a second person.
+
 = 2.38.0 =
 * New: the classic SEO basics, automatically, on sites with no SEO plugin. Every page gets full robots directives, a meta description and share tags even when nothing was filled in, image sizes and dates in the share tags, blog posts marked as articles, Twitter "Written by" and reading-time labels, last-modified dates in your WordPress sitemap, attachment pages sent to the post they belong to, and the full basic schema graph (WebSite, WebPage, Organization, breadcrumbs). The description is built from the page's opening text, with no AI key; generating one with AI replaces it.
 * New: a Writing check in Finish this page, updated as you type, with no AI key. Readability (reading ease, sentence and paragraph length, subheadings, passive voice), your focus phrase (title, first paragraph, a subheading, description, URL) and checks for AI answers: a direct opening, question headings answered right under them, and paragraphs an assistant can quote on their own.
@@ -366,6 +374,12 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.38.2 =
+Restores WebSite, WebPage and Organization schema that 2.38.0 could drop on sites running an SEO plugin that prints no schema.
+
+= 2.38.1 =
+Restores WebSite, WebPage and Organization schema that 2.38.0 could drop on sites running an SEO plugin that prints no schema.
 
 = 2.38.0 =
 The classic SEO basics on every page with no setup, a Writing check as you type, and a clean stack with Yoast: one schema graph, one description, nothing written twice.

@@ -1,6 +1,16 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.38.2 =
+
+* **Plugin Check: 2 OutputNotEscaped errors** (`class-classic-seo.php`, Twitter label and data numbers): the loop counter is cast with `(int)`. Same output.
+
+= 2.38.1 =
+
+* **Fixed: graph dropped below the fold threshold** (`TWTAEO_Knowledge_Graph::decide()`). 2.38.0's one-company-node change (a56ee41) merged the company's separate descriptions into `#organization`, so pages that used to carry two nodes carried one and stopped folding: no WebSite or WebPage, and Local Pack and custom schema each printed the company. Seen on tampawebtech.com with Yoast's schema switched off by Schema & Structured Data for WP. Merged descriptions (`$org_merges`) now count toward the threshold.
+* **Yoast active, schema off** (`yoast_schema_off()`, the `wpseo_json_ld_output` filter asked as Yoast's presenter asks it): fold on any page with a WebPage node, print from `output_fallback()` even if Yoast built its graph without printing it, and keep the standalone BreadcrumbList.
+* **Author duplicate** (`fold_author_duplicate()`): a custom Person at `{url}#person` naming the post's author merges into the author node (author's values stay, sameAs combined, references repointed); an Article's matching inline author becomes a reference.
+
 = 2.38.0 =
 
 * **Classic SEO basics, automatic** (`includes/class-classic-seo.php`, new). Active only when no general SEO plugin writes head tags (`TWTAEO_AI_Description::seo_plugin_active()`); filter `twtaeo_classic_seo_enabled`. `wp_robots` adds index/follow/max-snippet:-1/max-video-preview:-1 unless noindexed; attachment pages 301 to the published parent or the file; `auto_description()` (excerpt or opening text, sentence cut near 155 chars) feeds the meta description and og:description; og:locale, og:image width/height/type, article:modified_time (all singular) and published_time/author (posts); Twitter label1/2 (Written by, reading time); `wp_sitemaps_posts_entry` adds lastmod; a posts-index home gets description and share tags from the name, tagline and logo. Share tags print even with the Social Graph module off (`class-plugin.php`), and posts default to og:type article.

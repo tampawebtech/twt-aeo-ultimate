@@ -47,6 +47,9 @@ class TWTAEO_Knowledge_Graph {
 	/** Cached candidate graph from the fold decision, reused by output(). */
 	private static $graph = null;
 
+	/** How many further descriptions were merged into the Organization. @var int */
+	private static $org_merges = 0;
+
 	/** True once this request's graph went out inside Yoast's. @var bool */
 	private static $merged_into_yoast = false;
 
@@ -71,6 +74,22 @@ class TWTAEO_Knowledge_Graph {
 	}
 
 	/**
+	 * Whether Yoast is active but prints no schema: switched off in Yoast's own
+	 * settings, or by another plugin (Schema & Structured Data for WP does it),
+	 * both through this filter. Asked the way Yoast's presenter asks it.
+	 *
+	 * @return bool
+	 */
+	private static function yoast_schema_off() {
+		if ( ! self::yoast_active() ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Yoast's own filter.
+		$out = apply_filters( 'wpseo_json_ld_output', array( '_deprecated' => '' ), '' );
+		return false === $out || array() === $out;
+	}
+
+	/**
 	 * Whether Yoast's printed graph on this request contains a node of $type.
 	 * Only meaningful after Yoast's head output (wp_head priority 1).
 	 *
@@ -78,7 +97,8 @@ class TWTAEO_Knowledge_Graph {
 	 * @return bool
 	 */
 	public static function yoast_publishes_type( $type ) {
-		return in_array( $type, self::$yoast_types, true );
+		// Yoast can build its graph without printing it.
+		return ! self::yoast_schema_off() && in_array( $type, self::$yoast_types, true );
 	}
 
 	/**
@@ -227,7 +247,7 @@ class TWTAEO_Knowledge_Graph {
 
 	/** Prints our graph after all if Yoast was active but printed none. */
 	public static function output_fallback() {
-		if ( is_admin() || ! self::yoast_active() || self::$merged_into_yoast ) {
+		if ( is_admin() || ! self::yoast_active() || ( self::$merged_into_yoast && ! self::yoast_schema_off() ) ) {
 			return;
 		}
 		if ( self::is_folding() ) {
@@ -271,14 +291,23 @@ class TWTAEO_Knowledge_Graph {
 			$count++;
 		}
 
+		// Descriptions of the company merged into the one Organization node still
+		// count as the separate blocks they would be without the graph. Counting
+		// only the merged node dropped pages below the threshold (2.38.0): they
+		// lost WebSite and WebPage, and printed the company once per writer.
+		if ( self::has_node( $graph['@graph'], self::organization_id() ) ) {
+			$count += self::$org_merges;
+		}
+
 		self::$folding = ( $count >= self::FOLD_THRESHOLD );
 
-		// With no SEO plugin active, nothing else writes the basic WebSite →
-		// WebPage → Organization graph a dedicated SEO plugin prints on every
-		// page, so fold on any page that has a WebPage node, however few other
-		// nodes it carries. (With an SEO plugin the threshold stands: its own
+		// With no SEO plugin active, or with Yoast active but its schema switched
+		// off, nothing else writes the basic WebSite → WebPage → Organization
+		// graph, so fold on any page that has a WebPage node, however few other
+		// nodes it carries. (Otherwise the threshold stands: the SEO plugin's own
 		// graph covers the basics, and ours merges into Yoast's.)
-		if ( ! self::$folding && class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) {
+		$nobody_else = ( class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) || self::yoast_schema_off();
+		if ( ! self::$folding && $nobody_else ) {
 			foreach ( $graph['@graph'] as $node ) {
 				$types = isset( $node['@type'] ) ? (array) $node['@type'] : array();
 				if ( in_array( 'WebPage', $types, true ) ) {
@@ -287,6 +316,16 @@ class TWTAEO_Knowledge_Graph {
 				}
 			}
 		}
+	}
+
+	/** Whether a list of nodes holds one with this @id. */
+	private static function has_node( array $list, $id ) {
+		foreach ( $list as $node ) {
+			if ( isset( $node['@id'] ) && $id === $node['@id'] ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -372,7 +411,8 @@ class TWTAEO_Knowledge_Graph {
 		// aggregateRating, or the Contact writer's address) is merged into one node
 		// rather than duplicated. merge_node() enforces "existing identity wins,
 		// new keys fill gaps".
-		$nodes = array();
+		$nodes            = array();
+		self::$org_merges = 0;
 
 		$org = self::organization_node();
 		if ( $org ) {
@@ -428,6 +468,10 @@ class TWTAEO_Knowledge_Graph {
 			}
 		}
 
+		if ( is_singular( 'post' ) ) {
+			$nodes = self::fold_author_duplicate( $nodes, $url, get_author_posts_url( (int) get_post_field( 'post_author', get_the_ID() ) ) . '#person' );
+		}
+
 		// Weave the page's primary content entity into the WebPage node.
 		if ( $page ) {
 			self::link_main_entity( $nodes, $page['@id'], $url );
@@ -458,6 +502,49 @@ class TWTAEO_Knowledge_Graph {
 			'@context' => 'https://schema.org',
 			'@graph'   => array_values( $nodes ),
 		);
+	}
+
+	/**
+	 * A Person saved as custom schema on a post ({url}#person) that names the
+	 * post's author is the author: merge it into the author's own node instead
+	 * of publishing the same person twice. The author's values stay, the custom
+	 * ones fill gaps, sameAs links are combined, references are repointed, and
+	 * an Article whose inline author is that person points at the node.
+	 *
+	 * @param array  $nodes     Graph map.
+	 * @param string $url       The page URL.
+	 * @param string $author_id The author node's @id.
+	 * @return array
+	 */
+	public static function fold_author_duplicate( array $nodes, $url, $author_id ) {
+		if ( empty( $nodes[ $author_id ]['name'] ) ) {
+			return $nodes;
+		}
+		$name = trim( (string) $nodes[ $author_id ]['name'] );
+		$same = static function ( $node ) use ( $name ) {
+			return is_array( $node ) && 'Person' === ( $node['@type'] ?? '' )
+				&& is_string( $node['name'] ?? null ) && 0 === strcasecmp( trim( $node['name'] ), $name );
+		};
+
+		$dup_id = $url . '#person';
+		if ( $dup_id !== $author_id && isset( $nodes[ $dup_id ] ) && $same( $nodes[ $dup_id ] ) ) {
+			$dup = $nodes[ $dup_id ];
+			unset( $nodes[ $dup_id ] );
+			if ( ! empty( $dup['sameAs'] ) ) {
+				$nodes[ $author_id ]['sameAs'] = self::union_same_as( $nodes[ $author_id ]['sameAs'] ?? array(), $dup['sameAs'], home_url( '/' ) );
+			}
+			$nodes[ $author_id ] += array_diff_key( $dup, array( '@id' => 1, '@type' => 1 ) );
+			$nodes                = self::remap_refs( $nodes, array( $dup_id => $author_id ) );
+		}
+
+		foreach ( $nodes as $key => $node ) {
+			if ( array_intersect( (array) ( $node['@type'] ?? array() ), array( 'Article', 'BlogPosting', 'NewsArticle' ) )
+				&& isset( $node['author'] ) && is_array( $node['author'] )
+				&& empty( $node['author']['@id'] ) && $same( $node['author'] ) ) {
+				$nodes[ $key ]['author'] = array( '@id' => $author_id );
+			}
+		}
+		return $nodes;
 	}
 
 	/**
@@ -492,6 +579,9 @@ class TWTAEO_Knowledge_Graph {
 		// a LocalBusiness and keeps every profile link. Every other node keeps its
 		// first writer's type and sameAs.
 		$is_org = ( self::organization_id() === $id );
+		if ( $is_org ) {
+			self::$org_merges++;
+		}
 		foreach ( $node as $key => $value ) {
 			if ( '@id' === $key ) {
 				continue; // Never reassign identity.

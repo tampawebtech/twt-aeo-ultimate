@@ -209,8 +209,8 @@ class TWTAEO_Classic_SEO {
 		}
 		foreach ( $labels as $i => $label ) {
 			$n = $i + 1;
-			echo '<meta name="twitter:label' . $n . '" content="' . esc_attr( $label[0] ) . '">' . "\n";
-			echo '<meta name="twitter:data' . $n . '" content="' . esc_attr( $label[1] ) . '">' . "\n";
+			echo '<meta name="twitter:label' . (int) $n . '" content="' . esc_attr( $label[0] ) . '">' . "\n";
+			echo '<meta name="twitter:data' . (int) $n . '" content="' . esc_attr( $label[1] ) . '">' . "\n";
 		}
 	}
 
