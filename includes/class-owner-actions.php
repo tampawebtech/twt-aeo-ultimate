@@ -410,9 +410,43 @@ final class TWTAEO_Owner_Actions {
 					'openWorldHint'   => false,
 				),
 			),
+			'set-service-schema'      => array(
+				'label'        => __( 'Set a page\'s Service schema', 'twt-aeo-ultimate' ),
+				'description'  => __( 'Adds or replaces one service page\'s Service schema (name, description, service type, area served), the same markup the Service tab on AEO Ultimate → Schema Detector writes. Any field left out is filled from the page and the site\'s settings, and the preview shows exactly what will be saved. The provider is the site\'s own business. Use it only on pages that describe a service the business offers, not on testimonials, galleries or blog posts. Refused where Service schema already comes from another plugin. Costs nothing.', 'twt-aeo-ultimate' ),
+				'input_schema' => TWTAEO_Abilities::page_input_schema(
+					array(
+						'name'         => array(
+							'type'      => 'string',
+							'minLength' => 3,
+							'maxLength' => 150,
+						),
+						'description'  => array(
+							'type'      => 'string',
+							'maxLength' => 500,
+						),
+						'service_type' => array(
+							'type'        => 'string',
+							'maxLength'   => 150,
+							'description' => __( 'The kind of service, e.g. "Spindle repair".', 'twt-aeo-ultimate' ),
+						),
+						'area_served'  => array(
+							'type'        => 'string',
+							'maxLength'   => 150,
+							'description' => __( 'Where the service is offered, e.g. "United States" or "Atlanta, GA".', 'twt-aeo-ultimate' ),
+						),
+					)
+				),
+				'preview'      => array( __CLASS__, 'service_preview' ),
+				'apply'        => array( __CLASS__, 'service_apply' ),
+				'annotations'  => array(
+					'destructiveHint' => true,
+					'idempotentHint'  => true,
+					'openWorldHint'   => false,
+				),
+			),
 			'undo-change'             => array(
 				'label'        => __( 'Undo a change', 'twt-aeo-ultimate' ),
-				'description'  => __( 'Puts back exactly what one earlier change through this connector replaced (meta description, Open Graph text, FAQ schema, image alt text, a redirect, a schema or AI Ready setting, tracked questions, personas, or a company or author profile field), whoever made it. Find the change_id with get_change_log. An AI Visibility check cannot be undone. The undo is itself logged and can be undone.', 'twt-aeo-ultimate' ),
+				'description'  => __( 'Puts back exactly what one earlier change through this connector replaced (meta description, Open Graph text, FAQ schema, Service schema, image alt text, a redirect, a schema or AI Ready setting, tracked questions, personas, or a company or author profile field), whoever made it. Find the change_id with get_change_log. An AI Visibility check cannot be undone. The undo is itself logged and can be undone.', 'twt-aeo-ultimate' ),
 				'input_schema' => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -793,6 +827,130 @@ final class TWTAEO_Owner_Actions {
 		$post = get_post( $post_id );
 		if ( $post ) {
 			update_post_meta( $post_id, TWTAEO_FAQ_Detector::META_FAQ_SCAN, TWTAEO_FAQ_Detector::scan( $post ) );
+		}
+	}
+
+	/* ─────────────────────────── Service schema ─────────────────────────── */
+
+	/** @return array|WP_Error { post, current, new, looks_like_service } */
+	private static function service_plan( array $input ) {
+		$post = TWTAEO_Abilities::resolve_post( $input );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+		if ( 'product' === $post->post_type ) {
+			return new WP_Error( 'twtaeo_service_product', __( 'Products get Product schema, not Service schema.', 'twt-aeo-ultimate' ) );
+		}
+		$current = TWTAEO_Service_Schema_Writer::get( $post->ID );
+		$scan    = TWTAEO_Service_Detector::scan( $post );
+		if ( null === $current && ! empty( $scan['has_service_schema'] ) ) {
+			return new WP_Error( 'twtaeo_service_elsewhere', __( 'This page already carries Service schema from another plugin or the theme. Adding a second copy would conflict; see get_schema_conflicts.', 'twt-aeo-ultimate' ) );
+		}
+
+		$prefill = TWTAEO_Service_Schema_Writer::get_prefill( $post->ID );
+		$new     = array();
+		foreach ( array( 'name', 'description', 'service_type', 'area_served' ) as $field ) {
+			$value         = isset( $input[ $field ] ) ? (string) $input[ $field ] : (string) ( $prefill[ $field ] ?? '' );
+			$new[ $field ] = 'description' === $field ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+		}
+		if ( '' === trim( $new['name'] ) ) {
+			return new WP_Error( 'twtaeo_service_name', __( 'The service needs a name.', 'twt-aeo-ultimate' ) );
+		}
+		// Provider name and phone are kept as they are; the Service tab is where they change.
+		$new['provider_name'] = (string) ( $prefill['provider_name'] ?? '' );
+		$new['phone']         = (string) ( $prefill['phone'] ?? '' );
+
+		return array(
+			'post'               => $post,
+			'current'            => $current,
+			'new'                => $new,
+			'provider_source'    => (string) ( $prefill['provider_source'] ?? '' ),
+			'looks_like_service' => ! empty( $scan['has_service_content'] ),
+		);
+	}
+
+	/** The fields of stored Service schema, as the preview shows them. */
+	private static function service_fields( $stored ) {
+		if ( ! is_array( $stored ) ) {
+			return null;
+		}
+		return array(
+			'name'         => (string) ( $stored['name'] ?? '' ),
+			'description'  => (string) ( $stored['description'] ?? '' ),
+			'service_type' => (string) ( $stored['serviceType'] ?? '' ),
+			'area_served'  => (string) ( $stored['areaServed'] ?? '' ),
+		);
+	}
+
+	public static function service_preview( array $input ) {
+		$p = self::service_plan( $input );
+		if ( is_wp_error( $p ) ) {
+			return $p;
+		}
+		$out = self::page( $p['post'] ) + array(
+			'will_do'  => null === $p['current']
+				? __( 'Add Service schema to this page.', 'twt-aeo-ultimate' )
+				: __( 'Replace this page\'s Service schema.', 'twt-aeo-ultimate' ),
+			'current'  => self::service_fields( $p['current'] ),
+			'new'      => array(
+				'name'         => $p['new']['name'],
+				'description'  => $p['new']['description'],
+				'service_type' => $p['new']['service_type'],
+				'area_served'  => $p['new']['area_served'],
+			),
+			'provider' => '' !== $p['new']['provider_name'] ? $p['new']['provider_name'] : self::plain( get_bloginfo( 'name' ) ),
+		);
+		if ( ! $p['looks_like_service'] ) {
+			$out['warning'] = __( 'AEO Ultimate does not read this page as a service page. Service schema on a page that is not about a service can be treated as spam markup; add it only if the page really describes a service the business offers.', 'twt-aeo-ultimate' );
+		}
+		if ( '' === $p['new']['area_served'] ) {
+			$out['note'] = __( 'No area served was given or found. Search engines use it for local answers; pass area_served to add it.', 'twt-aeo-ultimate' );
+		}
+		return $out;
+	}
+
+	public static function service_apply( array $input ) {
+		$p = self::service_plan( $input );
+		if ( is_wp_error( $p ) ) {
+			return $p;
+		}
+		$post_id = $p['post']->ID;
+		$spec    = array(
+			'kind'    => 'postmeta',
+			'post_id' => $post_id,
+			'keys'    => array( TWTAEO_Service_Schema_Writer::META_KEY ),
+		);
+		$before = self::snapshot( $spec );
+		if ( ! TWTAEO_Service_Schema_Writer::save( $post_id, $p['new'] ) ) {
+			return new WP_Error( 'twtaeo_service_save', __( 'The Service schema could not be saved.', 'twt-aeo-ultimate' ) );
+		}
+		self::refresh_service_cache( $post_id );
+
+		return array(
+			'saved'   => true,
+			'post_id' => $post_id,
+			'url'     => (string) get_permalink( $post_id ),
+			'log'     => array(
+				'target'   => self::plain( get_the_title( $p['post'] ) ),
+				'post_id'  => $post_id,
+				'summary'  => null === $p['current']
+					/* translators: %s: service name. */
+					? sprintf( __( 'Service schema added: %s.', 'twt-aeo-ultimate' ), self::plain( $p['new']['name'], 80 ) )
+					/* translators: %s: service name. */
+					: sprintf( __( 'Service schema replaced: %s.', 'twt-aeo-ultimate' ), self::plain( $p['new']['name'], 80 ) ),
+				'snapshot' => self::snap_block( $spec, $before ),
+			),
+		);
+	}
+
+	/** Refresh the cached scans the Schema Detector screen and the page score read. */
+	private static function refresh_service_cache( $post_id ) {
+		if ( class_exists( 'TWTAEO_Scan_Store' ) ) {
+			delete_post_meta( $post_id, TWTAEO_Scan_Store::META_SCHEMA );
+		}
+		$post = get_post( $post_id );
+		if ( $post ) {
+			update_post_meta( $post_id, TWTAEO_Service_Detector::META_SERVICE_SCAN, TWTAEO_Service_Detector::scan( $post ) );
 		}
 	}
 
