@@ -670,9 +670,9 @@ class TWTAEO_Page_Command_Center {
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Page in AI answers', 'twt-aeo-ultimate' ); ?></th>
-							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Impressions', 'twt-aeo-ultimate' ); ?></th>
-							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Clicks', 'twt-aeo-ultimate' ); ?></th>
-							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Share', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num" title="<?php esc_attr_e( 'Times this page appeared inside an AI Overview or AI Mode answer', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI Impressions', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num" title="<?php esc_attr_e( 'Clicks from those AI answers to this page', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI Clicks', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num" title="<?php esc_attr_e( 'AI impressions divided by all of this page\'s Google impressions', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI Share', 'twt-aeo-ultimate' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -686,6 +686,9 @@ class TWTAEO_Page_Command_Center {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				<p class="twt-aeo-cc__table-note">
+					<?php esc_html_e( 'AI Impressions: how many times the page appeared inside an AI Overview or AI Mode answer. AI Clicks: clicks from those answers to the page. AI Share: the part of the page\'s own Google impressions that were inside an AI answer (its AI impressions divided by all its impressions). Each row is a percentage of that page alone, so the column does not add up to 100%.', 'twt-aeo-ultimate' ); ?>
+				</p>
 				<?php endif; ?>
 				<p>
 					<a href="<?php echo esc_url( $vis_url ); ?>" class="button button-secondary"><?php esc_html_e( 'Full breakdown in AI Visibility', 'twt-aeo-ultimate' ); ?></a>

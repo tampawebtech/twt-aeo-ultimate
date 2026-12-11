@@ -220,7 +220,7 @@ Each request sends only the data needed for that action, using your own API key.
 == Changelog ==
 
 = 2.40.1 =
-* Changed: Command Center's AI Search panel on the Search Console tab now shows live AI Overviews and AI Mode figures (AI impressions, their share of all impressions, AI clicks, AI click-through next to all search, and the top pages in AI answers), with a link to the full breakdown in AI Visibility. It used to say Google did not offer this data yet.
+* Changed: Command Center's AI Search panel on the Search Console tab now shows live AI Overviews and AI Mode figures (AI impressions, their share of all impressions, AI clicks, AI click-through next to all search, and the top pages in AI answers), with a short note explaining each column and a link to the full breakdown in AI Visibility. It used to say Google did not offer this data yet.
 
 = 2.40.0 =
 * New: Google AI Overviews & AI Mode on the AI Visibility page. Google opened this data to the Search Console API on December 9, 2026, and AEO Ultimate now shows it: AI impressions and clicks, what share of your Google impressions are now inside AI answers, whether an AI appearance earns clicks as well as a normal result, a daily trend, the pages Google shows in AI answers with their AEO Score, and the pages that get search traffic but never appear in an AI answer.
