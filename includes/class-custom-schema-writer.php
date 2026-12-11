@@ -200,7 +200,7 @@ class TWTAEO_Custom_Schema_Writer {
 		$post_url   = $post ? get_permalink( $post ) : $site_url;
 		$post_title = $post ? html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) : '';
 		$post_date     = $post ? get_the_date( 'c', $post ) : gmdate( 'c' );
-		$post_modified = $post ? get_post_modified_time( 'c', true, $post ) : gmdate( 'c' );
+		$post_modified = $post ? TWTAEO_Freshness_Check::modified_time( 'c', true, $post ) : gmdate( 'c' );
 		$tagline    = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES, 'UTF-8' );
 
 		$map = array(

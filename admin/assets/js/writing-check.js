@@ -95,8 +95,145 @@
 		return { id: id, status: status, text: text };
 	}
 
+	/* ── Answer position ────────────────────────────────────────────────
+	 * Mirrors TWTAEO_Answer_Position (includes/class-answer-position.php),
+	 * which scores the saved page. Keep the thresholds and the answer test in
+	 * step with it. */
+	var AP = { good: 100, flag: 250, filler: 2, minTotal: 150, minAnswer: 15 };
+	var AP_FILLER = [
+		"in today'?s (fast[- ]paced|digital|modern|ever[- ]changing|competitive)",
+		'have you ever (wondered|asked yourself|thought about)',
+		'welcome to (our|my|the|this)',
+		'in this (article|post|blog|guide|piece)',
+		"(we'?ll|we will|let'?s|i'?ll|i will) (explore|discuss|cover|dive|take a (closer )?look|walk you through|break down)",
+		"let'?s (dive|get started|jump) (in|right in)",
+		'before we (begin|dive|get started|start)',
+		"whether you'?re a",
+		'look no further',
+		"you'?ve come to the right place",
+		"it'?s no secret",
+		'when it comes to',
+		'without further ado',
+		'(read|keep reading) on to',
+		'buckle up',
+		'are you looking for',
+		"if you'?re (like most|wondering|looking)"
+	];
+	var AP_STOP = ' the and for with from about into your you our are was were what which who when where why how does did can should will this that these those its their best guide complete ultimate top tips need know everything things ways than vs versus is do ';
+	var QUESTION_RE = /\?\s*$|^(what|why|how|when|where|which|who|is|are|can|does|do|should)\b/i;
+
+	function apWords( text ) {
+		return String( text ).toLowerCase().replace( /[^0-9a-zà-ɏ\s]+/g, ' ' ).split( /\s+/ ).filter( Boolean );
+	}
+
+	function apStems( title ) {
+		var out = [];
+		apWords( decode( title || '' ) ).forEach( function ( w ) {
+			if ( w.length < 3 || /^\d+$/.test( w ) || AP_STOP.indexOf( ' ' + w + ' ' ) !== -1 ) {
+				return;
+			}
+			var st = w.slice( 0, 5 );
+			if ( out.indexOf( st ) === -1 ) {
+				out.push( st );
+			}
+		} );
+		return out;
+	}
+
+	/** Blocks in reading order with lists and tables kept whole: { kind: heading|text|list, text, words, items }. */
+	function apBlocks( html ) {
+		html = String( html || '' ).replace( /<!--[\s\S]*?-->/g, '' ).replace( /<(script|style)\b[\s\S]*?<\/\1>/gi, ' ' );
+		var out = [];
+		var re = /<(h[1-6]|p|ul|ol|table|dl|blockquote|pre)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+		var m;
+		while ( ( m = re.exec( html ) ) ) {
+			var tag = m[ 1 ].toLowerCase();
+			var text = stripTags( m[ 2 ] );
+			if ( ! text ) {
+				continue;
+			}
+			var kind = /^h/.test( tag ) ? 'heading' : ( /^(ul|ol|table|dl)$/.test( tag ) ? 'list' : 'text' );
+			var itemTag = 'table' === tag ? 'tr' : ( 'dl' === tag ? 'dt' : 'li' );
+			out.push( {
+				kind: kind,
+				text: text,
+				words: text.split( /\s+/ ).length,
+				items: 'list' === kind ? ( m[ 2 ].match( new RegExp( '<' + itemTag + '\\b', 'gi' ) ) || [] ).length : 0
+			} );
+		}
+		if ( ! out.length && stripTags( html ) ) {
+			String( html ).split( /\n\s*\n/ ).forEach( function ( chunk ) {
+				var t = stripTags( chunk );
+				if ( t ) {
+					out.push( { kind: 'text', text: t, words: t.split( /\s+/ ).length, items: 0 } );
+				}
+			} );
+		}
+		return out;
+	}
+
 	/**
-	 * @param {Object} input { html, title, slug, description, focus }
+	 * Words before the first passage that answers the title.
+	 *
+	 * @return {Object|null} { found, before, total, filler, pct, excerpt, flagged } or null under minTotal words.
+	 */
+	function answerPosition( html, title, patterns ) {
+		var bl = apBlocks( html );
+		var total = bl.reduce( function ( n, b ) { return n + b.words; }, 0 );
+		if ( total < AP.minTotal ) {
+			return null;
+		}
+		var fillerRe = new RegExp( '\\b(?:' + ( patterns && patterns.length ? patterns : AP_FILLER ).join( '|' ) + ')', 'i' );
+		var stems = apStems( title );
+		var need = Math.min( 2, stems.length );
+		var before = 0, filler = 0, afterQ = false, answer = null;
+
+		for ( var i = 0; i < bl.length; i++ ) {
+			var b = bl[ i ];
+			if ( 'heading' === b.kind ) {
+				afterQ = QUESTION_RE.test( b.text.trim() );
+				before += b.words;
+				continue;
+			}
+			if ( 'list' === b.kind && b.items >= 3 ) {
+				answer = b;
+				break;
+			}
+			if ( 'text' === b.kind ) {
+				if ( fillerRe.test( b.text ) ) {
+					filler++;
+				} else if ( b.words >= AP.minAnswer ) {
+					var hit = {};
+					apWords( b.text ).forEach( function ( w ) {
+						var st = w.slice( 0, 5 );
+						if ( stems.indexOf( st ) !== -1 ) {
+							hit[ st ] = true;
+						}
+					} );
+					if ( afterQ || ! stems.length || Object.keys( hit ).length >= need ) {
+						answer = b;
+						break;
+					}
+				}
+			}
+			afterQ = false;
+			before += b.words;
+		}
+
+		var found = !! answer;
+		return {
+			found: found,
+			before: found ? before : total,
+			total: total,
+			filler: filler,
+			pct: found ? Math.round( 100 * before / Math.max( 1, total ) ) : 100,
+			excerpt: found ? answer.text.split( /\s+/ ).slice( 0, 12 ).join( ' ' ) + ( answer.words > 12 ? '…' : '' ) : '',
+			flagged: ! found || before > AP.flag || filler >= AP.filler
+		};
+	}
+
+	/**
+	 * @param {Object} input { html, title, slug, description, focus, answerCheck, fillerPatterns }
 	 * @return {Object} { words, readability: [], focus: [], answers: [] }
 	 */
 	function analyze( input ) {
@@ -195,6 +332,21 @@
 				? 'The first paragraph is ' + firstWords + ' words. Open with a direct 1-2 sentence answer (under 60 words), then the detail.'
 				: 'Open with a direct 1-2 sentence answer to the page\'s main question.' ) );
 
+		if ( input.answerCheck ) {
+			var ap = answerPosition( input.html, input.title, input.fillerPatterns );
+			if ( ap ) {
+				if ( ! ap.found ) {
+					result.answers.push( check( 'a-position', 'fix', 'No paragraph, list or table reads as a direct answer to the title. Open with one or two sentences that answer it, using the title\'s words.' ) );
+				} else if ( ap.flagged ) {
+					result.answers.push( check( 'a-position', 'fix', 'The answer ("' + ap.excerpt + '") starts after ' + ap.before + ' words (' + ap.pct + '% of the page)' + ( ap.filler ? ', behind ' + ap.filler + ' stock opener' + ( ap.filler === 1 ? '' : 's' ) : '' ) + '. Move it to the top and put background after it.' ) );
+				} else if ( ap.before > AP.good ) {
+					result.answers.push( check( 'a-position', 'ok', 'The answer starts after ' + ap.before + ' words. Under ' + AP.good + ' keeps it on the first screen.' ) );
+				} else {
+					result.answers.push( check( 'a-position', 'good', 'The answer comes first: ' + ap.before + ' words in ("' + ap.excerpt + '").' ) );
+				}
+			}
+		}
+
 		var questions = heads.filter( function ( h ) { return /\?\s*$/.test( h.text ); } );
 		result.answers.push( questions.length
 			? check( 'a-questions', 'good', questions.length + ' subheading' + ( questions.length === 1 ? ' is' : 's are' ) + ' phrased as questions people ask.' )
@@ -224,7 +376,7 @@
 		return result;
 	}
 
-	var api = { analyze: analyze, _syllables: syllables, _blocks: blocks };
+	var api = { analyze: analyze, answerPosition: answerPosition, _syllables: syllables, _blocks: blocks };
 	if ( typeof module !== 'undefined' && module.exports ) {
 		module.exports = api;
 	} else {

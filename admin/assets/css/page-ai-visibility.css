@@ -558,3 +558,12 @@
 	vertical-align: top;
 	padding-right: 1rem;
 }
+
+/* Google AI Overviews & AI Mode (Search Console) */
+.twt-aeo-vis__gai-trend { margin: 0 0 16px; padding: 12px 16px 8px; background: var(--aeo-card-bg); border: 1px solid var(--aeo-border); border-radius: var(--aeo-radius); }
+.twt-aeo-vis__gai-trend svg { display: block; width: 100%; height: 60px; }
+.twt-aeo-vis__gai-trend rect { fill: var(--aeo-accent, #2271b1); }
+.twt-aeo-vis__gai-trend rect:hover { opacity: .75; }
+.twt-aeo-vis__gai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.twt-aeo-vis__gai .twt-aeo-vis__table td.num, .twt-aeo-vis__gai .twt-aeo-vis__table th.num { text-align: right; white-space: nowrap; }
+@media (max-width: 1100px) { .twt-aeo-vis__gai-grid { grid-template-columns: 1fr; } }

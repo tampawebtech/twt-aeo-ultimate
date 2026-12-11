@@ -2,9 +2,9 @@
 Contributors: jadeslair
 Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.38.2
+Stable tag: 2.40.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,7 @@ DeepSeek support is new: it works, and is still being tested. Most of DeepSeek's
 
 Qwen, Alibaba's assistant, is new in 2.37 and is still being tested. Its key comes from Alibaba Cloud Model Studio, from any region: the plugin finds the right one.
 
+* **Google AI Overviews and AI Mode** (new in 2.40): Google's own figures from Search Console, beside the engine checks. See how many of your Google impressions are now inside AI answers and how many clicks they send, whether an AI appearance earns clicks as well as a normal result, which pages Google shows in AI answers (with each page's AEO Score), and which pages get search traffic but never appear in one. Google reports AI Overviews and AI Mode together and gives no queries for them; the data starts on 18 May 2026. Needs Search Console connected in Command Center.
 * **The plan your buyers are on**: a citation check usually asks one model and treats that as the answer, but the plan decides the model. A free ChatGPT account gets GPT-6 Luna where Plus gets Sol, Gemini answers every plan with Gemini 4 Hydrogen, and an account past its daily allowance drops smaller again. Those answers cite different sources. Choose consumers or businesses, and each plan level is asked and reported on its own line rather than averaged into one number, with the model behind every level listed on screen.
 * **Search location**: each run searches from a place: automatically your business address (Local Pack) or store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers. Engines whose APIs take a search location use it; the others are told where the user is.
 * **Buyer personas**: ask as one of your buyers ("machine shop owner", "manufacturing engineer"). The persona reaches the engine as background about the user, the way the consumer apps personalise, and the question is sent exactly as written. Type your own, or have them suggested from your main pages. Switch personas off to ask as nobody in particular.
@@ -218,6 +219,20 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.40.0 =
+* New: Google AI Overviews & AI Mode on the AI Visibility page. Google opened this data to the Search Console API on December 9, 2026, and AEO Ultimate now shows it: AI impressions and clicks, what share of your Google impressions are now inside AI answers, whether an AI appearance earns clicks as well as a normal result, a daily trend, the pages Google shows in AI answers with their AEO Score, and the pages that get search traffic but never appear in an AI answer.
+* New: get_ai_overviews_performance for AI assistants connected to AEO Ultimate.
+* Google reports AI Overviews and AI Mode together, gives no search queries for them, and has the data from May 18, 2026.
+
+= 2.39.0 =
+* New: Modified-date check. AEO Ultimate now records when each page's text last changed meaningfully, and flags pages whose WordPress "modified" date runs 30 or more days ahead of it. Google's December 2026 rater guidelines rate dates that make old content look new as Low or Lowest. Shown in the AEO Score and as a Not Indexed issue.
+* Changed: this plugin's own dates now follow the last meaningful change instead of every save: schema dateModified, sitemap lastmod, article:modified_time, the AI-ready markdown and the Last Updated badge. A typo fix no longer makes a page look updated. Products are unaffected.
+* New: Answer position check. Measures how many words come before the first passage that answers the page's title, and flags answers buried below 250 words or behind stock openers like "In this article we will explore". Shown in the AEO Score with the passage it treated as the answer.
+* New: "Count my last save as a meaningful update" in the Finish this page panel. Small edits that matter, such as a corrected figure or a new safety note, can move the update date. One click undoes it.
+* New: the panel's writing check shows how far down the answer starts, live as you type.
+* Changed: the AEO Score rubric is now version 2. Informational pages can score on the two new checks, so scores may shift.
+* Tested up to WordPress 7.2.
+
 = 2.38.2 =
 * Code standards: two numbers in the Twitter label tags are now escaped the way Plugin Check asks. The tags themselves are unchanged.
 
@@ -374,6 +389,12 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.40.0 =
+Adds Google's AI Overviews and AI Mode data from Search Console to the AI Visibility page.
+
+= 2.39.0 =
+Adds two checks from Google's December 2026 rater guidelines: modified dates that run ahead of the content, and answers buried below filler. Schema and sitemap dates now follow meaningful content changes.
 
 = 2.38.2 =
 Restores WebSite, WebPage and Organization schema that 2.38.0 could drop on sites running an SEO plugin that prints no schema.

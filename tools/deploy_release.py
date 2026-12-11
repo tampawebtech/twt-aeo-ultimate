@@ -14,7 +14,7 @@ What it does:
    if you have just updated by hand.
 1. Mirrors the files git tracks in the plugin repo into trunk/: new files
    added, files no longer tracked deleted, and anything in EXCLUDE_FILES /
-   EXCLUDE_PREFIXES held back (.gitignore, tests/, tools/).
+   EXCLUDE_PREFIXES held back (.gitignore, .distignore, README.md, .github/, tests/, tools/).
 2. Reverts files whose only change is line endings, so CRLF/LF churn from
    git's checkout does not bury the real diff.
 3. Copies trunk/ to tags/<version>/.
@@ -46,8 +46,10 @@ DEFAULT_SVN_DIR = os.path.join(os.path.expanduser('~'), 'Desktop', 'twt-aeo-svn'
 # the security regression tests under tests/ create posts and poke plugin
 # internals, and tools/ holds this script. Keep these in step with the
 # directory layout -- if you move either one, update this list or it ships.
-EXCLUDE_FILES = {'.gitignore'}
-EXCLUDE_PREFIXES = ('tests' + os.sep, 'tools' + os.sep)
+# README.md is the GitHub page (wp.org reads readme.txt); .distignore and
+# .github are repo housekeeping, and hidden files fail Plugin Check.
+EXCLUDE_FILES = {'.gitignore', '.distignore', 'README.md'}
+EXCLUDE_PREFIXES = ('tests' + os.sep, 'tools' + os.sep, '.github' + os.sep)
 
 
 def run(args, cwd, check=True):

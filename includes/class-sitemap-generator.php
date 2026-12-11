@@ -218,7 +218,7 @@ class TWTAEO_Sitemap_Generator {
 			foreach ( $ids as $id ) {
 				$urls[] = array(
 					'loc'        => get_permalink( $id ),
-					'lastmod'    => get_post_modified_time( 'c', true, $id ),
+					'lastmod'    => TWTAEO_Freshness_Check::modified_time( 'c', true, $id ),
 					'changefreq' => $config['changefreq'],
 					'priority'   => $config['priority'],
 				);
@@ -527,7 +527,7 @@ class TWTAEO_Sitemap_Generator {
 		foreach ( $sections as $posts ) {
 			foreach ( $posts as $post ) {
 				$url     = get_permalink( $post->ID );
-				$lastmod = get_post_modified_time( 'Y-m-d', true, $post->ID );
+				$lastmod = TWTAEO_Freshness_Check::modified_time( 'Y-m-d', true, $post->ID );
 
 				$out .= '# ' . $post->post_title . "\n\n";
 				$out .= 'URL: ' . $url . "\n";

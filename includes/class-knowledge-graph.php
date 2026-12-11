@@ -925,7 +925,7 @@ class TWTAEO_Knowledge_Graph {
 			$post = get_post();
 			if ( $post ) {
 				$node['datePublished'] = get_post_time( 'c', true, $post );
-				$node['dateModified']  = get_post_modified_time( 'c', true, $post );
+				$node['dateModified']  = TWTAEO_Freshness_Check::modified_time( 'c', true, $post );
 
 				// The page's featured image, described once, as SEO plugins do.
 				$thumb = (int) get_post_thumbnail_id( $post );

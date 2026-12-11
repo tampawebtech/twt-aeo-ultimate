@@ -225,9 +225,27 @@ final class TWTAEO_Abilities {
 			),
 			'get-search-performance'    => array(
 				'label'        => __( 'Get Google Search Console performance', 'twt-aeo-ultimate' ),
-				'description'  => __( 'The site\'s Google Search Console search performance from Command Center, last 30 days: total clicks, impressions, click-through rate and average position, and the top search queries with the same figures. get_index_status covers which pages Google has indexed. Needs Google connected in Command Center.', 'twt-aeo-ultimate' ),
+				'description'  => __( 'The site\'s Google Search Console search performance from Command Center, last 30 days: total clicks, impressions, click-through rate and average position, and the top search queries with the same figures. get_ai_overviews_performance breaks out AI Overviews and AI Mode; get_index_status covers which pages Google has indexed. Needs Google connected in Command Center.', 'twt-aeo-ultimate' ),
 				'input_schema' => $empty_input,
 				'execute'      => array( __CLASS__, 'search_performance' ),
+			),
+			'get-ai-overviews-performance' => array(
+				'label'        => __( 'Get Google AI Overviews performance', 'twt-aeo-ultimate' ),
+				'description'  => __( 'Google\'s own figures for this site inside AI Overviews and AI Mode, from Search Console: AI clicks, impressions and click-through rate next to the site\'s overall Google Search figures for the same days, the share of impressions that are now AI impressions, a daily series, the pages Google shows in AI answers most, and pages with many search impressions that never appear in an AI answer. Google reports AI Overviews and AI Mode together and gives no queries for them. Data starts May 18, 2026. Needs Google connected in Command Center.', 'twt-aeo-ultimate' ),
+				'input_schema' => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'days' => array(
+							'type'    => 'integer',
+							'minimum' => 7,
+							'maximum' => 90,
+							'default' => 28,
+						),
+					),
+					'additionalProperties' => false,
+					'default'              => array(),
+				),
+				'execute'      => array( __CLASS__, 'ai_overviews_performance' ),
 			),
 			'get-bing-webmaster'        => array(
 				'label'        => __( 'Get Bing Webmaster Tools data', 'twt-aeo-ultimate' ),
@@ -1401,6 +1419,76 @@ final class TWTAEO_Abilities {
 			__( 'Top queries are the 15 with the most clicks. Position is the average ranking position (1 = top).', 'twt-aeo-ultimate' ),
 			self::queries_note(),
 		);
+		return $out;
+	}
+
+	public static function ai_overviews_performance( array $input ) {
+		if ( ! class_exists( 'TWTAEO_GSC_AI' ) || '' === TWTAEO_GSC_AI::site_url() ) {
+			return self::not_connected( __( 'Google Search Console is not connected. Connect Google under TWT AEO → Command Center → Settings and choose the Search Console property there.', 'twt-aeo-ultimate' ) );
+		}
+		$days = isset( $input['days'] ) ? (int) $input['days'] : 28;
+		$r    = TWTAEO_GSC_AI::report( $days );
+		if ( ! empty( $r['error'] ) ) {
+			return array( 'connected' => true, 'error' => self::plain( $r['error'] ) );
+		}
+
+		$pct  = static function ( $v ) {
+			return null === $v ? null : round( (float) $v * 100, 2 );
+		};
+		$page = static function ( array $p ) use ( $pct ) {
+			return array(
+				'url'             => (string) $p['url'],
+				'post_id'         => (int) $p['post_id'],
+				'title'           => self::plain( (string) $p['title'] ),
+				'ai_impressions'  => (int) $p['ai_impressions'],
+				'ai_clicks'       => (int) $p['ai_clicks'],
+				'ai_ctr_pct'      => $pct( $p['ai_ctr'] ),
+				'impressions'     => (int) $p['impressions'],
+				'clicks'          => (int) $p['clicks'],
+				'ai_share_pct'    => $pct( $p['ai_share'] ),
+				'aeo_score'       => $p['aeo_score'],
+			);
+		};
+
+		$out = array(
+			'connected'               => true,
+			'period'                  => sprintf( '%s to %s (%d days; Search Console runs two days behind)', $r['start'], $r['end'], $r['days'] ),
+			'ai_overviews_and_ai_mode' => array(
+				'clicks'      => (int) $r['ai']['clicks'],
+				'impressions' => (int) $r['ai']['impressions'],
+				'ctr_pct'     => $pct( $r['ai']['ctr'] ),
+			),
+			'all_google_search'       => array(
+				'clicks'      => (int) $r['overall']['clicks'],
+				'impressions' => (int) $r['overall']['impressions'],
+				'ctr_pct'     => $pct( $r['overall']['ctr'] ),
+			),
+			'ai_share_of_impressions_pct' => $pct( $r['ai_share'] ),
+			'ai_ctr_vs_overall'       => $r['ctr_ratio'],
+			'daily'                   => $r['daily'],
+			'top_ai_pages'            => array_map( $page, $r['pages'] ),
+			'pages_in_ai_answers'     => (int) $r['pages_total'],
+		);
+		if ( $r['missing_complete'] ) {
+			$out['search_pages_missing_from_ai'] = array_map( $page, $r['missing'] );
+		}
+		$out['notes'] = array(
+			__( 'Google counts AI Overviews and AI Mode together and does not report which queries showed them. AI figures are part of the overall figures, not added to them.', 'twt-aeo-ultimate' ),
+			__( 'ai_ctr_vs_overall is AI click-through rate divided by overall click-through rate: below 1 means an AI appearance earns fewer clicks per impression than the average Google result.', 'twt-aeo-ultimate' ),
+			$r['missing_complete']
+				? sprintf(
+					/* translators: %d: minimum impressions */
+					__( 'search_pages_missing_from_ai lists pages with at least %d Google impressions in this window and none inside an AI answer.', 'twt-aeo-ultimate' ),
+					TWTAEO_GSC_AI::MISSING_MIN_IMPRESSIONS
+				)
+				: __( 'More than 1,000 pages appear in AI answers, so pages missing from AI answers cannot be listed reliably.', 'twt-aeo-ultimate' ),
+		);
+		if ( ! empty( $r['clipped'] ) ) {
+			$out['notes'][] = __( 'The window was shortened to start on May 18, 2026, the first day Google has this data.', 'twt-aeo-ultimate' );
+		}
+		if ( ! empty( $r['partial'] ) ) {
+			$out['notes'][] = __( 'Some Search Console requests failed; the figures that came back are shown.', 'twt-aeo-ultimate' );
+		}
 		return $out;
 	}
 

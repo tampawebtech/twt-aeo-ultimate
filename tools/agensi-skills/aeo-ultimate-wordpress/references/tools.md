@@ -62,6 +62,7 @@ than not being known at all.
 |---|---|---|
 | `get_index_status` | — | From Search Console scans: how many pages Google indexed, which it did not (with Google's reason plus on-page problems found), and indexed pages not re-crawled in 90+ days. |
 | `get_search_performance` | — | Search Console, last 30 days: clicks, impressions, CTR, average position, top queries. Needs Google connected in Command Center. |
+| `get_ai_overviews_performance` | `days` | Google's own AI Overviews and AI Mode figures from Search Console: AI clicks, impressions and CTR beside all-search figures, AI share of impressions, a daily series, the pages Google shows in AI answers, and high-search pages missing from them. No queries (Google does not give them for AI). Data from May 18, 2026. Needs Google connected. |
 | `get_bing_webmaster` | — | Bing Webmaster, six months: clicks, impressions, position, top queries, crawl issues by severity. Bing also feeds Copilot. Needs a Bing API key in Command Center. |
 | `get_google_analytics` | — | GA4, last 30 days: sessions, users, page views, bounce rate, engagement, top pages, and the AI Assistant channel broken down by source. Needs Google connected. |
 

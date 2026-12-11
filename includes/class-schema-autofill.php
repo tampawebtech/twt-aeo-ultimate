@@ -173,7 +173,7 @@ class TWTAEO_Schema_Autofill {
 					'headline'      => self::title( $post ),
 					'author'        => array( '@type' => 'Person', 'name' => $author['name'] ?? get_the_author_meta( 'display_name', $post->post_author ) ),
 					'datePublished' => get_the_date( 'c', $post ),
-					'dateModified'  => get_post_modified_time( 'c', true, $post ),
+					'dateModified'  => TWTAEO_Freshness_Check::modified_time( 'c', true, $post ),
 					'url'           => get_permalink( $post ),
 					'publisher'     => array_filter( array(
 						'@type' => 'Organization',

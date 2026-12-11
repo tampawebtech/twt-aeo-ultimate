@@ -983,7 +983,7 @@ class TWTAEO_AI_Ready {
 				'description' => self::markdown_description( $post ),
 				'author'      => get_the_author_meta( 'display_name', (int) $post->post_author ),
 				'published'   => get_post_time( 'c', true, $post ),
-				'modified'    => get_post_modified_time( 'c', true, $post ),
+				'modified'    => TWTAEO_Freshness_Check::modified_time( 'c', true, $post ),
 				'language'    => get_bloginfo( 'language' ),
 				'site'        => html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 			) );

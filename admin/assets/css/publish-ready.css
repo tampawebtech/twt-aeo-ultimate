@@ -229,6 +229,12 @@ textarea.twtaeo-pr__input {
 	border: 1px solid rgba( 0, 0, 0, 0.1 );
 }
 
+/* Update date */
+.twtaeo-pr__fresh{margin-top:16px;padding-top:12px;border-top:1px solid #dcdcde}
+.twtaeo-pr__fresh-line{font-size:12px;line-height:1.45;margin:0 0 6px}
+.twtaeo-pr__fresh-line.is-warn{color:#b32d2e}
+.twtaeo-pr__fresh .button{margin:4px 6px 0 0;white-space:normal;height:auto;line-height:1.4;padding-top:3px;padding-bottom:3px}
+
 /* Writing check */
 .twtaeo-pr__writing{margin-top:16px;padding-top:12px;border-top:1px solid #dcdcde}
 .twtaeo-pr__wtitle{font-weight:600;margin:0 0 8px}
