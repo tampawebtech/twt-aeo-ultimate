@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.38.2
+Stable tag: 2.39.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,12 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.39.0 =
+* New: Modified-date check. AEO Ultimate now records when each page's text last changed meaningfully, and flags pages whose WordPress "modified" date runs 30 or more days ahead of it. Google's December 2026 rater guidelines rate dates that make old content look new as Low or Lowest. Shown in the AEO Score and as a Not Indexed issue.
+* Changed: this plugin's own dates now follow the last meaningful change instead of every save: schema dateModified, sitemap lastmod, article:modified_time, the AI-ready markdown and the Last Updated badge. A typo fix no longer makes a page look updated. Products are unaffected.
+* New: Answer position check. Measures how many words come before the first passage that answers the page's title, and flags answers buried below 250 words or behind stock openers like "In this article we will explore". Shown in the AEO Score with the passage it treated as the answer.
+* Changed: the AEO Score rubric is now version 2. Informational pages can score on the two new checks, so scores may shift.
+
 = 2.38.2 =
 * Code standards: two numbers in the Twitter label tags are now escaped the way Plugin Check asks. The tags themselves are unchanged.
 
@@ -374,6 +380,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.39.0 =
+Adds two checks from Google's December 2026 rater guidelines: modified dates that run ahead of the content, and answers buried below filler. Schema and sitemap dates now follow meaningful content changes.
 
 = 2.38.2 =
 Restores WebSite, WebPage and Organization schema that 2.38.0 could drop on sites running an SEO plugin that prints no schema.

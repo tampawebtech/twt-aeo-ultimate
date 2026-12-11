@@ -188,7 +188,7 @@ class TWTAEO_Classic_SEO {
 		}
 
 		// When the page last changed: a freshness signal for posts and pages alike.
-		echo '<meta property="article:modified_time" content="' . esc_attr( get_post_modified_time( 'c', true, $post ) ) . '">' . "\n";
+		echo '<meta property="article:modified_time" content="' . esc_attr( TWTAEO_Freshness_Check::modified_time( 'c', true, $post ) ) . '">' . "\n";
 		if ( 'post' === $post->post_type ) {
 			echo '<meta property="article:published_time" content="' . esc_attr( get_post_time( 'c', true, $post ) ) . '">' . "\n";
 			$author = get_the_author_meta( 'display_name', $post->post_author );
@@ -274,7 +274,7 @@ class TWTAEO_Classic_SEO {
 	 */
 	public static function sitemap_lastmod( $entry, $post ) {
 		if ( self::active() && $post instanceof WP_Post ) {
-			$entry['lastmod'] = get_post_modified_time( 'c', true, $post );
+			$entry['lastmod'] = TWTAEO_Freshness_Check::modified_time( 'c', true, $post );
 		}
 		return $entry;
 	}

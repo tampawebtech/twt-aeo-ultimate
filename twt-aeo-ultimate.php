@@ -3,7 +3,7 @@
  * Plugin Name:       TWT AEO Ultimate
  * Plugin URI:        https://tampawebtech.com/twt-aeo-ultimate
  * Description:       Schema markup, structured data & llms.txt for SEO and AI search — FAQ, Product, Local Business & Article JSON-LD, plus E-E-A-T author signals and AI crawler controls.
- * Version:           2.38.2
+ * Version:           2.39.0
  * Author:            Tampa Web Technologies
  * Author URI:        https://tampawebtech.com
  * License:           GPL-2.0+
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // (`AEOWC_Free_Plugin_Bridge::HANDSHAKE_SINCE`), because a copy without
 // TWTAEO_Commerce_Handoff cannot stand down however the merchant answers. 2.13.0 is
 // the release that added it — do not lower this, and keep the two in step.
-define( 'TWTAEO_VERSION',    '2.38.2' );
+define( 'TWTAEO_VERSION',    '2.39.0' );
 define( 'TWTAEO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TWTAEO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -177,6 +177,8 @@ require_once TWTAEO_PLUGIN_DIR . 'includes/class-content-provenance.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-knowledge-graph.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-knowledge-graph.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-smart-404.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-freshness-check.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-answer-position.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-index-heuristics.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-index-status.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-auto-index-scan.php';
@@ -268,6 +270,7 @@ function twtaeo_run() {
 	TWTAEO_Owner_MCP::init();
 	TWTAEO_Background_Scan::init();
 	TWTAEO_Classic_SEO::register_hooks();
+	TWTAEO_Freshness_Check::register_hooks();
 
 	// Company profile — OG tags (priority 1) and schema (priority 5).
 	add_action( 'init', function () {

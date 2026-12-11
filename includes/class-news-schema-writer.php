@@ -144,7 +144,7 @@ class TWTAEO_News_Schema_Writer {
 			'headline'      => $headline,
 			'url'           => get_permalink( $post_id ),
 			'datePublished' => get_post_time( 'c', true, $post_id ),
-			'dateModified'  => get_post_modified_time( 'c', true, $post_id ),
+			'dateModified'  => TWTAEO_Freshness_Check::modified_time( 'c', true, $post_id ),
 		);
 
 		// Article section.

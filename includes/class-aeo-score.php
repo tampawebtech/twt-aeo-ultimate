@@ -33,7 +33,7 @@ class TWTAEO_Aeo_Score {
 	const HISTORY_OPTION = 'twtaeo_score_history';
 
 	/** Bump when the rubric changes so stale breakdowns can be told apart. */
-	const RUBRIC_VERSION = 1;
+	const RUBRIC_VERSION = 2;
 
 	/** Max history snapshots kept (~4 months of daily points). */
 	const HISTORY_CAP = 120;
@@ -91,7 +91,7 @@ class TWTAEO_Aeo_Score {
 		$categories[] = self::cat_trust( $post, $intent );
 		$categories[] = self::cat_social( $post );
 		$categories[] = self::cat_discoverability( $post, $flags );
-		$categories[] = self::cat_content( $post, $flags );
+		$categories[] = self::cat_content( $post, $flags, $heur['data']['tech'] ?? array() );
 
 		$earned = 0.0;
 		$max    = 0.0;
@@ -390,9 +390,15 @@ class TWTAEO_Aeo_Score {
 
 	/**
 	 * Content signals. Weight 10: meta description 3, headings 2, depth 2,
-	 * keyword density 3.
+	 * keyword density 3. Plus, where they apply (rubric 2): honest modified
+	 * date 3 and answer position 3, the two December 2026 rater-guideline
+	 * checks (QRG 9.4 and 5.2.2).
+	 *
+	 * @param WP_Post $post
+	 * @param array   $flags Heuristic flags keyed by type.
+	 * @param array   $tech  Index heuristics technical data (freshness, answer).
 	 */
-	private static function cat_content( $post, $flags ) {
+	private static function cat_content( $post, $flags, $tech = array() ) {
 		$no_meta  = isset( $flags['missing_meta_desc'] );
 		$no_heads = isset( $flags['no_heading_hierarchy'] );
 		$thin     = isset( $flags['word_count'] );
@@ -437,6 +443,66 @@ class TWTAEO_Aeo_Score {
 				'fix_label' => $stuffed ? __( 'Vary the phrasing', 'twt-aeo-ultimate' ) : '',
 			),
 		);
+
+		// Modified date vs. the last meaningful content change.
+		$fresh = $tech['freshness'] ?? null;
+		if ( is_array( $fresh ) ) {
+			$fmt     = get_option( 'date_format' );
+			$exposed = ! empty( $fresh['exposed'] );
+			if ( $exposed ) {
+				$why = sprintf(
+					/* translators: 1: modified date, 2: date of last meaningful change, 3: days between. */
+					__( 'Marked modified %1$s, but the text last changed meaningfully %2$s (%3$d days earlier). A date that makes old content look new is what Google\'s rater guidelines rate Low or Lowest, and engines weigh "recently updated" when choosing a source.', 'twt-aeo-ultimate' ),
+					wp_date( $fmt, $fresh['modified'] ),
+					wp_date( $fmt, $fresh['changed_at'] ),
+					$fresh['gap_days']
+				);
+			} elseif ( ! empty( $fresh['corrected'] ) ) {
+				$why = sprintf(
+					/* translators: 1: date of last meaningful change, 2: WordPress modified date. */
+					__( 'Recent edits were minor, so AEO Ultimate publishes %1$s, the last meaningful change, as this page\'s modified date instead of WordPress\'s %2$s.', 'twt-aeo-ultimate' ),
+					wp_date( $fmt, $fresh['changed_at'] ),
+					wp_date( $fmt, $fresh['modified'] )
+				);
+			} else {
+				$why = __( 'The modified date engines see matches the last meaningful change to the content.', 'twt-aeo-ultimate' );
+			}
+			$items[] = array(
+				'id'        => 'honest_freshness',
+				'label'     => __( 'Modified date matches content', 'twt-aeo-ultimate' ),
+				'pts'       => $exposed ? 0 : 3.0,
+				'max'       => 3.0,
+				'why'       => $why,
+				'fix'       => $exposed ? $edit_url : '',
+				'fix_label' => $exposed ? __( 'Make a real update to the content, or stop the date moving for minor edits', 'twt-aeo-ultimate' ) : '',
+			);
+		}
+
+		// How far down the first answering passage starts.
+		$answer = $tech['answer'] ?? null;
+		if ( is_array( $answer ) && class_exists( 'TWTAEO_Answer_Position' ) ) {
+			$pts = TWTAEO_Answer_Position::points( $answer, 3.0 );
+			if ( ! $answer['found'] ) {
+				$why = __( 'No passage reads as a direct answer to the page title. Engines quote the passage that answers; open with one that states it plainly.', 'twt-aeo-ultimate' );
+			} else {
+				$why = sprintf(
+					/* translators: 1: words before the answer, 2: percent of page, 3: excerpt of the answer. */
+					__( 'The answer starts after %1$d words (%2$d%% of the page): "%3$s". Engines lift the passage that answers, and rater guidelines rate prominent filler ahead of it Low.', 'twt-aeo-ultimate' ),
+					$answer['words_before'],
+					$answer['position_pct'],
+					$answer['answer_excerpt']
+				);
+			}
+			$items[] = array(
+				'id'        => 'answer_position',
+				'label'     => __( 'Answer near the top', 'twt-aeo-ultimate' ),
+				'pts'       => $pts,
+				'max'       => 3.0,
+				'why'       => $why,
+				'fix'       => $pts < 3.0 ? $edit_url : '',
+				'fix_label' => $pts < 3.0 ? __( 'Move the answer above the introduction', 'twt-aeo-ultimate' ) : '',
+			);
+		}
 
 		return array(
 			'id'    => 'content',

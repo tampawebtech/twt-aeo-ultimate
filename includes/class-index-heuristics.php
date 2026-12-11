@@ -279,8 +279,26 @@ class TWTAEO_Index_Heuristics {
 			}
 		}
 
+		// ── Rater-guideline checks (December 2026 QRG 9.4 and 5.2.2) ──────────
+		// Modified date running ahead of the last meaningful content change.
+		$freshness = class_exists( 'TWTAEO_Freshness_Check' ) ? TWTAEO_Freshness_Check::analyze( $post ) : null;
+		if ( ! empty( $freshness['flag'] ) ) {
+			$flags[] = $freshness['flag'];
+		}
+
+		// How far down the page the first answering passage starts.
+		$intent = get_post_meta( $post->ID, '_twtaeo_intent', true );
+		$answer = class_exists( 'TWTAEO_Answer_Position' )
+			? TWTAEO_Answer_Position::analyze( $post, is_array( $intent ) && $intent ? $intent : null )
+			: null;
+		if ( ! empty( $answer['flag'] ) ) {
+			$flags[] = $answer['flag'];
+		}
+
 		return array(
 			'flags'        => $flags,
+			'freshness'    => $freshness,
+			'answer'       => $answer,
 			'has_headings' => $has_headings,
 			'meta_desc'    => $meta,
 			'missing_alt'  => $missing_alt,

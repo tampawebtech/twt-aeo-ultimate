@@ -5,7 +5,10 @@
  * Prepends a visible "Last Updated: [date]" line to single posts so AI models
  * and readers have an explicit freshness signal at the top of the content.
  *
- * Only shown when the post was modified after its published date.
+ * Only shown when the post's CONTENT changed meaningfully after it was
+ * published (TWTAEO_Freshness_Check), and dated to that change. A typo fix or
+ * a re-save does not move it: a visible "Last Updated" over unchanged text is
+ * the fake-freshness signal Google's rater guidelines rate Low or Lowest.
  *
  * @package TWTAEO_Connector
  */
@@ -47,15 +50,17 @@ class TWTAEO_Last_Updated_Badge {
 			return $content;
 		}
 
-		$published = get_the_time( 'U' );
-		$modified  = get_the_modified_time( 'U' );
+		$post      = get_post();
+		$published = (int) get_post_time( 'U', true, $post );
+		$modified  = (int) TWTAEO_Freshness_Check::modified_time( 'U', true, $post );
 
-		if ( ! $modified || $modified <= $published ) {
+		// Same-day edits are part of publishing, not an update.
+		if ( ! $modified || $modified - $published < DAY_IN_SECONDS ) {
 			return $content;
 		}
 
-		$date_label = get_the_modified_date( get_option( 'date_format' ) );
-		$datetime   = get_the_modified_date( 'c' );
+		$date_label = TWTAEO_Freshness_Check::modified_time( get_option( 'date_format' ), false, $post );
+		$datetime   = TWTAEO_Freshness_Check::modified_time( 'c', true, $post );
 
 		$badge = sprintf(
 			'<p class="twt-aeo-last-updated"><time datetime="%s">Last Updated: %s</time></p>',
