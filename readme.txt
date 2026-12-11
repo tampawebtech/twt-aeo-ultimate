@@ -2,7 +2,7 @@
 Contributors: jadeslair
 Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.39.0
 License: GPLv2 or later
@@ -225,6 +225,7 @@ Each request sends only the data needed for that action, using your own API key.
 * New: "Count my last save as a meaningful update" in the Finish this page panel. Small edits that matter, such as a corrected figure or a new safety note, can move the update date. One click undoes it.
 * New: the panel's writing check shows how far down the answer starts, live as you type.
 * Changed: the AEO Score rubric is now version 2. Informational pages can score on the two new checks, so scores may shift.
+* Tested up to WordPress 7.2.
 
 = 2.38.2 =
 * Code standards: two numbers in the Twitter label tags are now escaped the way Plugin Check asks. The tags themselves are unchanged.
