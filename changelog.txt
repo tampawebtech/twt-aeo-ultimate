@@ -1,6 +1,10 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.40.1 =
+
+* **Command Center → Search Console → AI Search (AI Mode & AI Overviews)**: the placeholder that said Google's API did not expose this data (true until December 9, 2026) is replaced by live figures from `TWTAEO_GSC_AI::report( 28 )`, sharing its 6-hour cache with AI Visibility: four metric cards (AI impressions, share of all impressions, AI clicks, AI CTR with all-search CTR), the top five pages in AI answers, a button to AI Visibility's section (`#twt-aeo-vis-google-ai`) and the Search Console link. Falls back to Google's error or a choose-a-property note.
+
 = 2.40.0 =
 
 * **New: Google AI Overviews & AI Mode** (`includes/class-gsc-ai.php`, `TWTAEO_GSC_AI`). Uses the Search Analytics API's `scope: generativeAi` (added by Google December 9, 2026; `type: web`; data from 2026-05-18). Four requests per refresh: generativeAi and overall, each by `date` and by `page` (1,000 rows); cached 6 hours per property and window, flushed with the observed-layer caches. `report( $days )` returns AI and overall totals, `ai_share` (AI impressions / all), `ctr_ratio` (AI CTR / overall CTR), the daily series, the top 15 AI pages joined to their overall row, WordPress post and AEO Score, and pages with 50+ overall impressions and no AI impressions (`missing`, only when the AI page list was under 1,000 rows so absence is meaningful). Window ends two days back and is clipped to 2026-05-18. Per-page `ai_share` is capped at 100%. Post lookups run only on the rows returned.

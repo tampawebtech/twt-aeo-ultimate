@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.40.0
+Stable tag: 2.40.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,9 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.40.1 =
+* Changed: Command Center's AI Search panel on the Search Console tab now shows live AI Overviews and AI Mode figures (AI impressions, their share of all impressions, AI clicks, AI click-through next to all search, and the top pages in AI answers), with a link to the full breakdown in AI Visibility. It used to say Google did not offer this data yet.
+
 = 2.40.0 =
 * New: Google AI Overviews & AI Mode on the AI Visibility page. Google opened this data to the Search Console API on December 9, 2026, and AEO Ultimate now shows it: AI impressions and clicks, what share of your Google impressions are now inside AI answers, whether an AI appearance earns clicks as well as a normal result, a daily trend, the pages Google shows in AI answers with their AEO Score, and the pages that get search traffic but never appear in an AI answer.
 * New: get_ai_overviews_performance for AI assistants connected to AEO Ultimate.
@@ -389,6 +392,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.40.1 =
+Command Center's AI Search panel now shows your live AI Overviews and AI Mode figures.
 
 = 2.40.0 =
 Adds Google's AI Overviews and AI Mode data from Search Console to the AI Visibility page.

@@ -645,17 +645,68 @@ class TWTAEO_Page_Command_Center {
 
 		<?php
 		$gsc_ai_url = 'https://search.google.com/search-console/performance/search-analytics?resource_id=' . rawurlencode( $site_url );
+		$vis_url    = admin_url( 'admin.php?page=twt-aeo-ai-visibility' ) . '#twt-aeo-vis-google-ai';
+		$ai         = class_exists( 'TWTAEO_GSC_AI' ) ? TWTAEO_GSC_AI::report( 28 ) : null;
 		?>
 		<section class="twt-aeo-cc__data-section">
 			<h3 class="twt-aeo-cc__section-title"><?php esc_html_e( 'AI Search (AI Mode & AI Overviews)', 'twt-aeo-ultimate' ); ?></h3>
-			<div class="twt-aeo-cc__callout">
-				<p>
-					<?php esc_html_e( 'Google launched AI search performance reports (AI Mode and AI Overviews) in Search Console on June 3, 2026, but does not yet expose this data through its API — so it can’t be pulled in here automatically. For now, view your AI Mode / AI Overview impressions directly in Search Console. This panel will show live data once Google adds API support.', 'twt-aeo-ultimate' ); ?>
+			<?php if ( is_array( $ai ) && ! empty( $ai['connected'] ) && empty( $ai['error'] ) ) : ?>
+				<p class="description">
+					<?php
+					/* translators: 1: start date, 2: end date */
+					echo esc_html( sprintf( __( 'How often Google showed your pages inside AI Overviews and AI Mode answers, %1$s – %2$s. Google reports the two together and gives no search queries for them.', 'twt-aeo-ultimate' ), wp_date( 'M j', strtotime( $ai['start'] . ' UTC' ) ), wp_date( 'M j, Y', strtotime( $ai['end'] . ' UTC' ) ) ) );
+					?>
 				</p>
-				<a href="<?php echo esc_url( $gsc_ai_url ); ?>" class="button button-secondary" target="_blank" rel="noopener">
-					<?php esc_html_e( 'Open AI report in Search Console ↗', 'twt-aeo-ultimate' ); ?>
-				</a>
-			</div>
+				<div class="twt-aeo-cc__metrics-bar">
+					<?php
+					self::render_metric_card( __( 'AI Impressions', 'twt-aeo-ultimate' ), self::format_number( $ai['ai']['impressions'] ) );
+					self::render_metric_card( __( 'Share of All Impressions', 'twt-aeo-ultimate' ), null === $ai['ai_share'] ? '—' : number_format_i18n( $ai['ai_share'] * 100, 1 ) . '%' );
+					self::render_metric_card( __( 'AI Clicks', 'twt-aeo-ultimate' ), self::format_number( $ai['ai']['clicks'] ) );
+					self::render_metric_card( __( 'AI CTR (all search)', 'twt-aeo-ultimate' ), number_format_i18n( $ai['ai']['ctr'] * 100, 2 ) . '% (' . number_format_i18n( $ai['overall']['ctr'] * 100, 2 ) . '%)' );
+					?>
+				</div>
+				<?php if ( ! empty( $ai['pages'] ) ) : ?>
+				<table class="twt-aeo-cc__table widefat striped">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Page in AI answers', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Impressions', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Clicks', 'twt-aeo-ultimate' ); ?></th>
+							<th class="twt-aeo-cc__col-num"><?php esc_html_e( 'AI Share', 'twt-aeo-ultimate' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( array_slice( $ai['pages'], 0, 5 ) as $row ) : ?>
+						<tr>
+							<td><a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( '' !== $row['title'] ? $row['title'] : $row['path'] ); ?></a></td>
+							<td class="twt-aeo-cc__col-num"><?php echo esc_html( self::format_number( $row['ai_impressions'] ) ); ?></td>
+							<td class="twt-aeo-cc__col-num"><?php echo esc_html( self::format_number( $row['ai_clicks'] ) ); ?></td>
+							<td class="twt-aeo-cc__col-num"><?php echo null === $row['ai_share'] ? '—' : esc_html( number_format_i18n( $row['ai_share'] * 100, 0 ) . '%' ); ?></td>
+						</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<?php endif; ?>
+				<p>
+					<a href="<?php echo esc_url( $vis_url ); ?>" class="button button-secondary"><?php esc_html_e( 'Full breakdown in AI Visibility', 'twt-aeo-ultimate' ); ?></a>
+					<a href="<?php echo esc_url( $gsc_ai_url ); ?>" class="button-link" target="_blank" rel="noopener" style="margin-left:12px;"><?php esc_html_e( 'Open in Search Console ↗', 'twt-aeo-ultimate' ); ?></a>
+				</p>
+			<?php else : ?>
+				<div class="twt-aeo-cc__callout">
+					<p>
+						<?php
+						if ( is_array( $ai ) && ! empty( $ai['error'] ) ) {
+							echo esc_html( (string) $ai['error'] );
+						} else {
+							esc_html_e( 'Choose a Search Console property in Settings to see how often Google shows your pages in AI Overviews and AI Mode.', 'twt-aeo-ultimate' );
+						}
+						?>
+					</p>
+					<a href="<?php echo esc_url( $gsc_ai_url ); ?>" class="button button-secondary" target="_blank" rel="noopener">
+						<?php esc_html_e( 'Open AI report in Search Console ↗', 'twt-aeo-ultimate' ); ?>
+					</a>
+				</div>
+			<?php endif; ?>
 		</section>
 		<?php
 	}
