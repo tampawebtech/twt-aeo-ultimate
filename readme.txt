@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.39.0
+Stable tag: 2.40.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,11 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.40.0 =
+* New: Google AI Overviews & AI Mode on the AI Visibility page. Google opened this data to the Search Console API on December 9, 2026, and AEO Ultimate now shows it: AI impressions and clicks, what share of your Google impressions are now inside AI answers, whether an AI appearance earns clicks as well as a normal result, a daily trend, the pages Google shows in AI answers with their AEO Score, and the pages that get search traffic but never appear in an AI answer.
+* New: get_ai_overviews_performance for AI assistants connected to AEO Ultimate.
+* Google reports AI Overviews and AI Mode together, gives no search queries for them, and has the data from May 18, 2026.
+
 = 2.39.0 =
 * New: Modified-date check. AEO Ultimate now records when each page's text last changed meaningfully, and flags pages whose WordPress "modified" date runs 30 or more days ahead of it. Google's December 2026 rater guidelines rate dates that make old content look new as Low or Lowest. Shown in the AEO Score and as a Not Indexed issue.
 * Changed: this plugin's own dates now follow the last meaningful change instead of every save: schema dateModified, sitemap lastmod, article:modified_time, the AI-ready markdown and the Last Updated badge. A typo fix no longer makes a page look updated. Products are unaffected.
@@ -383,6 +388,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.40.0 =
+Adds Google's AI Overviews and AI Mode data from Search Console to the AI Visibility page.
 
 = 2.39.0 =
 Adds two checks from Google's December 2026 rater guidelines: modified dates that run ahead of the content, and answers buried below filler. Schema and sitemap dates now follow meaningful content changes.

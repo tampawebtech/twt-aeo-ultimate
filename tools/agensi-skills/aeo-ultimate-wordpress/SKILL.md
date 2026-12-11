@@ -89,6 +89,7 @@ a finding of zero. Say which it is.
 | What does a bot see on this page? | `get_bot_view` |
 | Is Google indexing me? | `get_index_status` |
 | How am I doing in search? | `get_search_performance`, `get_bing_webmaster` |
+| Do I show up in Google's AI Overviews? | `get_ai_overviews_performance` |
 | What about overall traffic? | `get_google_analytics` |
 | Do I look trustworthy? | `get_eeat_scorecard` |
 | Is my schema broken? | `get_schema_conflicts`, `get_faq_schema_status` |

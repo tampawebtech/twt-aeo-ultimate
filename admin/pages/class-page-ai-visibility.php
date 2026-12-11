@@ -77,6 +77,7 @@ final class TWTAEO_Page_AI_Visibility {
 
 			<?php self::render_header( $d ); ?>
 			<?php self::render_observed( $d ); ?>
+			<?php self::render_google_ai( $d ); ?>
 			<?php self::render_engines( $d ); ?>
 			<?php self::render_brands( $d ); ?>
 			<?php self::render_personas( $d ); ?>
@@ -211,7 +212,7 @@ final class TWTAEO_Page_AI_Visibility {
 		}
 
 		// Observed layer — each call is independent and may be "not connected".
-		$observed = array( 'referrals' => null, 'gsc' => null, 'bing' => null );
+		$observed = array( 'referrals' => null, 'gsc' => null, 'bing' => null, 'gsc_ai' => null );
 		if ( class_exists( 'TWTAEO_Visibility_Observed' ) ) {
 			$r = TWTAEO_Visibility_Observed::ai_referrals( 28 );
 			$observed['referrals'] = is_array( $r ) ? $r : null;
@@ -220,6 +221,8 @@ final class TWTAEO_Page_AI_Visibility {
 			$b = TWTAEO_Visibility_Observed::bing_summary();
 			$observed['bing'] = is_array( $b ) ? $b : null;
 		}
+		// Google's own AI Overviews / AI Mode figures (Search Console, Dec 2026).
+		$observed['gsc_ai'] = class_exists( 'TWTAEO_GSC_AI' ) ? TWTAEO_GSC_AI::report( 28 ) : null;
 
 		// Which scopes the SELECTED run actually asked about. The dropdown lists
 		// every category/brand that exists, but a run only covers as many as its
@@ -377,6 +380,230 @@ final class TWTAEO_Page_AI_Visibility {
 				<?php self::render_observed_side( __( 'Bing Webmaster', 'twt-aeo-ultimate' ), $bing, $cc, __( 'Connect Bing Webmaster', 'twt-aeo-ultimate' ) ); ?>
 			</div>
 		</section>
+		<?php
+	}
+
+	/* ── Google AI Overviews & AI Mode (Search Console) ── */
+
+	/**
+	 * Google's own figures for this site inside AI Overviews and AI Mode,
+	 * next to its overall Search figures. Shape: TWTAEO_GSC_AI::report().
+	 */
+	private static function render_google_ai( array $d ) {
+		$r  = isset( $d['observed']['gsc_ai'] ) && is_array( $d['observed']['gsc_ai'] ) ? $d['observed']['gsc_ai'] : null;
+		$cc = self::admin_page( 'twt-aeo-command-center' );
+		if ( null === $r ) {
+			return;
+		}
+		?>
+		<section class="twt-aeo-vis__section twt-aeo-vis__gai" id="twt-aeo-vis-google-ai">
+			<div class="twt-aeo-vis__section-head">
+				<h2><?php esc_html_e( 'Google AI Overviews & AI Mode', 'twt-aeo-ultimate' ); ?></h2>
+				<span class="twt-aeo-vis__muted">
+					<?php
+					if ( ! empty( $r['start'] ) ) {
+						/* translators: 1: start date, 2: end date */
+						echo esc_html( sprintf( __( 'Search Console · %1$s – %2$s', 'twt-aeo-ultimate' ), wp_date( 'M j', strtotime( $r['start'] . ' UTC' ) ), wp_date( 'M j, Y', strtotime( $r['end'] . ' UTC' ) ) ) );
+					} else {
+						esc_html_e( 'Search Console', 'twt-aeo-ultimate' );
+					}
+					?>
+				</span>
+			</div>
+
+			<?php if ( empty( $r['connected'] ) ) : ?>
+				<div class="twt-aeo-card">
+					<p class="twt-aeo-vis__observed-empty">
+						<strong><?php esc_html_e( 'Search Console is not connected.', 'twt-aeo-ultimate' ); ?></strong>
+						<?php esc_html_e( 'Google now reports how often your pages appear inside AI Overviews and AI Mode, and how many clicks those appearances send. Connect Search Console once to see it here.', 'twt-aeo-ultimate' ); ?>
+					</p>
+					<a class="button button-secondary" href="<?php echo esc_url( $cc ); ?>"><?php esc_html_e( 'Connect Google in the Command Center', 'twt-aeo-ultimate' ); ?></a>
+				</div>
+			<?php elseif ( ! empty( $r['error'] ) ) : ?>
+				<div class="twt-aeo-vis__notice twt-aeo-vis__notice--warn"><?php echo esc_html( (string) $r['error'] ); ?></div>
+			<?php else :
+				$ai      = $r['ai'];
+				$all     = $r['overall'];
+				$share   = $r['ai_share'];
+				$ratio   = $r['ctr_ratio'];
+				$fmt_pct = static function ( $v, $dec = 1 ) {
+					return null === $v ? '—' : number_format_i18n( (float) $v * 100, $dec ) . '%';
+				};
+				?>
+				<div class="twt-aeo-vis__headline twt-aeo-vis__gai-stats">
+					<div class="twt-aeo-vis__stat">
+						<span class="twt-aeo-vis__stat-label"><?php esc_html_e( 'AI impressions', 'twt-aeo-ultimate' ); ?></span>
+						<span class="twt-aeo-vis__stat-value"><?php echo esc_html( number_format_i18n( (int) $ai['impressions'] ) ); ?></span>
+						<span class="twt-aeo-vis__stat-sub">
+							<?php
+							/* translators: 1: percent, 2: total impressions */
+							echo esc_html( sprintf( __( '%1$s of all %2$s Google impressions', 'twt-aeo-ultimate' ), $fmt_pct( $share ), number_format_i18n( (int) $all['impressions'] ) ) );
+							?>
+						</span>
+					</div>
+					<div class="twt-aeo-vis__stat">
+						<span class="twt-aeo-vis__stat-label"><?php esc_html_e( 'AI clicks', 'twt-aeo-ultimate' ); ?></span>
+						<span class="twt-aeo-vis__stat-value"><?php echo esc_html( number_format_i18n( (int) $ai['clicks'] ) ); ?></span>
+						<span class="twt-aeo-vis__stat-sub">
+							<?php
+							/* translators: 1: AI CTR, 2: overall CTR */
+							echo esc_html( sprintf( __( '%1$s click-through · all search %2$s', 'twt-aeo-ultimate' ), $fmt_pct( $ai['ctr'], 2 ), $fmt_pct( $all['ctr'], 2 ) ) );
+							?>
+						</span>
+					</div>
+					<div class="twt-aeo-vis__stat<?php echo ( null !== $ratio && $ratio < 0.5 ) ? ' is-bad' : ''; ?>">
+						<span class="twt-aeo-vis__stat-label"><?php esc_html_e( 'AI clicks vs. search', 'twt-aeo-ultimate' ); ?></span>
+						<span class="twt-aeo-vis__stat-value"><?php echo null === $ratio ? '—' : esc_html( number_format_i18n( (float) $ratio, 2 ) . '×' ); ?></span>
+						<span class="twt-aeo-vis__stat-sub">
+							<?php
+							if ( null === $ratio ) {
+								esc_html_e( 'Not enough data yet', 'twt-aeo-ultimate' );
+							} elseif ( $ratio < 1 ) {
+								esc_html_e( 'An AI appearance earns fewer clicks per impression than your average result', 'twt-aeo-ultimate' );
+							} else {
+								esc_html_e( 'An AI appearance earns as many clicks per impression as your average result, or more', 'twt-aeo-ultimate' );
+							}
+							?>
+						</span>
+					</div>
+				</div>
+
+				<?php self::render_google_ai_trend( (array) $r['daily'] ); ?>
+
+				<div class="twt-aeo-vis__gai-grid">
+					<div class="twt-aeo-card">
+						<h3 class="twt-aeo-card__title">
+							<?php
+							/* translators: %d: number of pages */
+							echo esc_html( sprintf( _n( 'Pages in AI answers (%d)', 'Pages in AI answers (%d)', (int) $r['pages_total'], 'twt-aeo-ultimate' ), (int) $r['pages_total'] ) );
+							?>
+						</h3>
+						<?php if ( empty( $r['pages'] ) ) : ?>
+							<p class="twt-aeo-card__note"><?php esc_html_e( 'Google has not shown any of your pages in an AI Overview or AI Mode answer in this window.', 'twt-aeo-ultimate' ); ?></p>
+						<?php else : ?>
+							<?php self::render_google_ai_table( $r['pages'], true ); ?>
+						<?php endif; ?>
+					</div>
+					<div class="twt-aeo-card">
+						<h3 class="twt-aeo-card__title"><?php esc_html_e( 'Found in search, missing from AI answers', 'twt-aeo-ultimate' ); ?></h3>
+						<?php if ( empty( $r['missing_complete'] ) ) : ?>
+							<p class="twt-aeo-card__note"><?php esc_html_e( 'More than 1,000 of your pages appear in AI answers, so this list cannot be worked out reliably.', 'twt-aeo-ultimate' ); ?></p>
+						<?php elseif ( empty( $r['missing'] ) ) : ?>
+							<p class="twt-aeo-card__note"><?php esc_html_e( 'Every page with real search traffic also appears in AI answers.', 'twt-aeo-ultimate' ); ?></p>
+						<?php else : ?>
+							<p class="twt-aeo-card__note">
+								<?php
+								/* translators: %d: minimum impressions */
+								echo esc_html( sprintf( __( 'At least %d Google impressions, none inside an AI answer. These are the pages where a clear, quotable answer near the top is most likely to pay off.', 'twt-aeo-ultimate' ), TWTAEO_GSC_AI::MISSING_MIN_IMPRESSIONS ) );
+								?>
+							</p>
+							<?php self::render_google_ai_table( $r['missing'], false ); ?>
+						<?php endif; ?>
+					</div>
+				</div>
+
+				<p class="twt-aeo-vis__muted twt-aeo-vis__explainer">
+					<?php esc_html_e( 'Google reports AI Overviews and AI Mode as one figure and does not say which searches showed them, so this shows which pages appear in AI answers, not why. AI figures are already part of your overall Search Console totals. Google has this data from May 18, 2026.', 'twt-aeo-ultimate' ); ?>
+					<?php if ( ! empty( $r['partial'] ) ) : ?>
+						<?php esc_html_e( 'Some Search Console requests failed; the figures that came back are shown.', 'twt-aeo-ultimate' ); ?>
+					<?php endif; ?>
+				</p>
+			<?php endif; ?>
+		</section>
+		<?php
+	}
+
+	/**
+	 * Daily bars: AI impressions over the window, each day's share of all
+	 * impressions in the hover text.
+	 *
+	 * @param array[] $daily
+	 */
+	private static function render_google_ai_trend( array $daily ) {
+		if ( count( $daily ) < 2 ) {
+			return;
+		}
+		$max = 1;
+		foreach ( $daily as $day ) {
+			$max = max( $max, (int) $day['ai_impressions'] );
+		}
+		$n   = count( $daily );
+		$w   = 600;
+		$h   = 60;
+		$gap = 2;
+		$bw  = max( 1, ( $w - $gap * ( $n - 1 ) ) / $n );
+		?>
+		<figure class="twt-aeo-vis__gai-trend">
+			<svg viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" preserveAspectRatio="none" role="img" aria-label="<?php esc_attr_e( 'AI impressions per day', 'twt-aeo-ultimate' ); ?>">
+				<?php foreach ( array_values( $daily ) as $i => $day ) :
+					$v  = (int) $day['ai_impressions'];
+					$bh = $v ? max( 1, $h * $v / $max ) : 0;
+					$sh = (int) $day['impressions'] > 0 ? round( 100 * $v / (int) $day['impressions'], 1 ) : 0;
+					/* translators: 1: date, 2: AI impressions, 3: share of impressions, 4: AI clicks */
+					$tip = sprintf( __( '%1$s: %2$s AI impressions (%3$s%% of all), %4$s clicks', 'twt-aeo-ultimate' ), $day['date'], number_format_i18n( $v ), number_format_i18n( $sh, 1 ), number_format_i18n( (int) $day['ai_clicks'] ) );
+					?>
+					<rect x="<?php echo esc_attr( round( $i * ( $bw + $gap ), 2 ) ); ?>" y="<?php echo esc_attr( round( $h - $bh, 2 ) ); ?>" width="<?php echo esc_attr( round( $bw, 2 ) ); ?>" height="<?php echo esc_attr( round( $bh, 2 ) ); ?>" rx="1"><title><?php echo esc_html( $tip ); ?></title></rect>
+				<?php endforeach; ?>
+			</svg>
+			<figcaption class="twt-aeo-vis__muted"><?php esc_html_e( 'AI impressions per day', 'twt-aeo-ultimate' ); ?></figcaption>
+		</figure>
+		<?php
+	}
+
+	/**
+	 * A page table for the Google AI section.
+	 *
+	 * @param array[] $rows
+	 * @param bool    $in_ai True for pages in AI answers, false for pages missing from them.
+	 */
+	private static function render_google_ai_table( array $rows, $in_ai ) {
+		?>
+		<div class="twt-aeo-vis__table-wrap">
+			<table class="twt-aeo-vis__table widefat">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Page', 'twt-aeo-ultimate' ); ?></th>
+						<?php if ( $in_ai ) : ?>
+							<th class="num"><?php esc_html_e( 'AI impr.', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num"><?php esc_html_e( 'AI clicks', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num" title="<?php esc_attr_e( 'Share of this page\'s Google impressions that were inside an AI answer', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI share', 'twt-aeo-ultimate' ); ?></th>
+						<?php else : ?>
+							<th class="num"><?php esc_html_e( 'Impressions', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num"><?php esc_html_e( 'Clicks', 'twt-aeo-ultimate' ); ?></th>
+						<?php endif; ?>
+						<th class="num"><?php esc_html_e( 'AEO score', 'twt-aeo-ultimate' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $rows as $p ) :
+						$label = '' !== (string) $p['title'] ? (string) $p['title'] : (string) $p['path'];
+						$edit  = ! empty( $p['post_id'] ) ? get_edit_post_link( (int) $p['post_id'] ) : '';
+						?>
+						<tr>
+							<td>
+								<?php if ( $edit ) : ?>
+									<a href="<?php echo esc_url( $edit ); ?>"><?php echo esc_html( $label ); ?></a>
+								<?php else : ?>
+									<a href="<?php echo esc_url( (string) $p['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $label ); ?></a>
+								<?php endif; ?>
+								<?php if ( '' !== (string) $p['title'] ) : ?>
+									<br><a class="twt-aeo-vis__muted" href="<?php echo esc_url( (string) $p['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( (string) $p['path'] ); ?></a>
+								<?php endif; ?>
+							</td>
+							<?php if ( $in_ai ) : ?>
+								<td class="num"><?php echo esc_html( number_format_i18n( (int) $p['ai_impressions'] ) ); ?></td>
+								<td class="num"><?php echo esc_html( number_format_i18n( (int) $p['ai_clicks'] ) ); ?></td>
+								<td class="num"><?php echo null === $p['ai_share'] ? '—' : esc_html( number_format_i18n( (float) $p['ai_share'] * 100, 0 ) . '%' ); ?></td>
+							<?php else : ?>
+								<td class="num"><?php echo esc_html( number_format_i18n( (int) $p['impressions'] ) ); ?></td>
+								<td class="num"><?php echo esc_html( number_format_i18n( (int) $p['clicks'] ) ); ?></td>
+							<?php endif; ?>
+							<td class="num"><?php echo null === $p['aeo_score'] ? '—' : esc_html( (string) (int) $p['aeo_score'] ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 		<?php
 	}
 

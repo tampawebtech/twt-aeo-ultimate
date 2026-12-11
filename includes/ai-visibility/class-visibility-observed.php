@@ -46,6 +46,9 @@ final class TWTAEO_Visibility_Observed {
 		delete_transient( self::TRANSIENT_REFERRALS );
 		delete_transient( self::TRANSIENT_GSC );
 		delete_transient( self::TRANSIENT_BING );
+		if ( class_exists( 'TWTAEO_GSC_AI' ) ) {
+			TWTAEO_GSC_AI::flush_cache();
+		}
 	}
 
 	/* ─────────────────────────── GA4 referrals ────────────────────────── */
