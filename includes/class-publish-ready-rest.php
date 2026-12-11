@@ -299,6 +299,33 @@ final class TWTAEO_Publish_Ready_REST {
 				$content_changed = false;
 				break;
 
+			// Not a field either: the author marking the last save as a
+			// meaningful update (or taking that back). Applies to the SAVED
+			// text, so it refuses while the editor holds unsaved changes.
+			case 'meaningful_update':
+				if ( null !== $request->get_param( 'content' ) && (string) $request->get_param( 'content' ) !== (string) $post->post_content ) {
+					return new WP_Error(
+						'twtaeo_stale_content',
+						__( 'Save the page first. Marking an update applies to the saved content, and this page has changes that are not saved yet.', 'twt-aeo-ultimate' ),
+						array( 'status' => 409 )
+					);
+				}
+				if ( 'undo' === $value ) {
+					if ( ! TWTAEO_Freshness_Check::undo_mark( $post ) ) {
+						return new WP_Error( 'twtaeo_nothing_to_undo', __( 'There is no marked update to undo.', 'twt-aeo-ultimate' ), array( 'status' => 400 ) );
+					}
+					$notice = __( 'Back to the previous update date.', 'twt-aeo-ultimate' );
+				} else {
+					TWTAEO_Freshness_Check::mark_meaningful( $post );
+					$notice = __( 'Your last save now counts as a meaningful update.', 'twt-aeo-ultimate' );
+				}
+				// Rescore now so the AEO Score does not wait for the next save.
+				if ( class_exists( 'TWTAEO_Scan_Store' ) ) {
+					TWTAEO_Scan_Store::scan_and_store( $post );
+				}
+				$content_changed = false;
+				break;
+
 			default:
 				return new WP_Error( 'twtaeo_bad_field', __( 'That field cannot be saved.', 'twt-aeo-ultimate' ), array( 'status' => 400 ) );
 		}
@@ -534,6 +561,7 @@ final class TWTAEO_Publish_Ready_REST {
 			// stay in step with the preference rather than caching the value
 			// they were loaded with.
 			'ask_before_spending' => TWTAEO_Publish_Ready::asks_before_spending(),
+			'freshness'           => class_exists( 'TWTAEO_Freshness_Check' ) ? TWTAEO_Freshness_Check::panel_state( get_post( $post->ID ) ) : null,
 		);
 
 		if ( null !== $new_content ) {

@@ -185,6 +185,13 @@ final class TWTAEO_Publish_Ready_Metabox {
 			array(
 				'postId'  => (int) $post->ID,
 				'focus'   => (string) get_post_meta( $post->ID, self::FOCUS_META, true ),
+				// The answer-position check runs in the browser; whether it
+				// applies, and its stock-opener list, come from the server so
+				// the twtaeo_answer_filler_patterns filter reaches it too.
+				'answer'  => class_exists( 'TWTAEO_Answer_Position' ) ? array(
+					'applies' => TWTAEO_Answer_Position::applies( $post ),
+					'filler'  => TWTAEO_Answer_Position::filler_patterns(),
+				) : null,
 				'root'    => '/aeo/v1/publish-ready',
 				'initial' => array(
 					'post_id'             => (int) $post->ID,
@@ -193,6 +200,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 					'notice'              => '',
 					'images'              => self::image_rows( $post ),
 					'ask_before_spending' => TWTAEO_Publish_Ready::asks_before_spending(),
+					'freshness'           => class_exists( 'TWTAEO_Freshness_Check' ) ? TWTAEO_Freshness_Check::panel_state( $post ) : null,
 				),
 				'states'  => array(
 					'filled'    => TWTAEO_Publish_Ready::FILLED,
@@ -282,6 +290,17 @@ final class TWTAEO_Publish_Ready_Metabox {
 			'writingFocus'     => __( 'Focus phrase', 'twt-aeo-ultimate' ),
 			'writingAnswers'   => __( 'AI answers', 'twt-aeo-ultimate' ),
 			'recheck'          => __( 'Check again', 'twt-aeo-ultimate' ),
+			'freshTitle'       => __( 'Update date', 'twt-aeo-ultimate' ),
+			/* translators: %s: date of the last meaningful content change. */
+			'freshChanged'     => __( 'Last meaningful update: %s.', 'twt-aeo-ultimate' ),
+			/* translators: %s: date WordPress last saved the page. */
+			'freshMinorShown'  => __( 'Edits since then were minor, so search engines and AI assistants are still shown that date, not your last save on %s.', 'twt-aeo-ultimate' ),
+			/* translators: %s: date WordPress last saved the page. */
+			'freshMinorLeak'   => __( 'Edits since then were minor, but your SEO plugin publishes your last save on %s as the modified date, which makes the page look newer than it is.', 'twt-aeo-ultimate' ),
+			'freshHelp'        => __( 'Small edits that change what a reader should know, such as a corrected figure or a new safety note, are real updates. Save the page, then mark it.', 'twt-aeo-ultimate' ),
+			'freshMark'        => __( 'Count my last save as a meaningful update', 'twt-aeo-ultimate' ),
+			'freshUndo'        => __( 'Undo', 'twt-aeo-ultimate' ),
+			'freshSaveFirst'   => __( 'Save the page first, then mark the update.', 'twt-aeo-ultimate' ),
 		);
 	}
 

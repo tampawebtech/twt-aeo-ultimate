@@ -20,6 +20,10 @@
  * is returned with the result so the author can see what was treated as the
  * answer and disagree.
  *
+ * The editor's writing check (admin/assets/js/writing-check.js,
+ * answerPosition()) runs the same rules live as the author types; keep the
+ * two in step when changing the thresholds or the answer test.
+ *
  * Applies to informational pages: posts, FAQ pages, general pages, and
  * service pages. Homepages, contact, about, location and product pages lead
  * with other things on purpose.
@@ -100,14 +104,7 @@ final class TWTAEO_Answer_Position {
 	 */
 	public static function analyze( $post, $intent = null ) {
 		$post = get_post( $post );
-		if ( ! $post || 'product' === $post->post_type ) {
-			return null;
-		}
-		if ( null === $intent && class_exists( 'TWTAEO_Page_Intent' ) ) {
-			$intent = TWTAEO_Page_Intent::classify( $post );
-		}
-		$slug = is_array( $intent ) ? (string) ( $intent['intent'] ?? '' ) : '';
-		if ( 'post' !== $post->post_type && ! in_array( $slug, self::INTENTS, true ) ) {
+		if ( ! self::applies( $post, $intent ) ) {
 			return null;
 		}
 
@@ -189,6 +186,29 @@ final class TWTAEO_Answer_Position {
 		}
 
 		return $res;
+	}
+
+	/**
+	 * Whether the check applies: posts always, other types by intent.
+	 * Products never.
+	 *
+	 * @param WP_Post|null $post
+	 * @param array|null   $intent Stored classification, if the caller has it.
+	 * @return bool
+	 */
+	public static function applies( $post, $intent = null ) {
+		if ( ! $post instanceof WP_Post || 'product' === $post->post_type ) {
+			return false;
+		}
+		if ( 'post' === $post->post_type ) {
+			return true;
+		}
+		if ( null === $intent ) {
+			$stored = get_post_meta( $post->ID, '_twtaeo_intent', true );
+			$intent = is_array( $stored ) && $stored ? $stored : ( class_exists( 'TWTAEO_Page_Intent' ) ? TWTAEO_Page_Intent::classify( $post ) : null );
+		}
+		$slug = is_array( $intent ) ? (string) ( $intent['intent'] ?? '' ) : '';
+		return in_array( $slug, self::INTENTS, true );
 	}
 
 	/**

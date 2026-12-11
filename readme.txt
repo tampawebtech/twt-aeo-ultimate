@@ -222,6 +222,8 @@ Each request sends only the data needed for that action, using your own API key.
 * New: Modified-date check. AEO Ultimate now records when each page's text last changed meaningfully, and flags pages whose WordPress "modified" date runs 30 or more days ahead of it. Google's December 2026 rater guidelines rate dates that make old content look new as Low or Lowest. Shown in the AEO Score and as a Not Indexed issue.
 * Changed: this plugin's own dates now follow the last meaningful change instead of every save: schema dateModified, sitemap lastmod, article:modified_time, the AI-ready markdown and the Last Updated badge. A typo fix no longer makes a page look updated. Products are unaffected.
 * New: Answer position check. Measures how many words come before the first passage that answers the page's title, and flags answers buried below 250 words or behind stock openers like "In this article we will explore". Shown in the AEO Score with the passage it treated as the answer.
+* New: "Count my last save as a meaningful update" in the Finish this page panel. Small edits that matter, such as a corrected figure or a new safety note, can move the update date. One click undoes it.
+* New: the panel's writing check shows how far down the answer starts, live as you type.
 * Changed: the AEO Score rubric is now version 2. Informational pages can score on the two new checks, so scores may shift.
 
 = 2.38.2 =

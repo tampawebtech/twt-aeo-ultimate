@@ -289,7 +289,9 @@
 			title: fieldValue( 'seo_title' ) || snap.title,
 			slug: snap.slug,
 			description: fieldValue( 'meta_description' ),
-			focus: focusPhrase
+			focus: focusPhrase,
+			answerCheck: !! ( cfg.answer && cfg.answer.applies ),
+			fillerPatterns: cfg.answer ? cfg.answer.filler : null
 		} );
 		var groups = [
 			[ i18n.writingReadability || 'Readability', result.readability ],
@@ -355,6 +357,53 @@
 			wrap.appendChild( button( i18n.recheck || 'Check again', '', refreshWriting ) );
 		}
 		fillResults( box );
+		return wrap;
+	}
+
+	/* ───────────────────────── update date ───────────────────────── */
+
+	/**
+	 * When the content last changed meaningfully, and the button that lets the
+	 * author say a small save was a real update. Shown for published pages
+	 * only; a draft has no update date yet.
+	 */
+	function renderFreshness() {
+		var f = state.freshness;
+		if ( ! f ) {
+			return null;
+		}
+		var wrap = el( 'div', 'twtaeo-pr__fresh' );
+		wrap.appendChild( el( 'p', 'twtaeo-pr__wtitle', i18n.freshTitle || 'Update date' ) );
+		wrap.appendChild( el( 'p', 'twtaeo-pr__fresh-line', sprintf1( i18n.freshChanged, f.changed ) ) );
+
+		if ( f.minor_since ) {
+			wrap.appendChild( el(
+				'p',
+				'twtaeo-pr__fresh-line' + ( f.publishes ? '' : ' is-warn' ),
+				sprintf1( f.publishes ? i18n.freshMinorShown : i18n.freshMinorLeak, f.modified )
+			) );
+			wrap.appendChild( el( 'p', 'twtaeo-pr__hint', i18n.freshHelp ) );
+			wrap.appendChild( button( i18n.freshMark, '', function () {
+				if ( isDirty() ) {
+					state.notice = i18n.freshSaveFirst;
+					renderAll();
+					return;
+				}
+				var body = { field: 'meaningful_update', value: 'mark' };
+				var live = currentContent();
+				if ( null !== live ) {
+					body.content = live;
+				}
+				request( 'save', body );
+			} ) );
+		}
+
+		if ( f.can_undo ) {
+			wrap.appendChild( button( i18n.freshUndo, '', function () {
+				save( 'meaningful_update', 'undo' );
+			} ) );
+		}
+
 		return wrap;
 	}
 
@@ -713,6 +762,11 @@
 			container.appendChild( renderField( field ) );
 		} );
 
+		var fresh = renderFreshness();
+		if ( fresh ) {
+			container.appendChild( fresh );
+		}
+
 		container.appendChild( renderWriting() );
 
 		if ( busy ) {
@@ -881,7 +935,33 @@
 			} );
 		}
 
+		// The update date is read from the SAVED page, so re-read state once a
+		// real (non-auto) save finishes; typing alone never changes it.
+		var wasSaving = false;
+		function afterSave() {
+			var ed = wp.data.select( 'core/editor' );
+			if ( ! ed || ! ed.isSavingPost ) {
+				return;
+			}
+			var saving = ed.isSavingPost() && ! ( ed.isAutosavingPost && ed.isAutosavingPost() );
+			if ( wasSaving && ! saving && ! busy ) {
+				apiFetch( {
+					path: cfg.root + '/state',
+					method: 'POST',
+					data: { post_id: cfg.postId }
+				} ).then( function ( data ) {
+					if ( busy || openEditor ) {
+						return;
+					}
+					state = data;
+					renderAll();
+				} ).catch( function () {} );
+			}
+			wasSaving = saving;
+		}
+
 		wp.data.subscribe( function () {
+			afterSave();
 			if ( busy || timer ) {
 				return;
 			}

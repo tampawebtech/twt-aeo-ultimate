@@ -185,6 +185,78 @@ final class TWTAEO_Freshness_Check {
 		return self::put_record( $post->ID, $current, $changed, $source );
 	}
 
+	// ── Author override ───────────────────────────────────────────────────────
+
+	/**
+	 * The author says the last save was a meaningful update, whatever its size:
+	 * a corrected figure, a changed recommendation, a new safety note. Small
+	 * edits like these are real updates and deserve a new date.
+	 *
+	 * Marks the SAVED text, so the date becomes the last save (changed_at is
+	 * clamped to post_modified). The record it replaces is kept under 'prev'
+	 * so one click can be taken back.
+	 *
+	 * @param WP_Post $post
+	 * @return array The stored record.
+	 */
+	public static function mark_meaningful( $post ) {
+		$old    = self::get_record( $post->ID );
+		$record = self::put_record( $post->ID, self::signature( $post->post_content ), self::post_time( $post, 'post_modified_gmt' ), 'manual' );
+		if ( $old ) {
+			unset( $old['prev'] );
+			$record['prev'] = $old;
+			update_post_meta( $post->ID, self::META, $record );
+		}
+		return $record;
+	}
+
+	/**
+	 * Take back the last mark_meaningful(). False when there is nothing to undo.
+	 *
+	 * @param WP_Post $post
+	 * @return bool
+	 */
+	public static function undo_mark( $post ) {
+		$record = self::get_record( $post->ID );
+		if ( ! $record || 'manual' !== ( $record['source'] ?? '' ) || empty( $record['prev'] ) || ! is_array( $record['prev'] ) ) {
+			return false;
+		}
+		update_post_meta( $post->ID, self::META, $record['prev'] );
+		return true;
+	}
+
+	/**
+	 * What the editor panel shows. Null for drafts and types this does not cover.
+	 *
+	 * @param WP_Post $post
+	 * @return array|null {changed, modified, minor_since, can_undo, publishes}
+	 */
+	public static function panel_state( $post ) {
+		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! self::applies_to( $post->post_type ) ) {
+			return null;
+		}
+		if ( null === self::get_record( $post->ID ) ) {
+			self::seed( $post );
+		}
+		$record   = self::get_record( $post->ID );
+		$changed  = self::changed_at( $post );
+		$modified = self::post_time( $post, 'post_modified_gmt' );
+		if ( null === $changed || ! $record ) {
+			return null;
+		}
+		$fmt = get_option( 'date_format' );
+
+		return array(
+			'changed'     => wp_date( $fmt, $changed ),
+			'modified'    => wp_date( $fmt, $modified ),
+			// Saved since the last meaningful change, with edits too small to count.
+			'minor_since' => $modified - $changed >= HOUR_IN_SECONDS,
+			'can_undo'    => 'manual' === ( $record['source'] ?? '' ) && ! empty( $record['prev'] ),
+			// Whether the date engines see follows this one.
+			'publishes'   => self::honest_dates_enabled() && ! ( class_exists( 'TWTAEO_AI_Description' ) && TWTAEO_AI_Description::seo_plugin_active() ),
+		);
+	}
+
 	// ── Reading ───────────────────────────────────────────────────────────────
 
 	/**
