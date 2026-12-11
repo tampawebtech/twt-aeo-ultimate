@@ -564,9 +564,9 @@ final class TWTAEO_Page_AI_Visibility {
 					<tr>
 						<th><?php esc_html_e( 'Page', 'twt-aeo-ultimate' ); ?></th>
 						<?php if ( $in_ai ) : ?>
-							<th class="num"><?php esc_html_e( 'AI impr.', 'twt-aeo-ultimate' ); ?></th>
-							<th class="num"><?php esc_html_e( 'AI clicks', 'twt-aeo-ultimate' ); ?></th>
-							<th class="num" title="<?php esc_attr_e( 'Share of this page\'s Google impressions that were inside an AI answer', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI share', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num" title="<?php esc_attr_e( 'Times this page appeared inside an AI Overview or AI Mode answer', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI impr.', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num" title="<?php esc_attr_e( 'Clicks from those AI answers to this page', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI clicks', 'twt-aeo-ultimate' ); ?></th>
+							<th class="num" title="<?php esc_attr_e( 'AI impressions divided by all of this page\'s Google impressions', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'AI share', 'twt-aeo-ultimate' ); ?></th>
 						<?php else : ?>
 							<th class="num"><?php esc_html_e( 'Impressions', 'twt-aeo-ultimate' ); ?></th>
 							<th class="num"><?php esc_html_e( 'Clicks', 'twt-aeo-ultimate' ); ?></th>
@@ -604,6 +604,11 @@ final class TWTAEO_Page_AI_Visibility {
 				</tbody>
 			</table>
 		</div>
+		<?php if ( $in_ai ) : ?>
+			<p class="twt-aeo-vis__muted twt-aeo-vis__explainer">
+				<?php esc_html_e( 'AI impressions: how many times the page appeared inside an AI Overview or AI Mode answer. AI clicks: clicks from those answers to the page. AI share: the part of the page\'s own Google impressions that were inside an AI answer (its AI impressions divided by all its impressions). Each row is a percentage of that page alone, so the column does not add up to 100%.', 'twt-aeo-ultimate' ); ?>
+			</p>
+		<?php endif; ?>
 		<?php
 	}
 

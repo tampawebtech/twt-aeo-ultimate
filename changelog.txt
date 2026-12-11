@@ -1,6 +1,10 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= Unreleased =
+
+* **AI Visibility → Google AI Overviews & AI Mode → Pages in AI answers**: the same column note as Command Center (AI impressions, AI clicks, AI share, and why the share column does not add up to 100%), plus hover text on all three headings.
+
 = 2.40.1 =
 
 * **Command Center → Search Console → AI Search (AI Mode & AI Overviews)**: the placeholder that said Google's API did not expose this data (true until December 9, 2026) is replaced by live figures from `TWTAEO_GSC_AI::report( 28 )`, sharing its 6-hour cache with AI Visibility: four metric cards (AI impressions, share of all impressions, AI clicks, AI CTR with all-search CTR), the top five pages in AI answers with header hover text and a note explaining AI impressions, AI clicks and AI share (each row's share is of that page alone, so the column doesn't sum to 100%), a button to AI Visibility's section (`#twt-aeo-vis-google-ai`) and the Search Console link. Falls back to Google's error or a choose-a-property note.
