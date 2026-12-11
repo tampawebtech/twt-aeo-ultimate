@@ -41,13 +41,15 @@ AI answer engines cut the web into short passages and write their answers from t
 
 Nothing is published for you: every suggestion comes with a Copy button and an Edit page link.
 
-### AI Visibility (nine engines; Qwen new in 2.37)
+### AI Visibility (nine engines, plus Google AI Overviews data new in 2.40)
 
 Asks nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI, DeepSeek and Qwen) the questions your customers ask and shows, per engine, whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all.
 
 DeepSeek support is new: it works, and is still being tested. Most of DeepSeek's use is outside the US, led by Asia, with Russia and India near the top, and much of India searches in English. If your buyers are mostly in the US you can leave it off; if you sell internationally, especially into India, it is worth tracking.
 
 Qwen, Alibaba's assistant, is new in 2.37 and still being tested. Its key comes from Alibaba Cloud Model Studio, from any region: the plugin finds the right one.
+
+* **Google AI Overviews and AI Mode** (new in 2.40): Google's own figures from Search Console, beside the engine checks. See how many of your Google impressions are now inside AI answers and how many clicks they send, whether an AI appearance earns clicks as well as a normal result, which pages Google shows in AI answers (with each page's AEO Score), and which pages get search traffic but never appear in one. Google reports AI Overviews and AI Mode together and gives no queries for them; the data starts on 18 May 2026. Needs Search Console connected in Command Center.
 
 * **Search location**: each run searches from a place: automatically your business address or store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers. Engines whose APIs take a search location use it; the others are told where the user is.
 
@@ -78,7 +80,7 @@ Connect with Google links Search Console, Analytics and Business Profile in one 
 
 ### Use with Claude (new in 2.30)
 
-Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve. Switch the connector on under **Settings → MCPs** (off by default, administrators only): 25 read tools, six ready-made analyses and 14 change tools behind a separate Allow changes switch. Every change is previewed first, applied only after you say yes, logged, and can be reverted. Connect Claude Code or Claude Desktop with the command shown on that tab, or Claude on the web and mobile through an [aeoultimate.app](https://app.aeoultimate.app) account (free for one site). Since 2.30.4 it also works on hosts that strip the Authorization header (common with PHP as CGI on cPanel). Since 2.30.5 Claude can read the Google Analytics, Search Console and Bing reports you have connected in Command Center, so it never needs to open those sites.
+Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve. Switch the connector on under **Settings → MCPs** (off by default, administrators only): 26 read tools, six ready-made analyses and 14 change tools behind a separate Allow changes switch. Every change is previewed first, applied only after you say yes, logged, and can be reverted. Connect Claude Code or Claude Desktop with the command shown on that tab, or Claude on the web and mobile through an [aeoultimate.app](https://app.aeoultimate.app) account (free for one site). Since 2.30.4 it also works on hosts that strip the Authorization header (common with PHP as CGI on cPanel). Since 2.30.5 Claude can read the Google Analytics, Search Console and Bing reports you have connected in Command Center, so it never needs to open those sites.
 
 ### WordPress Abilities (new in 2.27)
 
