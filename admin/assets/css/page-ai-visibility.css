@@ -567,3 +567,16 @@
 .twt-aeo-vis__gai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .twt-aeo-vis__gai .twt-aeo-vis__table td.num, .twt-aeo-vis__gai .twt-aeo-vis__table th.num { text-align: right; white-space: nowrap; }
 @media (max-width: 1100px) { .twt-aeo-vis__gai-grid { grid-template-columns: 1fr; } }
+
+/* Service page picker. */
+.twt-aeo-vis__services { margin: 12px 0; padding: 12px 14px; border: 1px solid #e3e5e7; border-radius: 8px; background: #f9fafb; }
+.twt-aeo-vis__services[hidden] { display: none; }
+.twt-aeo-vis__services-ticks { display: flex; gap: 14px; margin: 0 0 6px; }
+.twt-aeo-vis__services-list { margin: 0 0 10px; padding: 0; list-style: none; }
+.twt-aeo-vis__services-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 5px 0; border-top: 1px solid #e3e5e7; }
+.twt-aeo-vis__services-list input[data-service-label] { flex: 0 1 300px; min-width: 180px; }
+.twt-aeo-vis__services-list input[data-service-place] { flex: 0 1 180px; min-width: 130px; }
+.twt-aeo-vis__services-area { margin: 0 0 12px; }
+.twt-aeo-vis__services-area .twt-aeo-vis__muted { display: block; margin-top: 4px; }
+.twt-aeo-vis__services-list a { overflow-wrap: anywhere; font-size: 12px; }
+.twt-aeo-vis__services summary { cursor: pointer; margin: 4px 0 8px; }

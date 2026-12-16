@@ -494,6 +494,7 @@ final class TWTAEO_Abilities {
 				'finished_at' => $run['finished_at'] ? (string) $run['finished_at'] : null,
 				'status'      => sanitize_key( $run['status'] ),
 				'persona'     => isset( $run['persona']['label'] ) ? self::plain( $run['persona']['label'] ) : null,
+				'scope'       => ! empty( $run['allocation']['scope'] ) ? 'service_pages' : 'all',
 			),
 			'engines'   => array_values( $engines ),
 			'questions' => $rows,

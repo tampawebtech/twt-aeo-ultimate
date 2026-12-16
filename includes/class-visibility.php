@@ -88,6 +88,7 @@ final class TWTAEO_Visibility {
 			TWTAEO_Visibility_Types::AJAX_STEP    => 'ajax_step',
 			TWTAEO_Visibility_Types::AJAX_STOP    => 'ajax_stop',
 			TWTAEO_Visibility_Types::AJAX_PREVIEW => 'ajax_preview',
+			TWTAEO_Visibility_Types::AJAX_SERVICES => 'ajax_save_services',
 			TWTAEO_Visibility_Types::AJAX_SAVE    => 'ajax_save',
 			TWTAEO_Visibility_Types::AJAX_DEMO    => 'ajax_demo',
 			TWTAEO_Visibility_Types::AJAX_UNDEMO  => 'ajax_undemo',
@@ -244,7 +245,7 @@ final class TWTAEO_Visibility {
 	}
 
 	/**
-	 * The allocation the page posted: five counts + `engine[]`, clamped by the
+	 * The allocation the page posted: the counts + `engine[]`, clamped by the
 	 * pure class so the ceilings live in one place.
 	 *
 	 * @param array $fallback The saved allocation, used for any count not posted.
@@ -252,7 +253,7 @@ final class TWTAEO_Visibility {
 	 */
 	private static function post_allocation( array $fallback ) {
 		$a = array();
-		foreach ( array( 'company', 'per_brand', 'per_collection', 'per_type', 'per_product', 'per_post' ) as $k ) {
+		foreach ( array( 'company', 'per_brand', 'per_service', 'per_collection', 'per_type', 'per_product', 'per_post' ) as $k ) {
 			$a[ $k ] = self::post_int( $k, isset( $fallback[ $k ] ) ? (int) $fallback[ $k ] : 0 );
 		}
 		$engines = array();
@@ -297,6 +298,15 @@ final class TWTAEO_Visibility {
 		}
 		if ( empty( $alloc['engines'] ) ) {
 			wp_send_json_error( array( 'error' => __( 'Tick at least one engine you hold a key for.', 'twt-aeo-ultimate' ) ) );
+		}
+		// Service pages only: the baseline for a new set of pages, without
+		// paying to ask the rest of the list again.
+		$opts['scope'] = TWTAEO_Visibility_Store::clean_scope( self::post_text( 'scope' ) );
+		if ( '' !== $opts['scope'] ) {
+			$plan = TWTAEO_Visibility_Store::plan_run( $alloc, $opts );
+			if ( empty( $plan['questions'] ) ) {
+				wp_send_json_error( array( 'error' => __( 'No service page questions to ask. Open “Service page questions”, tick at least one page, and set “Per service page” to 1 or more.', 'twt-aeo-ultimate' ) ) );
+			}
 		}
 		// '' = the baseline. An id that no longer exists runs as the baseline
 		// too rather than failing — the picker was simply stale. Personas
@@ -485,8 +495,56 @@ final class TWTAEO_Visibility {
 	 */
 	public static function ajax_preview() {
 		self::guard();
-		$settings  = self::settings();
-		$alloc     = self::post_allocation( $settings['allocation'] );
+		$settings = self::settings();
+		wp_send_json_success( self::preview_payload( self::post_allocation( $settings['allocation'] ) ) );
+	}
+
+	/**
+	 * Save which pages are service pages and what to call each service, then
+	 * hand back the list rebuilt with their questions. Spends nothing.
+	 */
+	public static function ajax_save_services() {
+		self::guard();
+		$settings = self::settings();
+		$alloc    = self::post_allocation( $settings['allocation'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- guard() ran check_ajax_referer; a JSON document, every decoded field is sanitised in TWTAEO_Visibility_Inputs::clean_service_choices().
+		$raw  = isset( $_POST['services'] ) ? wp_unslash( $_POST['services'] ) : '';
+		$rows = json_decode( is_string( $raw ) ? $raw : '', true );
+		if ( ! is_array( $rows ) ) {
+			wp_send_json_error( array( 'error' => __( 'The page list did not arrive. Reload and try again.', 'twt-aeo-ultimate' ) ) );
+		}
+		$alloc['per_service'] = max( 1, (int) $alloc['per_service'] );
+		// Only this level's count is saved: the other numbers on the form may
+		// be edits the owner has not decided to keep.
+		// The place first: it is one of the places page titles are read against.
+		TWTAEO_Visibility_Store::save_settings( array( 'service_place' => self::post_text( 'service_place' ) ) );
+		TWTAEO_Visibility_Store::save_settings(
+			array(
+				'service_pages' => TWTAEO_Visibility_Inputs::clean_service_choices( $rows ),
+				'allocation'    => array( 'per_service' => $alloc['per_service'] ),
+			)
+		);
+		$out                = self::preview_payload( $alloc );
+		$out['per_service'] = $alloc['per_service'];
+		$out['services']    = count( TWTAEO_Visibility_Inputs::services() );
+		$out['message']     = $out['services']
+			? sprintf(
+				/* translators: 1: number of service questions, 2: number of service pages. */
+				__( '%1$d questions for %2$d service pages. Nothing has been asked yet: review them below, then press Start run. “What to ask” is set to service pages only.', 'twt-aeo-ultimate' ),
+				(int) $out['by_level']['service'],
+				(int) $out['services']
+			)
+			: __( 'Saved. No service pages are ticked, so none will be asked about.', 'twt-aeo-ultimate' );
+		wp_send_json_success( $out );
+	}
+
+	/**
+	 * The built list for an allocation, as the page wants it.
+	 *
+	 * @param array $alloc Allocation.
+	 * @return array { total, enabled, by_level, questions, html }
+	 */
+	private static function preview_payload( array $alloc ) {
 		$input     = TWTAEO_Visibility_Inputs::load( $alloc );
 		$questions = TWTAEO_Visibility_Questions::build_questions( is_array( $input ) ? $input : array(), $alloc );
 		$questions = is_array( $questions ) ? array_values( $questions ) : array();
@@ -511,13 +569,13 @@ final class TWTAEO_Visibility {
 				$enabled++;
 			}
 		}
-		wp_send_json_success( array(
+		return array(
 			'total'     => count( $questions ),
 			'enabled'   => $enabled,
 			'by_level'  => $by_level,
 			'questions' => $questions,
 			'html'      => TWTAEO_Page_AI_Visibility::render_question_list( $questions ),
-		) );
+		);
 	}
 
 	/**

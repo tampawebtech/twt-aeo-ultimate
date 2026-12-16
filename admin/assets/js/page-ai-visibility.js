@@ -54,10 +54,11 @@
 	/* ─────────────────────────── allocation totals ─────────────────────────── */
 
 	var $allocForm = $( '#twt-aeo-vis-alloc-form' );
-	var LEVELS     = [ 'company', 'brand', 'collection', 'type', 'product', 'post' ];
+	var LEVELS     = [ 'company', 'brand', 'service', 'collection', 'type', 'product', 'post' ];
 	var FIELD_OF   = {
 		company:    'company',
 		brand:      'per_brand',
+		service:    'per_service',
 		collection: 'per_collection',
 		type:       'per_type',
 		product:    'per_product',
@@ -176,6 +177,7 @@
 	function computeTotals() {
 		var counts = {
 			brand:      parseInt( $allocForm.attr( 'data-brands' ), 10 ) || 0,
+			service:    parseInt( $allocForm.attr( 'data-services' ), 10 ) || 0,
 			collection: parseInt( $allocForm.attr( 'data-collections' ), 10 ) || 0,
 			type:       parseInt( $allocForm.attr( 'data-types' ), 10 ) || 0,
 			product:    parseInt( $allocForm.attr( 'data-products' ), 10 ) || 0,
@@ -185,6 +187,7 @@
 			// The merchant's own questions ride on top of the company count.
 			company:    allocValue( 'company' ) + ( parseInt( $allocForm.attr( 'data-custom' ), 10 ) || 0 ),
 			brand:      allocValue( 'per_brand' ) * counts.brand,
+			service:    allocValue( 'per_service' ) * counts.service,
 			collection: allocValue( 'per_collection' ) * counts.collection,
 			type:       allocValue( 'per_type' ) * counts.type,
 			product:    allocValue( 'per_product' ) * counts.product,
@@ -216,7 +219,8 @@
 			byLevel:   byLevel,
 			questions: questions,
 			engines:   engines.length,
-			checks:    questions * perQuestion
+			checks:    questions * perQuestion,
+			perQuestion: perQuestion
 		};
 	}
 
@@ -269,6 +273,18 @@
 		}
 	}
 
+	function servicesOnly() {
+		return 'service' === $( '#twt-aeo-vis-scope' ).val();
+	}
+
+	// "Service pages only" with a count of 0 would ask nothing.
+	$( '#twt-aeo-vis-scope' ).on( 'change', function () {
+		if ( servicesOnly() && 0 === allocValue( 'per_service' ) ) {
+			$allocForm.find( '[name="per_service"]' ).val( $allocForm.attr( 'data-service-default' ) || 5 );
+		}
+		refreshTotals();
+	} );
+
 	function refreshTotals() {
 		var t = computeTotals();
 		var $arith = $( '#twt-aeo-vis-arith' );
@@ -284,8 +300,10 @@
 			$days.text( strings.capZero || '—' );
 		}
 		// The Run card repeats the arithmetic — keep it honest too.
-		$( '#twt-aeo-vis-run [data-run-c]' ).text( fmt( t.checks ) );
-		$( '#twt-aeo-vis-run [data-run-q]' ).text( fmt( t.questions ) );
+		// It counts the run about to start, which may be the service pages alone.
+		var runQ = servicesOnly() ? t.byLevel.service : t.questions;
+		$( '#twt-aeo-vis-run [data-run-c]' ).text( fmt( runQ * t.perQuestion ) );
+		$( '#twt-aeo-vis-run [data-run-q]' ).text( fmt( runQ ) );
 		$( '#twt-aeo-vis-run [data-run-e]' ).text( t.engines );
 		redrawBar( t.byLevel );
 	}
@@ -443,6 +461,74 @@
 			}
 		} ).fail( function () {
 			setStatus( $qStatus, strings.error || 'Something went wrong.', 'err' );
+		} ).always( function () {
+			$btn.prop( 'disabled', false );
+		} );
+	} );
+
+	/* ───────────────────────────── service pages ───────────────────────────── */
+
+	var $services = $( '#twt-aeo-vis-services' );
+
+	$( '#twt-aeo-vis-services-open' ).on( 'click', function () {
+		var open = $services.prop( 'hidden' );
+		$services.prop( 'hidden', ! open );
+		$( this ).attr( 'aria-expanded', open ? 'true' : 'false' );
+	} );
+
+	$services.on( 'click', '[data-services-tick]', function () {
+		$services.find( '[data-services-found] [data-service-on]' ).prop( 'checked', '1' === $( this ).attr( 'data-services-tick' ) );
+	} );
+
+	// A page with no place of its own shows the one it will use.
+	$( '#twt-aeo-vis-services-place' ).on( 'input', function () {
+		$services.find( '[data-service-place]' ).attr( 'placeholder', $.trim( this.value ) || strings.everywhere || 'Everywhere' );
+	} );
+
+	$( '#twt-aeo-vis-services-build' ).on( 'click', function () {
+		var $status  = $( '#twt-aeo-vis-services-status' );
+		var rows     = [];
+		var nameless = null;
+		$services.find( '[data-service-id]' ).each( function () {
+			var $label = $( this ).find( '[data-service-label]' );
+			var on     = $( this ).find( '[data-service-on]' ).prop( 'checked' );
+			var label  = $.trim( $label.val() );
+			if ( on && ! label && ! nameless ) {
+				nameless = $label;
+			}
+			rows.push( { id: parseInt( $( this ).attr( 'data-service-id' ), 10 ), on: on, label: label, place: $.trim( $( this ).find( '[data-service-place]' ).val() ) } );
+		} );
+		if ( nameless ) {
+			nameless.closest( 'details' ).prop( 'open', true );
+			nameless.trigger( 'focus' );
+			setStatus( $status, strings.serviceName || 'Give every ticked page a service name.', 'err' );
+			return;
+		}
+		var $btn = $( this ).prop( 'disabled', true );
+		setStatus( $status, strings.building || 'Building…' );
+		var data = allocData();
+		data.per_service = $( '#twt-aeo-vis-services-n' ).val();
+		data.services    = JSON.stringify( rows );
+		data.service_place = $.trim( $( '#twt-aeo-vis-services-place' ).val() );
+		post( actions.saveServices, data ).done( function ( resp ) {
+			if ( ! resp || ! resp.success || ! resp.data || typeof resp.data.html !== 'string' ) {
+				setStatus( $status, errorOf( resp ), 'err' );
+				return;
+			}
+			$qList.html( resp.data.html );
+			$allocForm.attr( 'data-services', resp.data.services );
+			$allocForm.find( '[name="per_service"]' ).val( resp.data.per_service );
+			$( '#twt-aeo-vis-services-n' ).val( resp.data.per_service );
+			$( '#twt-aeo-vis-scope' ).val( resp.data.services ? 'service' : '' );
+			refreshTotals();
+			// Open the list on the new questions: that is what was asked for.
+			if ( resp.data.services ) {
+				$qList.find( '.twt-aeo-vis__q-toggle' ).trigger( 'click' );
+				$qList.find( '.twt-aeo-vis__qlevel[data-level="service"] .twt-aeo-vis__qlevel-toggle' ).trigger( 'click' );
+			}
+			setStatus( $status, resp.data.message, 'ok' );
+		} ).fail( function () {
+			setStatus( $status, strings.error || 'Something went wrong.', 'err' );
 		} ).always( function () {
 			$btn.prop( 'disabled', false );
 		} );
@@ -842,6 +928,7 @@
 		}
 		showRunMsg( null );
 		var data = allocData();
+		data.scope   = $( '#twt-aeo-vis-scope' ).val() || '';
 		data.persona = $persona.val() || '';
 		data.journey = $( '#twt-aeo-vis-journey' ).val() || '0';
 		if ( $locCountry.length ) {

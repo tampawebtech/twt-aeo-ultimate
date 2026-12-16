@@ -49,6 +49,11 @@ final class TWTAEO_Owner_Actions {
 				'input_schema' => array(
 					'type'                 => 'object',
 					'properties'           => array(
+						'scope'         => array(
+							'type'        => 'string',
+							'enum'        => array( 'all', 'service_pages' ),
+							'description' => __( 'service_pages asks only the questions about the site\'s service pages, for a baseline on new pages. Left out, everything in the allocation is asked.', 'twt-aeo-ultimate' ),
+						),
 						'max_questions' => array(
 							'type'        => 'integer',
 							'minimum'     => 1,
@@ -537,6 +542,9 @@ final class TWTAEO_Owner_Actions {
 		$alloc['engines'] = TWTAEO_Visibility_Store::effective_engines( $settings, $keyed );
 
 		$opts = array( 'journey' => 0 );
+		if ( isset( $input['scope'] ) && 'service_pages' === $input['scope'] ) {
+			$opts['scope'] = TWTAEO_Visibility_Types::SCOPE_SERVICE;
+		}
 		if ( ! empty( $input['max_questions'] ) ) {
 			$opts['max_questions'] = (int) $input['max_questions'];
 		}
@@ -550,6 +558,9 @@ final class TWTAEO_Owner_Actions {
 		$plan = TWTAEO_Visibility_Store::plan_run( $alloc, $opts );
 		if ( empty( $plan['engines'] ) ) {
 			return new WP_Error( 'twtaeo_visibility_keys', __( 'No AI engine has an API key yet. Add at least one under AEO Ultimate → Settings.', 'twt-aeo-ultimate' ) );
+		}
+		if ( empty( $plan['questions'] ) && '' !== $plan['scope'] ) {
+			return new WP_Error( 'twtaeo_visibility_services', __( 'There are no service page questions yet. Build them with “Service page questions” on the AI Visibility screen.', 'twt-aeo-ultimate' ) );
 		}
 		if ( empty( $plan['questions'] ) ) {
 			return new WP_Error( 'twtaeo_visibility_questions', __( 'There are no tracked questions to ask. Set them up on the AI Visibility screen.', 'twt-aeo-ultimate' ) );

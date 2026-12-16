@@ -11,7 +11,7 @@
  *   Question  = [ id, level, scope_id, scope_label, family, text, source, truth|null, enabled ]
  *   Fact      = [ kind, statement ]
  *   Check     = [ question_id, engine, at, verdict, accuracy, cited_urls[], our_urls[], domains[], excerpt, answer, latency_ms, error|null, model, tools, follow_ups[], follow_ups_error|null ]
- *   Allocation= [ company, per_collection, per_type, per_product, per_post, engines[] ]
+ *   Allocation= [ company, per_brand, per_service, per_collection, per_type, per_product, per_post, engines[] ]
  *   Persona   = [ id, label, source ]   source: owner (typed) | site (suggested from the site's own pages)
  *   Run       = [ id, started_at, finished_at|null, allocation, questions[], queue[ [question_id, engine, turn?] ], cursor, checks[], journey[], status, message|null, demo, persona|null ]
  *
@@ -333,11 +333,12 @@ final class TWTAEO_Visibility_Types {
 	const DEEPSEEK_SEARCH_TOOL = 'web_search_20250305';
 
 	/** Where a question comes from. `post` is the WordPress addition (informational family). */
-	const LEVELS = array( 'company', 'brand', 'collection', 'type', 'product', 'post' );
+	const LEVELS = array( 'company', 'brand', 'service', 'collection', 'type', 'product', 'post' );
 
 	const LEVEL_LABEL = array(
 		'company'    => 'Company',
 		'brand'      => 'Brand',        // a tracked brand item, asked about in its own right
+		'service'    => 'Service page', // a page that sells one service, asked about by what it sells
 		'collection' => 'Category',     // WooCommerce product categories play the Shopify "collection" role
 		'type'       => 'Product type',
 		'product'    => 'Product',
@@ -372,13 +373,20 @@ final class TWTAEO_Visibility_Types {
 	 * `per_post` is new here; Shopify had no posts.
 	 */
 	const PRESETS = array(
-		'light'    => array( 'company' => 8,  'per_brand' => 4,  'per_collection' => 3, 'per_type' => 3, 'per_product' => 1, 'per_post' => 1 ),
-		'standard' => array( 'company' => 15, 'per_brand' => 8,  'per_collection' => 5, 'per_type' => 5, 'per_product' => 3, 'per_post' => 2 ),
-		'deep'     => array( 'company' => 25, 'per_brand' => 12, 'per_collection' => 8, 'per_type' => 8, 'per_product' => 6, 'per_post' => 4 ),
+		'light'    => array( 'company' => 8,  'per_brand' => 4,  'per_service' => 3, 'per_collection' => 3, 'per_type' => 3, 'per_product' => 1, 'per_post' => 1 ),
+		'standard' => array( 'company' => 15, 'per_brand' => 8,  'per_service' => 5, 'per_collection' => 5, 'per_type' => 5, 'per_product' => 3, 'per_post' => 2 ),
+		'deep'     => array( 'company' => 25, 'per_brand' => 12, 'per_service' => 8, 'per_collection' => 8, 'per_type' => 8, 'per_product' => 6, 'per_post' => 4 ),
 	);
 
 	/** Slider ceilings -- the bar must not scroll indefinitely either. */
-	const ALLOCATION_MAX = array( 'company' => 40, 'per_brand' => 20, 'per_collection' => 12, 'per_type' => 12, 'per_product' => 10, 'per_post' => 8 );
+	const ALLOCATION_MAX = array( 'company' => 40, 'per_brand' => 20, 'per_service' => 10, 'per_collection' => 12, 'per_type' => 12, 'per_product' => 10, 'per_post' => 8 );
+
+	/**
+	 * A run can ask everything in the allocation (''), or only the service
+	 * pages' questions. The scope is kept in the run's allocation, and runs
+	 * are only compared with runs of the same scope.
+	 */
+	const SCOPE_SERVICE = 'service';
 
 	/** Per-day cap on checks (count, not money) -- same semantics as the Shopify `visibility` budget. */
 	const DEFAULT_DAILY_CAP = 1500;
@@ -387,7 +395,7 @@ final class TWTAEO_Visibility_Types {
 	const RUNS_KEPT = 12;
 
 	/** Sample run for "Load sample data" -- seeded from the site's REAL products/posts. */
-	const DEMO_ALLOCATION = array( 'company' => 12, 'per_brand' => 6, 'per_collection' => 5, 'per_type' => 5, 'per_product' => 2, 'per_post' => 3 );
+	const DEMO_ALLOCATION = array( 'company' => 12, 'per_brand' => 6, 'per_service' => 3, 'per_collection' => 5, 'per_type' => 5, 'per_product' => 2, 'per_post' => 3 );
 
 	/**
 	 * The tracking parameter each assistant appends to links it hands a shopper.
@@ -435,7 +443,7 @@ final class TWTAEO_Visibility_Types {
 	);
 
 	/** Option / table names, in one place. */
-	const OPTION_SETTINGS   = 'twtaeo_visibility_settings';   // allocation, engines, daily_cap, x_handle, alternate_hosts, company_urls, brand_items, personas
+	const OPTION_SETTINGS   = 'twtaeo_visibility_settings';   // allocation, engines, daily_cap, x_handle, alternate_hosts, company_urls, brand_items, service_pages, personas
 	const OPTION_QUESTIONS  = 'twtaeo_visibility_questions';  // merchant-edited question set (enabled flags)
 	const OPTION_SPEND      = 'twtaeo_visibility_spend';      // [ 'YYYY-MM-DD' => n ]
 	const OPTION_DB_VERSION = 'twtaeo_visibility_db_version';
@@ -465,6 +473,7 @@ final class TWTAEO_Visibility_Types {
 	const AJAX_STEP    = 'twtaeo_visibility_step';
 	const AJAX_STOP    = 'twtaeo_visibility_stop';
 	const AJAX_PREVIEW = 'twtaeo_visibility_preview';
+	const AJAX_SERVICES = 'twtaeo_visibility_services'; // save the service pages, rebuild the list
 	const AJAX_SAVE    = 'twtaeo_visibility_save';
 	const AJAX_DEMO    = 'twtaeo_visibility_demo';     // load sample data
 	const AJAX_UNDEMO  = 'twtaeo_visibility_undemo';   // remove sample data

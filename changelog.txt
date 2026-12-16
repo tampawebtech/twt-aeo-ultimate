@@ -1,6 +1,15 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.41.0 =
+
+* **New question level `service`** (`TWTAEO_Visibility_Types::LEVELS`, allocation key `per_service`: presets 3/5/8, max 10). An allocation saved before this version reads it as 0.
+* **`TWTAEO_Visibility_Services`** (`includes/ai-visibility/class-visibility-services.php`, new, pure): `is_service_path()` finds service pages from their slugs (a service word in the slug or any ancestor's, a trade, health or professional ending such as `-replacement` or `-implants`, or a provider such as `-lawyer`; place pages, articles and utility pages are left out); `name()` takes the tagline and the place out of a title; `drafts()` writes the `svc_*` questions, worded differently for a service and a provider, with the place in the question.
+* **Detection and choices** (`TWTAEO_Visibility_Inputs::service_candidates()`): pages with saved Service schema and public post types named `service(s)` also count. Up to 500 pages read, 50 asked about. Choices are stored in the settings option as `service_pages`, only where they differ from detection; `service_place` is the business's place (null = use Local Pack's city, unless its area served names a country; '' = sells everywhere).
+* **Run scope** (`SCOPE_SERVICE`): `plan_run()` / `start_run()` take `scope`; it is kept in the run's `allocation` JSON (no table change) and in the summary with the place the questions named, and both are part of the page's `compare_key()`, so deltas and trends never mix scopes or places.
+* **Page**: "Service page questions" picker in the Questions card (AJAX `twtaeo_visibility_services`), "What to ask" on the Run card, scope filters `services` and `service:ID`, "Edit service page" fix link.
+* **Connector**: `run-ai-visibility-check` takes `scope` (`all` | `service_pages`); `get-ai-visibility-summary` reports the run's scope.
+
 = 2.40.1 =
 
 * **Command Center → Search Console → AI Search (AI Mode & AI Overviews)**: the placeholder that said Google's API did not expose this data (true until December 9, 2026) is replaced by live figures from `TWTAEO_GSC_AI::report( 28 )`, sharing its 6-hour cache with AI Visibility: four metric cards (AI impressions, share of all impressions, AI clicks, AI CTR with all-search CTR), the top five pages in AI answers with header hover text and a note explaining AI impressions, AI clicks and AI share (each row's share is of that page alone, so the column doesn't sum to 100%), a button to AI Visibility's section (`#twt-aeo-vis-google-ai`) and the Search Console link. Falls back to Google's error or a choose-a-property note.

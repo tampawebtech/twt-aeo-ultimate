@@ -160,6 +160,10 @@ final class TWTAEO_Visibility_Store {
 			'alternate_hosts' => array(),
 			'company_urls'    => array(),
 			'brand_items'     => array(),
+			// Service pages the owner ticked, unticked or renamed: [ id => [ on?, label?, place? ] ].
+			'service_pages'   => array(),
+			// The place service questions name. Null = never answered, so Local Pack's is used; '' = sells everywhere.
+			'service_place'   => null,
 			'personas'        => array(),
 			'personas_on'     => true,
 			// Whose AI experience this site is measured as. See
@@ -183,10 +187,18 @@ final class TWTAEO_Visibility_Store {
 		}
 		$s = self::default_settings();
 		if ( isset( $stored['allocation'] ) && is_array( $stored['allocation'] ) ) {
-			$s['allocation'] = self::clamp_allocation( array_merge( self::default_allocation(), $stored['allocation'] ) );
+			// An allocation saved before service pages existed asks none of them:
+			// an update must not make the owner's next run bigger by itself.
+			$s['allocation'] = self::clamp_allocation( array_merge( self::default_allocation(), array( 'per_service' => 0 ), $stored['allocation'] ) );
 		}
 		if ( isset( $stored['daily_cap'] ) && (int) $stored['daily_cap'] > 0 ) {
 			$s['daily_cap'] = (int) $stored['daily_cap'];
+		}
+		if ( isset( $stored['service_pages'] ) && is_array( $stored['service_pages'] ) ) {
+			$s['service_pages'] = $stored['service_pages'];
+		}
+		if ( isset( $stored['service_place'] ) ) {
+			$s['service_place'] = (string) $stored['service_place'];
 		}
 		if ( isset( $stored['market'] ) ) {
 			$s['market'] = TWTAEO_Visibility_Tier::clean_market( $stored['market'] );
@@ -323,6 +335,12 @@ final class TWTAEO_Visibility_Store {
 		if ( array_key_exists( 'brand_items', $settings ) ) {
 			$current['brand_items'] = self::clean_brand_items( $settings['brand_items'] );
 		}
+		if ( array_key_exists( 'service_pages', $settings ) ) {
+			$current['service_pages'] = self::clean_service_pages( $settings['service_pages'] );
+		}
+		if ( isset( $settings['service_place'] ) ) {
+			$current['service_place'] = TWTAEO_Visibility_Inputs::clean_service_text( $settings['service_place'] );
+		}
 		if ( array_key_exists( 'personas', $settings ) && class_exists( 'TWTAEO_Visibility_Personas' ) ) {
 			$current['personas'] = TWTAEO_Visibility_Personas::clean( $settings['personas'] );
 		}
@@ -331,6 +349,30 @@ final class TWTAEO_Visibility_Store {
 		}
 		update_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, $current, false );
 		return $current;
+	}
+
+	/** Stored shape of the owner's service page choices: [ id => [ on?, label?, place? ] ]. */
+	private static function clean_service_pages( $pages ) {
+		$out = array();
+		foreach ( (array) $pages as $id => $row ) {
+			if ( (int) $id <= 0 || ! is_array( $row ) ) {
+				continue;
+			}
+			$keep = array();
+			if ( isset( $row['on'] ) ) {
+				$keep['on'] = (bool) $row['on'];
+			}
+			if ( isset( $row['label'] ) && '' !== trim( (string) $row['label'] ) ) {
+				$keep['label'] = sanitize_text_field( (string) $row['label'] );
+			}
+			if ( isset( $row['place'] ) ) {
+				$keep['place'] = sanitize_text_field( (string) $row['place'] );
+			}
+			if ( $keep ) {
+				$out[ (int) $id ] = $keep;
+			}
+		}
+		return $out;
 	}
 
 	/** Clamp through the pure class when it is loaded; a local floor/ceiling otherwise. */
@@ -494,6 +536,7 @@ final class TWTAEO_Visibility_Store {
 		$limit = array(
 			'company'    => isset( $a['company'] ) ? (int) $a['company'] : 0,
 			'brand'      => isset( $a['per_brand'] ) ? (int) $a['per_brand'] : 0,
+			'service'    => isset( $a['per_service'] ) ? (int) $a['per_service'] : 0,
 			'collection' => isset( $a['per_collection'] ) ? (int) $a['per_collection'] : 0,
 			'type'       => isset( $a['per_type'] ) ? (int) $a['per_type'] : 0,
 			'product'    => isset( $a['per_product'] ) ? (int) $a['per_product'] : 0,
@@ -534,7 +577,15 @@ final class TWTAEO_Visibility_Store {
 	 * @return array { allocation, engines, questions }
 	 */
 	public static function plan_run( array $alloc, array $opts = array() ) {
-		$a = self::clamp_allocation( $alloc );
+		$a     = self::clamp_allocation( $alloc );
+		$scope = self::clean_scope( isset( $opts['scope'] ) ? $opts['scope'] : '' );
+		if ( TWTAEO_Visibility_Types::SCOPE_SERVICE === $scope ) {
+			foreach ( array_keys( TWTAEO_Visibility_Types::ALLOCATION_MAX ) as $k ) {
+				if ( 'per_service' !== $k ) {
+					$a[ $k ] = 0;
+				}
+			}
+		}
 
 		$available = array();
 		foreach ( TWTAEO_Visibility_Engines::availability() as $row ) {
@@ -555,6 +606,18 @@ final class TWTAEO_Visibility_Store {
 		$input     = TWTAEO_Visibility_Inputs::load( $a );
 		$questions = self::merge_saved_questions( self::build_questions( is_array( $input ) ? $input : array(), $a ), self::load_questions() );
 		$questions = self::select_saved_questions( $questions, $a );
+		if ( TWTAEO_Visibility_Types::SCOPE_SERVICE === $scope ) {
+			// The owner's own questions ride on top of every count, so they
+			// have to be left out by name.
+			$questions = array_values(
+				array_filter(
+					$questions,
+					static function ( $q ) {
+						return 'service' === ( isset( $q['level'] ) ? $q['level'] : '' );
+					}
+				)
+			);
+		}
 		if ( isset( $opts['max_questions'] ) && is_numeric( $opts['max_questions'] ) && (int) $opts['max_questions'] >= 0 ) {
 			$questions = array_slice( $questions, 0, (int) $opts['max_questions'] );
 		}
@@ -563,7 +626,13 @@ final class TWTAEO_Visibility_Store {
 			'allocation' => $a,
 			'engines'    => $engines,
 			'questions'  => array_values( $questions ),
+			'scope'      => $scope,
 		);
+	}
+
+	/** '' (everything) or SCOPE_SERVICE. */
+	public static function clean_scope( $scope ) {
+		return (string) TWTAEO_Visibility_Types::SCOPE_SERVICE === (string) $scope ? (string) $scope : '';
 	}
 
 	/**
@@ -572,7 +641,7 @@ final class TWTAEO_Visibility_Store {
 	 * `step_run()` once per check.
 	 *
 	 * @param array $alloc Allocation; `engines` [] means every engine with a key.
-	 * @param array $opts  { max_questions?: int, sample?: bool (first engine only), persona?: Persona|null, journey?: int follow-up turns 0..JOURNEY_MAX }
+	 * @param array $opts  { scope?: ''|'service', max_questions?: int, sample?: bool (first engine only), persona?: Persona|null, journey?: int follow-up turns 0..JOURNEY_MAX }
 	 * @return array Run
 	 */
 	public static function start_run( array $alloc, array $opts = array() ) {
@@ -616,6 +685,12 @@ final class TWTAEO_Visibility_Store {
 		$now               = self::now_iso();
 		$alloc_with_engine = $a;
 		$alloc_with_engine['engines'] = $engines;
+		if ( '' !== $plan['scope'] ) {
+			$alloc_with_engine['scope'] = $plan['scope'];
+			// "in Tampa, FL" and no place at all are different questions under the
+			// same ids, so the place is part of what two runs must share.
+			$alloc_with_engine['service_place'] = TWTAEO_Visibility_Inputs::service_place();
+		}
 		$alloc_with_engine['journey'] = isset( $opts['journey'] ) ? max( 0, min( (int) TWTAEO_Visibility_Types::JOURNEY_MAX, (int) $opts['journey'] ) ) : 0;
 		// Where this run searches from, copied like the persona: changing the
 		// Local Pack address mid-run must not move the rest of the run. Kept in
@@ -1222,6 +1297,7 @@ final class TWTAEO_Visibility_Store {
 		$input['types']       = array_slice( $input['types'], 0, 6 );
 		$input['products']    = array_slice( $input['products'], 0, 12 );
 		$input['posts']       = array_slice( $input['posts'], 0, 8 );
+		$input['services']    = array_slice( $input['services'], 0, 6 );
 
 		$questions = self::build_questions( $input, $alloc );
 		$hosts     = isset( $input['site']['hosts'] ) ? (array) $input['site']['hosts'] : array();
@@ -1705,6 +1781,8 @@ final class TWTAEO_Visibility_Store {
 				$s['journey']  = isset( $run['allocation']['journey'] ) ? (int) $run['allocation']['journey'] : 0;
 				$s['turns']    = count( (array) ( isset( $run['journey'] ) ? $run['journey'] : array() ) );
 				$s['location'] = ! empty( $run['allocation']['location'] ) ? $run['allocation']['location'] : null;
+				$s['scope']    = self::clean_scope( isset( $run['allocation']['scope'] ) ? $run['allocation']['scope'] : '' );
+				$s['service_place'] = isset( $run['allocation']['service_place'] ) ? (string) $run['allocation']['service_place'] : null;
 				return $s;
 			}
 		}
@@ -1742,6 +1820,8 @@ final class TWTAEO_Visibility_Store {
 			'journey'     => isset( $run['allocation']['journey'] ) ? (int) $run['allocation']['journey'] : 0,
 			'turns'       => count( (array) ( isset( $run['journey'] ) ? $run['journey'] : array() ) ),
 			'location'    => ! empty( $run['allocation']['location'] ) ? $run['allocation']['location'] : null,
+			'scope'       => self::clean_scope( isset( $run['allocation']['scope'] ) ? $run['allocation']['scope'] : '' ),
+			'service_place' => isset( $run['allocation']['service_place'] ) ? (string) $run['allocation']['service_place'] : null,
 		);
 	}
 

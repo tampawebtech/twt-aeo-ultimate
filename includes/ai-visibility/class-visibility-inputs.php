@@ -14,6 +14,7 @@
  *     'ships_to'=>[names],
  *     'collections'=>[['id','title','slug','product_ids'=>[]]],
  *     'types'=>[['name','count']],
+ *     'services'=>[['id','label','place','url']],
  *     'products'=>[['id','title','brand','slug','type','options'=>[['name','values'=>[]]],'price'=>['amount','currency']|null,'available'=>bool|null,'url','is_gift_card'=>bool]],
  *     'posts'=>[['id','title','slug','url','categories'=>[],'tags'=>[],'headings'=>[],'excerpt','date']] ]
  *
@@ -32,6 +33,10 @@ final class TWTAEO_Visibility_Inputs {
 	const MAX_COLLECTIONS      = 50;
 	const PRODUCTS_PER_CAT     = 25;
 	const MAX_HEADINGS         = 5;
+	const MAX_SERVICES         = 50;
+	/** Pages looked through when finding the ones that sell a service. */
+	const MAX_PAGES_READ       = 500;
+	const SERVICE_LABEL_MAX    = 120;
 
 	private function __construct() {}
 
@@ -211,6 +216,7 @@ final class TWTAEO_Visibility_Inputs {
 			'collections' => array(),
 			'types'       => array(),
 			'products'    => array(),
+			'services'    => self::services(),
 			'posts'       => self::posts(),
 		);
 		if ( $woo ) {
@@ -228,7 +234,7 @@ final class TWTAEO_Visibility_Inputs {
 	 * the run never asks.
 	 */
 	public static function catalog_counts() {
-		$counts = array( 'brands' => 0, 'collections' => 0, 'types' => 0, 'products' => 0, 'posts' => 0 );
+		$counts = array( 'brands' => 0, 'services' => count( self::services() ), 'collections' => 0, 'types' => 0, 'products' => 0, 'posts' => 0 );
 		$settings = get_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, array() );
 		foreach ( self::brand_items( is_array( $settings ) ? $settings : array() ) as $item ) {
 			// build_questions() skips switched-off items.
@@ -268,6 +274,14 @@ final class TWTAEO_Visibility_Inputs {
 			$out[] = array( 'value' => 'products', 'label' => __( 'All products', 'twt-aeo-ultimate' ) );
 		}
 		$out[] = array( 'value' => 'posts', 'label' => __( 'All posts', 'twt-aeo-ultimate' ) );
+		$services = self::services();
+		if ( $services ) {
+			$out[] = array( 'value' => 'services', 'label' => __( 'All service pages', 'twt-aeo-ultimate' ) );
+			foreach ( $services as $s ) {
+				/* translators: %s: the service a page sells */
+				$out[] = array( 'value' => 'service:' . (int) $s['id'], 'label' => sprintf( __( 'Service: %s', 'twt-aeo-ultimate' ), $s['label'] ) );
+			}
+		}
 		$settings = get_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, array() );
 		foreach ( self::brand_items( is_array( $settings ) ? $settings : array() ) as $item ) {
 			// MUST be "brand:<scope_id>": filter_questions_for_scope() switches on
@@ -308,6 +322,187 @@ final class TWTAEO_Visibility_Inputs {
 			}
 		}
 		return $out;
+	}
+
+	/* ─────────────────────────── service pages ────────────────────── */
+
+	/** The service pages a run asks about: ticked, with a name to ask by. */
+	public static function services() {
+		$area = self::service_place();
+		$out  = array();
+		foreach ( self::service_candidates() as $row ) {
+			if ( $row['on'] && '' !== $row['label'] ) {
+				$out[] = array( 'id' => $row['id'], 'label' => $row['label'], 'place' => '' !== $row['place'] ? $row['place'] : $area, 'url' => $row['url'] );
+			}
+			if ( count( $out ) >= self::MAX_SERVICES ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Every page that could be a service page, in site order (children after
+	 * their parent), with what we found and what the owner chose.
+	 *
+	 * @return array [ [ id, title, label, default_label, place, default_place, path, url, detected, on ] ]
+	 */
+	public static function service_candidates() {
+		$types = array( 'page' );
+		foreach ( get_post_types( array( 'public' => true, '_builtin' => false ) ) as $type ) {
+			if ( preg_match( '/(?:^|[-_])services?$/', (string) $type ) ) {
+				$types[] = (string) $type;
+			}
+		}
+		$posts = get_posts(
+			array(
+				'post_type'              => $types,
+				'post_status'            => 'publish',
+				'has_password'           => false,
+				'numberposts'            => self::MAX_PAGES_READ,
+				'orderby'                => 'date',
+				'order'                  => 'DESC',
+				'suppress_filters'       => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		$settings = get_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, array() );
+		$chosen   = is_array( $settings ) && isset( $settings['service_pages'] ) && is_array( $settings['service_pages'] ) ? $settings['service_pages'] : array();
+		$skip     = self::non_service_page_ids();
+		$places   = self::known_places();
+		$out      = array();
+		foreach ( (array) $posts as $p ) {
+			$id = (int) $p->ID;
+			if ( in_array( $id, $skip, true ) ) {
+				continue;
+			}
+			$uri      = (string) get_page_uri( $p );
+			$slugs    = explode( '/', $uri );
+			$parent   = count( $slugs ) > 1 ? $slugs[ count( $slugs ) - 2 ] : '';
+			$named    = TWTAEO_Visibility_Services::name( self::strip( $p->post_title ), $parent, $places, get_bloginfo( 'name' ) );
+			$default  = $named['label'];
+			// A page the owner gave Service schema has already been called one.
+			$detected = 'page' !== $p->post_type
+				|| ( TWTAEO_Visibility_Services::schema_counts( $slugs ) && '' !== (string) get_post_meta( $id, TWTAEO_Service_Schema_Writer::META_KEY, true ) )
+				|| TWTAEO_Visibility_Services::is_service_path( $slugs, $places );
+			$mine     = isset( $chosen[ $id ] ) && is_array( $chosen[ $id ] ) ? $chosen[ $id ] : array();
+			$out[]    = array(
+				'id'            => $id,
+				'title'         => self::strip( $p->post_title ),
+				'label'         => isset( $mine['label'] ) && '' !== $mine['label'] ? (string) $mine['label'] : $default,
+				'default_label' => $default,
+				'place'         => isset( $mine['place'] ) ? (string) $mine['place'] : $named['place'],
+				'default_place' => $named['place'],
+				'path'          => '/' . $uri . '/',
+				'url'           => (string) get_permalink( $p ),
+				'detected'      => $detected,
+				'on'            => isset( $mine['on'] ) ? (bool) $mine['on'] : ( $detected && '' !== $default ),
+			);
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return strcmp( $a['path'], $b['path'] );
+			}
+		);
+		return $out;
+	}
+
+	/**
+	 * Where a local business works, from Local Pack: "Tampa, FL". '' when it
+	 * has no address there, or says it serves a whole country.
+	 */
+	public static function local_place() {
+		$lp   = class_exists( 'TWTAEO_Local_Pack' ) ? (array) TWTAEO_Local_Pack::get_settings() : array();
+		$city = isset( $lp['city'] ) ? trim( (string) $lp['city'] ) : '';
+		if ( '' === $city || preg_match( '/\b(?:usa?|united states|nationwide|national|worldwide|global|canada|united kingdom|uk|australia)\b/i', isset( $lp['area_served'] ) ? (string) $lp['area_served'] : '' ) ) {
+			return '';
+		}
+		$state = isset( $lp['state'] ) ? trim( (string) $lp['state'] ) : '';
+		return '' !== $state ? $city . ', ' . $state : $city;
+	}
+
+	/** The place service questions name unless a page has its own: the owner's answer, else Local Pack's. */
+	public static function service_place() {
+		$settings = get_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, array() );
+		return is_array( $settings ) && isset( $settings['service_place'] ) ? (string) $settings['service_place'] : self::local_place();
+	}
+
+	/** Every place the business names, so a title like "Tampa Drain Cleaning" can be read. */
+	private static function known_places() {
+		$lp     = class_exists( 'TWTAEO_Local_Pack' ) ? (array) TWTAEO_Local_Pack::get_settings() : array();
+		$city   = isset( $lp['city'] ) ? trim( (string) $lp['city'] ) : '';
+		$state  = isset( $lp['state'] ) ? trim( (string) $lp['state'] ) : '';
+		$places = array( self::service_place() );
+		if ( '' !== $city ) {
+			$places[] = '' !== $state ? $city . ', ' . $state : $city;
+		}
+		foreach ( explode( ',', isset( $lp['area_served'] ) ? (string) $lp['area_served'] : '' ) as $area ) {
+			// "Brandon, FL, Riverview, FL" splits into cities and bare state codes.
+			if ( strlen( trim( $area ) ) > 2 ) {
+				$places[] = trim( $area );
+			}
+		}
+		return array_values( array_unique( array_filter( $places, 'strlen' ) ) );
+	}
+
+	/** Pages with a job of their own: front page, blog index, privacy and WooCommerce's pages. */
+	private static function non_service_page_ids() {
+		$ids = array(
+			(int) get_option( 'page_on_front' ),
+			(int) get_option( 'page_for_posts' ),
+			(int) get_option( 'wp_page_for_privacy_policy' ),
+		);
+		foreach ( array( 'shop', 'cart', 'checkout', 'myaccount', 'terms', 'refund_returns' ) as $page ) {
+			$ids[] = (int) get_option( 'woocommerce_' . $page . '_page_id' );
+		}
+		return array_values( array_filter( $ids ) );
+	}
+
+	/**
+	 * The owner's choices as stored: only what differs from what we would pick,
+	 * so a service page published later still joins by itself.
+	 *
+	 * @param mixed $rows [ [ id, on, label, place ] ] as posted by the page.
+	 * @return array [ id => [ on?, label?, place? ] ]
+	 */
+	public static function clean_service_choices( $rows ) {
+		$posted = array();
+		foreach ( (array) $rows as $r ) {
+			if ( is_array( $r ) && ! empty( $r['id'] ) ) {
+				$posted[ (int) $r['id'] ] = $r;
+			}
+		}
+		$out = array();
+		foreach ( self::service_candidates() as $c ) {
+			if ( ! isset( $posted[ $c['id'] ] ) ) {
+				continue;
+			}
+			$r     = $posted[ $c['id'] ];
+			$keep  = array();
+			$on    = ! empty( $r['on'] );
+			$label = self::clean_service_text( isset( $r['label'] ) ? $r['label'] : '' );
+			$place = self::clean_service_text( isset( $r['place'] ) ? $r['place'] : '' );
+			if ( $on !== ( $c['detected'] && '' !== $c['default_label'] ) ) {
+				$keep['on'] = $on;
+			}
+			if ( '' !== $label && $label !== $c['default_label'] ) {
+				$keep['label'] = $label;
+			}
+			if ( $place !== $c['default_place'] ) {
+				$keep['place'] = $place;
+			}
+			if ( $keep ) {
+				$out[ $c['id'] ] = $keep;
+			}
+		}
+		return $out;
+	}
+
+	/** A service or place name as typed, one line, capped. */
+	public static function clean_service_text( $text ) {
+		$text = is_string( $text ) ? trim( sanitize_text_field( $text ) ) : '';
+		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, self::SERVICE_LABEL_MAX ) : substr( $text, 0, self::SERVICE_LABEL_MAX );
 	}
 
 	/* ─────────────────────────── products ─────────────────────────── */

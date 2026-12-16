@@ -30,6 +30,7 @@
  *   ships_to    = [ 'Canada', ... ]                       display names, not codes
  *   collections = [ [ id, title, slug, product_ids[] ] ]  WooCommerce product categories
  *   types       = [ [ name, count ] ]
+ *   services    = [ [ id, label, place, url ] ]           pages that sell one service
  *   products    = [ [ id, title, brand, slug, type, options[ [ name, values[] ] ], price[ amount, currency ]|null, available|null, url, is_gift_card ] ]
  *   posts       = [ [ id, title, slug, url, categories[], tags[], headings[], excerpt, date ] ]
  *
@@ -70,14 +71,15 @@ final class TWTAEO_Visibility_Questions {
 	/**
 	 * Questions and checks an allocation produces for a site of this size.
 	 *
-	 * @param array $alloc  [ company, per_collection, per_type, per_product, per_post, engines[] ].
-	 * @param array $counts [ collections, types, products, posts ].
+	 * @param array $alloc  [ company, per_brand, per_service, per_collection, per_type, per_product, per_post, engines[] ].
+	 * @param array $counts [ brands, services, collections, types, products, posts ].
 	 * @return array [ questions => int, engines => int, checks => int, by_level => [ company, collection, type, product, post ] ].
 	 */
 	public static function allocation_totals( array $alloc, array $counts ) {
 		$by_level = array(
 			'company'    => self::int_at_least_zero( self::get( $alloc, 'company' ) ),
 			'brand'      => self::int_at_least_zero( self::get( $alloc, 'per_brand' ) ) * self::int_at_least_zero( self::get( $counts, 'brands' ) ),
+			'service'    => self::int_at_least_zero( self::get( $alloc, 'per_service' ) ) * self::int_at_least_zero( self::get( $counts, 'services' ) ),
 			'collection' => self::int_at_least_zero( self::get( $alloc, 'per_collection' ) ) * self::int_at_least_zero( self::get( $counts, 'collections' ) ),
 			'type'       => self::int_at_least_zero( self::get( $alloc, 'per_type' ) ) * self::int_at_least_zero( self::get( $counts, 'types' ) ),
 			'product'    => self::int_at_least_zero( self::get( $alloc, 'per_product' ) ) * self::int_at_least_zero( self::get( $counts, 'products' ) ),
@@ -142,6 +144,7 @@ final class TWTAEO_Visibility_Questions {
 		return array(
 			'company'        => self::clamp_count( self::get( $a, 'company' ), $max['company'] ),
 			'per_brand'      => self::clamp_count( self::get( $a, 'per_brand' ), $max['per_brand'] ),
+			'per_service'    => self::clamp_count( self::get( $a, 'per_service' ), $max['per_service'] ),
 			'per_collection' => self::clamp_count( self::get( $a, 'per_collection' ), $max['per_collection'] ),
 			'per_type'       => self::clamp_count( self::get( $a, 'per_type' ), $max['per_type'] ),
 			'per_product'    => self::clamp_count( self::get( $a, 'per_product' ), $max['per_product'] ),
@@ -267,6 +270,21 @@ final class TWTAEO_Visibility_Questions {
 				// on, and question ids must stay stable so trends stay comparable.
 				$scope_id = self::brand_scope_id( $label );
 				$out      = array_merge( $out, self::emit( 'brand', $scope_id, $label, self::brand_drafts( $site, $label ), $per_brand ) );
+			}
+		}
+
+		$per_service = self::int_at_least_zero( self::get( $alloc, 'per_service' ) );
+		if ( $per_service > 0 ) {
+			foreach ( self::list_of( $input, 'services' ) as $s ) {
+				if ( ! is_array( $s ) ) {
+					continue;
+				}
+				$label = self::strip_html( self::get( $s, 'label' ) );
+				if ( '' === $label ) {
+					continue;
+				}
+				$place = self::strip_html( self::get( $s, 'place' ) );
+				$out   = array_merge( $out, self::emit( 'service', (string) self::get( $s, 'id' ), $label . ( '' !== $place ? ' · ' . $place : '' ), TWTAEO_Visibility_Services::drafts( $site, $label, $place ), $per_service ) );
 			}
 		}
 

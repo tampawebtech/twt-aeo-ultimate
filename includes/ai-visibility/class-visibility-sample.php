@@ -123,7 +123,7 @@ final class TWTAEO_Visibility_Sample {
 				} elseif ( 'collection' === $level ) {
 					$slug = self::slugify( $label );
 					$path = '/product-category/' . ( '' !== $slug ? $slug : 'all' ) . '/';
-				} elseif ( 'post' === $level ) {
+				} elseif ( 'post' === $level || 'service' === $level ) {
 					$slug = self::slugify( $label );
 					$path = '/' . ( '' !== $slug ? $slug . '/' : '' );
 				} elseif ( 'returns' === $family || 'shipping' === $family || 'shipping_policy' === $family ) {
@@ -205,6 +205,7 @@ final class TWTAEO_Visibility_Sample {
 			'finished_at' => $started_at,
 			'allocation'  => array(
 				'company'        => 0,
+				'per_service'    => 0,
 				'per_collection' => 0,
 				'per_type'       => 0,
 				'per_product'    => 0,

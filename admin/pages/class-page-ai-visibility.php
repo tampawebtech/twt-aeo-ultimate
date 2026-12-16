@@ -38,6 +38,7 @@ final class TWTAEO_Page_AI_Visibility {
 	const LEVEL_COLOR = array(
 		'company'    => '#0ea5e9',
 		'brand'      => '#c2417f',
+		'service'    => '#1e3a8a',
 		'collection' => '#1f8f6f',
 		'type'       => '#b47a12',
 		'product'    => '#7b57c9',
@@ -131,7 +132,7 @@ final class TWTAEO_Page_AI_Visibility {
 
 		$counts = TWTAEO_Visibility_Inputs::catalog_counts();
 		$counts = is_array( $counts ) ? $counts : array();
-		foreach ( array( 'brands', 'collections', 'types', 'products', 'posts' ) as $k ) {
+		foreach ( array( 'brands', 'services', 'collections', 'types', 'products', 'posts' ) as $k ) {
 			$counts[ $k ] = isset( $counts[ $k ] ) ? (int) $counts[ $k ] : 0;
 		}
 		$totals = TWTAEO_Visibility_Questions::allocation_totals( $alloc, $counts );
@@ -304,7 +305,7 @@ final class TWTAEO_Page_AI_Visibility {
 			<?php esc_html_e( 'These checks call the assistants’ APIs with web search on your own keys. They approximate what the consumer apps say — those personalise and change daily — and are the closest reproducible measure. A question you’re not named for is a finding with a fix, not a failure.', 'twt-aeo-ultimate' ); ?>
 		</div>
 		<p class="twt-aeo-vis__lede">
-			<?php esc_html_e( 'Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen the questions people ask about your company, your brands, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one model call with one web search on your key, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing.', 'twt-aeo-ultimate' ); ?>
+			<?php esc_html_e( 'Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen the questions people ask about your company, your brands, your services, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one model call with one web search on your key, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing.', 'twt-aeo-ultimate' ); ?>
 		</p>
 		<?php
 	}
@@ -1056,10 +1057,24 @@ final class TWTAEO_Page_AI_Visibility {
 		return class_exists( 'TWTAEO_Visibility_Location' ) ? TWTAEO_Visibility_Location::label( self::run_location( $run ) ) : '';
 	}
 
-	/** What two runs must share to be compared: persona and location. */
+	/** What two runs must share to be compared: persona, location, and for a service run, that scope and the place its questions named. */
 	private static function compare_key( $run ) {
 		$loc = class_exists( 'TWTAEO_Visibility_Location' ) ? TWTAEO_Visibility_Location::key( self::run_location( $run ) ) : '';
-		return self::persona_key( $run ) . '#' . $loc;
+		$key = self::persona_key( $run ) . '#' . $loc;
+		if ( self::is_service_run( $run ) ) {
+			$place = isset( $run['service_place'] ) ? $run['service_place'] : ( isset( $run['allocation']['service_place'] ) ? $run['allocation']['service_place'] : null );
+			$key  .= '#service' . ( null === $place ? '' : '@' . strtolower( (string) $place ) );
+		}
+		return $key;
+	}
+
+	/** Was this run (or summary) asked about service pages only? */
+	private static function is_service_run( $run ) {
+		$scope = '';
+		if ( is_array( $run ) ) {
+			$scope = isset( $run['scope'] ) ? $run['scope'] : ( isset( $run['allocation']['scope'] ) ? $run['allocation']['scope'] : '' );
+		}
+		return '' !== TWTAEO_Visibility_Store::clean_scope( $scope );
 	}
 
 	/** A run's persona label; '' for the baseline. */
@@ -1101,6 +1116,7 @@ final class TWTAEO_Page_AI_Visibility {
 		$fields = array(
 			'company'        => array( __( 'Company', 'twt-aeo-ultimate' ), '' ),
 			'per_brand'      => array( __( 'Per brand', 'twt-aeo-ultimate' ), (string) ( isset( $counts['brands'] ) ? $counts['brands'] : 0 ) ),
+			'per_service'    => array( __( 'Per service page', 'twt-aeo-ultimate' ), (string) $counts['services'] ),
 			'per_collection' => array( __( 'Per category', 'twt-aeo-ultimate' ), (string) $counts['collections'] ),
 			'per_type'       => array( __( 'Per product type', 'twt-aeo-ultimate' ), (string) $counts['types'] ),
 			'per_product'    => array( __( 'Per product', 'twt-aeo-ultimate' ), (string) $counts['products'] ),
@@ -1115,6 +1131,8 @@ final class TWTAEO_Page_AI_Visibility {
 			</div>
 			<form class="twt-aeo-card twt-aeo-vis__alloc" id="twt-aeo-vis-alloc-form"
 				data-brands="<?php echo esc_attr( isset( $counts['brands'] ) ? (int) $counts['brands'] : 0 ); ?>"
+				data-services="<?php echo esc_attr( $counts['services'] ); ?>"
+				data-service-default="<?php echo esc_attr( TWTAEO_Visibility_Types::PRESETS['standard']['per_service'] ); ?>"
 				data-collections="<?php echo esc_attr( $counts['collections'] ); ?>"
 				data-types="<?php echo esc_attr( $counts['types'] ); ?>"
 				data-products="<?php echo esc_attr( $counts['products'] ); ?>"
@@ -1128,7 +1146,7 @@ final class TWTAEO_Page_AI_Visibility {
 					<?php foreach ( TWTAEO_Visibility_Types::PRESETS as $name => $p ) : ?>
 						<button type="button" class="button twt-aeo-vis__preset" data-preset="<?php echo esc_attr( wp_json_encode( $p ) ); ?>">
 							<?php echo esc_html( ucfirst( $name ) ); ?>
-							<span class="twt-aeo-vis__muted"><?php echo esc_html( $p['company'] . '·' . $p['per_brand'] . '·' . $p['per_collection'] . '·' . $p['per_type'] . '·' . $p['per_product'] . '·' . $p['per_post'] ); ?></span>
+							<span class="twt-aeo-vis__muted"><?php echo esc_html( $p['company'] . '·' . $p['per_brand'] . '·' . $p['per_service'] . '·' . $p['per_collection'] . '·' . $p['per_type'] . '·' . $p['per_product'] . '·' . $p['per_post'] ); ?></span>
 						</button>
 					<?php endforeach; ?>
 				</div>
@@ -1334,6 +1352,7 @@ final class TWTAEO_Page_AI_Visibility {
 		$map = array(
 			'company'        => 'company',
 			'per_brand'      => 'brand',
+			'per_service'    => 'service',
 			'per_collection' => 'collection',
 			'per_type'       => 'type',
 			'per_product'    => 'product',
@@ -1353,15 +1372,17 @@ final class TWTAEO_Page_AI_Visibility {
 				<span class="twt-aeo-vis__muted"><?php esc_html_e( 'Nothing is asked that you have not seen here first', 'twt-aeo-ultimate' ); ?></span>
 			</div>
 			<div class="twt-aeo-card">
-				<p class="twt-aeo-card__note"><?php esc_html_e( 'Questions are filled from templates using data we already hold — site name, policies, categories, product types, products and their variants, posts — so runs stay comparable week to week and engine to engine. Building the list reads your catalogue and spends nothing. Untick anything you do not want asked, click Edit to reword a question, or add your own questions at the top of the list.', 'twt-aeo-ultimate' ); ?></p>
+				<p class="twt-aeo-card__note"><?php esc_html_e( 'Questions are filled from templates using data we already hold — site name, policies, service pages, categories, product types, products and their variants, posts — so runs stay comparable week to week and engine to engine. Building the list reads your catalogue and spends nothing. Untick anything you do not want asked, click Edit to reword a question, or add your own questions at the top of the list.', 'twt-aeo-ultimate' ); ?></p>
 				<div class="twt-aeo-vis__actions">
 					<button type="button" class="button" id="twt-aeo-vis-preview"><?php echo $saved ? esc_html__( 'Rebuild from templates', 'twt-aeo-ultimate' ) : esc_html__( 'Build the question list', 'twt-aeo-ultimate' ); ?></button>
+					<button type="button" class="button" id="twt-aeo-vis-services-open" aria-expanded="false" aria-controls="twt-aeo-vis-services"><?php esc_html_e( 'Service page questions', 'twt-aeo-ultimate' ); ?></button>
 					<?php if ( $saved ) : ?>
 						<button type="button" class="button" id="twt-aeo-vis-polish" title="<?php esc_attr_e( 'Post titles dropped into templates can read clumsily. This sends the post questions to your enrichment AI provider (the one behind meta descriptions) and keeps the natural rewrites — a few cheap calls, nothing web-searched, nothing run.', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'Polish awkward questions with AI', 'twt-aeo-ultimate' ); ?></button>
 						<button type="button" class="button-link" id="twt-aeo-vis-reset-q"><?php esc_html_e( 'Reset to templates', 'twt-aeo-ultimate' ); ?></button>
 					<?php endif; ?>
 					<span class="twt-aeo-vis__status" id="twt-aeo-vis-q-status" aria-live="polite"></span>
 				</div>
+				<?php self::render_services( $d ); ?>
 				<form id="twt-aeo-vis-q-form" class="twt-aeo-vis__qform">
 					<div id="twt-aeo-vis-q-list">
 						<?php if ( $saved ) : ?>
@@ -1373,6 +1394,69 @@ final class TWTAEO_Page_AI_Visibility {
 				</form>
 			</div>
 		</section>
+		<?php
+	}
+
+	/** The service page picker: which pages sell a service, and what to call each one. */
+	private static function render_services( array $d ) {
+		$found = array();
+		$other = array();
+		foreach ( TWTAEO_Visibility_Inputs::service_candidates() as $row ) {
+			if ( $row['detected'] || $row['on'] ) {
+				$found[] = $row;
+			} else {
+				$other[] = $row;
+			}
+		}
+		$per  = (int) $d['alloc']['per_service'];
+		$area = TWTAEO_Visibility_Inputs::service_place();
+		?>
+		<div class="twt-aeo-vis__services" id="twt-aeo-vis-services" hidden>
+			<p class="twt-aeo-card__note"><?php esc_html_e( 'Tick the pages that sell a service and check the name beside each one: the questions are built around it, so write it the way a customer would say it (“drain cleaning”, “personal injury lawyer”). Building the questions spends nothing.', 'twt-aeo-ultimate' ); ?></p>
+			<p class="twt-aeo-vis__services-area">
+				<label for="twt-aeo-vis-services-place"><strong><?php esc_html_e( 'Where you work', 'twt-aeo-ultimate' ); ?></strong></label>
+				<input type="text" id="twt-aeo-vis-services-place" class="regular-text" maxlength="<?php echo esc_attr( TWTAEO_Visibility_Inputs::SERVICE_LABEL_MAX ); ?>" value="<?php echo esc_attr( $area ); ?>" placeholder="<?php esc_attr_e( 'Tampa, FL', 'twt-aeo-ultimate' ); ?>">
+				<span class="twt-aeo-vis__muted"><?php esc_html_e( 'A local business: your city, so questions ask for the service there. Leave it empty if you sell everywhere. A page about one town can name its own place beside it.', 'twt-aeo-ultimate' ); ?></span>
+			</p>
+			<?php if ( $found ) : ?>
+				<p class="twt-aeo-vis__services-ticks">
+					<button type="button" class="button-link" data-services-tick="1"><?php esc_html_e( 'Tick all', 'twt-aeo-ultimate' ); ?></button>
+					<button type="button" class="button-link" data-services-tick="0"><?php esc_html_e( 'Untick all', 'twt-aeo-ultimate' ); ?></button>
+				</p>
+				<ul class="twt-aeo-vis__services-list" data-services-found>
+					<?php foreach ( $found as $row ) { self::render_service_row( $row, $area ); } ?>
+				</ul>
+			<?php else : ?>
+				<p class="twt-aeo-vis__muted"><?php esc_html_e( 'No service pages recognized from their addresses. Pick them from your other pages below.', 'twt-aeo-ultimate' ); ?></p>
+			<?php endif; ?>
+			<?php if ( $other ) : ?>
+				<details <?php echo $found ? '' : 'open'; ?>>
+					<?php /* translators: %d: number of pages not recognized as service pages. */ ?>
+					<summary><?php echo esc_html( sprintf( _n( '%d other page', '%d other pages', count( $other ), 'twt-aeo-ultimate' ), count( $other ) ) ); ?></summary>
+					<ul class="twt-aeo-vis__services-list">
+						<?php foreach ( $other as $row ) { self::render_service_row( $row, $area ); } ?>
+					</ul>
+				</details>
+			<?php endif; ?>
+			<div class="twt-aeo-vis__actions">
+				<label><?php esc_html_e( 'Questions per page', 'twt-aeo-ultimate' ); ?>
+					<input type="number" id="twt-aeo-vis-services-n" class="small-text" min="1" max="<?php echo esc_attr( TWTAEO_Visibility_Types::ALLOCATION_MAX['per_service'] ); ?>" value="<?php echo esc_attr( $per > 0 ? $per : TWTAEO_Visibility_Types::PRESETS['standard']['per_service'] ); ?>">
+				</label>
+				<button type="button" class="button button-primary" id="twt-aeo-vis-services-build"><?php esc_html_e( 'Build service page questions', 'twt-aeo-ultimate' ); ?></button>
+				<span class="twt-aeo-vis__status" id="twt-aeo-vis-services-status" aria-live="polite"></span>
+			</div>
+		</div>
+		<?php
+	}
+
+	private static function render_service_row( array $row, $area ) {
+		?>
+		<li data-service-id="<?php echo esc_attr( $row['id'] ); ?>">
+			<input type="checkbox" data-service-on <?php checked( $row['on'] ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: page title */ __( 'Ask about %s', 'twt-aeo-ultimate' ), $row['title'] ) ); ?>">
+			<input type="text" data-service-label maxlength="<?php echo esc_attr( TWTAEO_Visibility_Inputs::SERVICE_LABEL_MAX ); ?>" value="<?php echo esc_attr( $row['label'] ); ?>" placeholder="<?php esc_attr_e( 'Name the service', 'twt-aeo-ultimate' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: page title */ __( 'Service name for %s', 'twt-aeo-ultimate' ), $row['title'] ) ); ?>">
+			<input type="text" data-service-place maxlength="<?php echo esc_attr( TWTAEO_Visibility_Inputs::SERVICE_LABEL_MAX ); ?>" value="<?php echo esc_attr( $row['place'] ); ?>" placeholder="<?php echo esc_attr( '' !== $area ? $area : __( 'Everywhere', 'twt-aeo-ultimate' ) ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: page title */ __( 'Place for %s', 'twt-aeo-ultimate' ), $row['title'] ) ); ?>">
+			<a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $row['path'] ); ?></a>
+		</li>
 		<?php
 	}
 
@@ -1549,6 +1633,14 @@ final class TWTAEO_Page_AI_Visibility {
 						<?php esc_html_e( 'and come back.', 'twt-aeo-ultimate' ); ?>
 					</div>
 				<?php endif; ?>
+				<div class="twt-aeo-vis__persona-pick">
+					<label for="twt-aeo-vis-scope"><?php esc_html_e( 'What to ask', 'twt-aeo-ultimate' ); ?></label>
+					<select id="twt-aeo-vis-scope">
+						<option value=""><?php esc_html_e( 'Everything in the allocation', 'twt-aeo-ultimate' ); ?></option>
+						<option value="<?php echo esc_attr( TWTAEO_Visibility_Types::SCOPE_SERVICE ); ?>"><?php esc_html_e( 'Service pages only', 'twt-aeo-ultimate' ); ?></option>
+					</select>
+					<span class="twt-aeo-vis__muted"><?php esc_html_e( 'Service pages only asks just the questions about your service pages: use it for a baseline on new pages, then again later to see what moved. These runs are compared with each other, never with full runs.', 'twt-aeo-ultimate' ); ?></span>
+				</div>
 				<?php if ( ! empty( $d['personas_on'] ) ) : ?>
 				<div class="twt-aeo-vis__persona-pick">
 					<label for="twt-aeo-vis-persona"><?php esc_html_e( 'Ask as', 'twt-aeo-ultimate' ); ?></label>
@@ -1658,8 +1750,8 @@ final class TWTAEO_Page_AI_Visibility {
 			}
 		}
 
-		// A run is only ever compared with runs asked as the same persona AND
-		// from the same place (the baseline and "no location" count as their
+		// A run is only ever compared with runs of the same scope, asked as
+		// the same persona AND from the same place (the baseline and "no location" count as their
 		// own). Mixing them would show a persona's or a market's difference as
 		// a gain or a loss over time.
 		$compare_key    = self::compare_key( $selected );
@@ -1801,6 +1893,7 @@ final class TWTAEO_Page_AI_Visibility {
 							/* translators: %d: follow-up checks asked after the first answers (journey mode). */
 							. ( ! empty( $s['turns'] ) ? ' + ' . sprintf( _n( '%d follow-up turn', '%d follow-up turns', (int) $s['turns'], 'twt-aeo-ultimate' ), (int) $s['turns'] ) : '' )
 							. ' · ' . ( isset( $s['status'] ) ? (string) $s['status'] : '' )
+							. ( self::is_service_run( $s ) ? ' · ' . __( 'service pages only', 'twt-aeo-ultimate' ) : '' )
 							/* translators: %s: persona the run was asked as. */
 							. ( '' !== self::persona_label( $s ) ? ' · ' . sprintf( __( 'as %s', 'twt-aeo-ultimate' ), self::persona_label( $s ) ) : '' )
 							/* translators: %s: where the run searched from, e.g. "Tampa, Florida, United States". */
@@ -1892,6 +1985,9 @@ final class TWTAEO_Page_AI_Visibility {
 		<p class="twt-aeo-vis__muted">
 			<?php /* translators: 1: run start date, 2: run status. */ ?>
 			<?php echo esc_html( sprintf( __( 'Run started %1$s · %2$s', 'twt-aeo-ultimate' ), self::fmt_date( isset( $selected['started_at'] ) ? $selected['started_at'] : '', true ), $status ) ); ?>
+			<?php if ( self::is_service_run( $selected ) ) : ?>
+				· <strong><?php esc_html_e( 'service pages only', 'twt-aeo-ultimate' ); ?></strong>
+			<?php endif; ?>
 			<?php if ( '' !== $persona_label ) : ?>
 				<?php /* translators: %s: persona the run was asked as. */ ?>
 				· <strong><?php echo esc_html( sprintf( __( 'asked as %s', 'twt-aeo-ultimate' ), $persona_label ) ); ?></strong>
@@ -2986,6 +3082,9 @@ final class TWTAEO_Page_AI_Visibility {
 		if ( 'posts' === $value ) {
 			return isset( $covered['post'] );
 		}
+		if ( 'services' === $value ) {
+			return isset( $covered['service'] );
+		}
 		if ( 0 === strpos( $value, 'postcat:' ) ) {
 			// Post categories are matched per post, not by scope_id — the run
 			// either has post questions or it does not.
@@ -2996,7 +3095,7 @@ final class TWTAEO_Page_AI_Visibility {
 
 	/**
 	 * Questions in a scope. '' = all; 'products' = collection/type/product;
-	 * 'posts' = post; 'collection:ID' / 'type:NAME' / 'brand:SCOPE_ID' = that
+	 * 'posts' = post; 'services' = service; 'service:ID' / 'collection:ID' / 'type:NAME' / 'brand:SCOPE_ID' = that
 	 * level + scope_id; 'postcat:ID' = post questions whose post is in that
 	 * category.
 	 *
@@ -3029,6 +3128,12 @@ final class TWTAEO_Page_AI_Visibility {
 				case 'posts':
 					$keep = 'post' === $level;
 					break;
+				case 'services':
+					$keep = 'service' === $level;
+					break;
+				case 'service':
+					$keep = 'service' === $level && $sid === $arg;
+					break;
 				case 'collection':
 					$keep = 'collection' === $level && $sid === $arg;
 					break;
@@ -3054,12 +3159,13 @@ final class TWTAEO_Page_AI_Visibility {
 		$scope = (string) $scope;
 		if ( '' === $scope ) {
 			return sprintf(
-				/* translators: 1-4: counts */
-				__( '%1$d categories · %2$d types · %3$d products · %4$d posts in scope', 'twt-aeo-ultimate' ),
+				/* translators: 1-5: counts */
+				__( '%5$d service pages · %1$d categories · %2$d types · %3$d products · %4$d posts in scope', 'twt-aeo-ultimate' ),
 				(int) $counts['collections'],
 				(int) $counts['types'],
 				(int) $counts['products'],
-				(int) $counts['posts']
+				(int) $counts['posts'],
+				(int) $counts['services']
 			);
 		}
 		$ids = array();
@@ -3070,6 +3176,10 @@ final class TWTAEO_Page_AI_Visibility {
 		if ( 'products' === $scope ) {
 			/* translators: %d: number of catalogue items the scope covers. */
 			return sprintf( __( '%d catalogue items in scope', 'twt-aeo-ultimate' ), $n );
+		}
+		if ( 'services' === $scope ) {
+			/* translators: %d: number of service pages the scope covers. */
+			return sprintf( _n( '%d service page in scope', '%d service pages in scope', $n, 'twt-aeo-ultimate' ), $n );
 		}
 		if ( 'posts' === $scope || 0 === strpos( $scope, 'postcat:' ) ) {
 			/* translators: %d: number of posts the scope covers. */
@@ -3306,6 +3416,12 @@ final class TWTAEO_Page_AI_Visibility {
 				}
 			}
 			return array( 'href' => $faq, 'label' => __( 'Product FAQs', 'twt-aeo-ultimate' ) );
+		}
+		if ( 'service' === $level ) {
+			$edit = ctype_digit( $sid ) ? get_edit_post_link( (int) $sid, 'raw' ) : '';
+			if ( $edit ) {
+				return array( 'href' => $edit, 'label' => __( 'Edit service page', 'twt-aeo-ultimate' ) );
+			}
 		}
 		if ( 'post' === $level ) {
 			$edit = ctype_digit( $sid ) ? get_edit_post_link( (int) $sid, 'raw' ) : '';
