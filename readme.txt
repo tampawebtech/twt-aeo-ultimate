@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.43.1
+Stable tag: 2.44.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -223,6 +223,10 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.44.0 =
+* New: duplicate FAQ schema alert. With the FAQ Detector module on, an exclamation mark appears on TWT AEO and Schema Detector in the menu when a page publishes FAQ schema twice, for example from a schema plugin and a Custom HTML block. The FAQ tab shows where each copy comes from, and you can remove AEO Ultimate's copy, check again or ignore it.
+* New: the Claude connector lists pages with duplicate FAQ schema, and warns before adding FAQ schema to a page that already has some.
+
 = 2.43.1 =
 * Fixed: FAQs built with WordPress Details blocks (click to open) are now read. Before, the page was reported as having no FAQ, or section titles that end in a question mark were used as the FAQ instead. With the FAQ Detector module on, FAQ schema the plugin wrote from those titles is corrected the next time you save the page. Schema you edited yourself is not changed.
 
@@ -392,6 +396,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.30.7 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.44.0 =
+Get an exclamation mark in the menu when a page publishes FAQ schema twice, with where each copy comes from. Needs the FAQ Detector module.
 
 = 2.43.1 =
 FAQs built with WordPress Details blocks are now read, so FAQ schema carries the questions visitors see on the page.

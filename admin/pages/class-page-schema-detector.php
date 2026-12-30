@@ -119,6 +119,11 @@ class TWTAEO_Page_Schema_Detector {
 			array( 'page' => 'twt-aeo-schema-detector', 'tab' => 'faq' ),
 			admin_url( 'admin.php' )
 		);
+		$duplicates  = TWTAEO_FAQ_Duplicates::open();
+		if ( isset( $_GET['rescanned'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only queues a read-only check.
+			TWTAEO_FAQ_Duplicates::sweep();
+		}
+		self::render_faq_duplicates( $duplicates );
 		?>
 
 		<section class="twt-aeo-section">
@@ -214,7 +219,7 @@ class TWTAEO_Page_Schema_Detector {
 						$post    = $item['post'];
 						$faq     = $item['faq_data'];
 						$drift   = isset( $faq['drift'] ) ? $faq['drift'] : array( 'state' => 'none', 'origin' => '', 'added' => array(), 'removed' => array(), 'edited' => array() );
-						$row_cls = ( $faq['needs_schema'] || ! empty( $faq['out_of_date'] ) ) ? 'twt-aeo-page-row--issues' : 'twt-aeo-page-row--ok';
+						$row_cls = ( $faq['needs_schema'] || ! empty( $faq['out_of_date'] ) || isset( $duplicates[ $post->ID ] ) ) ? 'twt-aeo-page-row--issues' : 'twt-aeo-page-row--ok';
 						$method_labels = array(
 							'block'             => 'FAQ Block',
 							'accordion'         => 'Accordion Block',
@@ -250,6 +255,9 @@ class TWTAEO_Page_Schema_Detector {
 								<?php endif; ?>
 							</td>
 							<td>
+								<?php if ( isset( $duplicates[ $post->ID ] ) ) : ?>
+									<div class="twt-aeo-faq-dup-tag" data-post-id="<?php echo esc_attr( $post->ID ); ?>" style="margin-bottom:4px;"><span class="twt-aeo-badge twt-aeo-badge--warn"><?php esc_html_e( 'Duplicate FAQ schema', 'twt-aeo-ultimate' ); ?></span></div>
+								<?php endif; ?>
 								<?php if ( 'orphaned' === $drift['state'] ) : ?>
 									<span class="twt-aeo-badge twt-aeo-badge--warn"><?php esc_html_e( 'FAQ section removed', 'twt-aeo-ultimate' ); ?></span>
 									<div style="font-size:12px;color:#646970;margin-top:4px;max-width:320px;"><?php esc_html_e( 'The page no longer shows questions and answers, but its FAQ schema still does. Google requires FAQ content to be visible on the page: remove the schema, or add the FAQ back.', 'twt-aeo-ultimate' ); ?></div>
@@ -287,7 +295,7 @@ class TWTAEO_Page_Schema_Detector {
 									</div>
 								<?php elseif ( $faq['needs_schema'] ) : ?>
 									<span class="twt-aeo-badge twt-aeo-badge--warn"><?php esc_html_e( 'Add FAQPage schema', 'twt-aeo-ultimate' ); ?></span>
-								<?php else : ?>
+								<?php elseif ( ! isset( $duplicates[ $post->ID ] ) ) : ?>
 									<span class="twt-aeo-badge" style="background:rgba(22,163,74,.1);color:#16a34a;"><?php esc_html_e( 'Good', 'twt-aeo-ultimate' ); ?></span>
 								<?php endif; ?>
 							</td>
@@ -369,6 +377,12 @@ class TWTAEO_Page_Schema_Detector {
 				$row.removeClass('twt-aeo-page-row--issues').addClass('twt-aeo-page-row--ok');
 			}
 
+			function warnIfDuplicate( r, result ) {
+				if ( r.data.duplicate ) {
+					$('<div style="color:#b91c1c;max-width:320px;"></div>').text(<?php echo wp_json_encode( __( 'This page already had FAQ schema from somewhere else, so it now has two. Reload to see where.', 'twt-aeo-ultimate' ) ); ?>).appendTo( result );
+				}
+			}
+
 			$('#twt-aeo-faq-gen-all').on('click', function(){
 				var btn    = $(this);
 				var nonce  = btn.data('nonce');
@@ -442,6 +456,7 @@ class TWTAEO_Page_Schema_Detector {
 						btn.prop('disabled', false).text('<?php echo esc_js( __( 'Regenerate', 'twt-aeo-ultimate' ) ); ?>');
 						result.css('color','#16a34a').text(' ✓ ' + r.data.qa_count + ' Q&A saved');
 						markFaqRowDone( postId );
+						warnIfDuplicate( r, result );
 					} else {
 						btn.prop('disabled', false).text('<?php echo esc_js( __( 'Add FAQ Schema', 'twt-aeo-ultimate' ) ); ?>');
 						result.css('color','#dc2626').text(' ✗ ' + (r.data.message || 'Error'));
@@ -465,6 +480,7 @@ class TWTAEO_Page_Schema_Detector {
 					if (r.success) {
 						btn.remove();
 						result.css('color','#16a34a').text(' ✓ ' + r.data.qa_count + ' ' + <?php echo wp_json_encode( __( 'Q&A updated from the page', 'twt-aeo-ultimate' ) ); ?>);
+						warnIfDuplicate( r, result );
 					} else {
 						btn.prop('disabled', false);
 						result.css('color','#dc2626').text(' ✗ ' + (r.data.message || 'Error'));
@@ -473,6 +489,47 @@ class TWTAEO_Page_Schema_Detector {
 					btn.prop('disabled', false);
 					result.css('color','#dc2626').text(' ✗ Request failed');
 				});
+			});
+
+			$(document).on('click', '.twt-aeo-faq-dup-btn', function(){
+				var btn    = $(this);
+				var row    = btn.closest('.twt-aeo-faq-dup');
+				var id     = row.data('post-id');
+				var out    = row.find('.twt-aeo-faq-dup__result');
+				var act    = btn.data('do');
+				var nonce  = $('#twt-aeo-faq-dups').data('nonce');
+				if ( act === 'remove' && ! window.confirm(<?php echo wp_json_encode( __( 'Remove the FAQ schema AEO Ultimate saved for this page? The questions on the page and the other FAQ schema stay as they are.', 'twt-aeo-ultimate' ) ); ?>) ) {
+					return;
+				}
+				function failed( text ) {
+					row.find('button').prop('disabled', false);
+					out.css('color','#b91c1c').text( text || <?php echo wp_json_encode( __( 'That did not work. Try again.', 'twt-aeo-ultimate' ) ); ?> );
+				}
+				// Take the page off the list, and the marks off the menu with the last one.
+				function settled( text ) {
+					row.find('button').remove();
+					row.removeClass('twt-aeo-faq-dup');
+					out.css('color','#15803d').text( '✓ ' + text );
+					$('.twt-aeo-faq-dup-tag[data-post-id="' + id + '"]').remove();
+					if ( ! $('.twt-aeo-faq-dup').length ) {
+						$('.twt-aeo-faq-mark').remove();
+					}
+				}
+				function check() {
+					$.post(ajaxurl, { action: 'twtaeo_faq_dup_check', nonce: nonce, post_id: id }, function(r){
+						if ( ! r.success ) { failed( r.data && r.data.message ); }
+						else if ( r.data.open ) { failed( r.data.message ); }
+						else { settled( r.data.message ); }
+					}).fail(function(){ failed(); });
+				}
+				row.find('button').prop('disabled', true);
+				out.removeAttr('style').text(<?php echo wp_json_encode( __( 'Checking…', 'twt-aeo-ultimate' ) ); ?>);
+				if ( act === 'check' ) { check(); return; }
+				$.post(ajaxurl, { action: act === 'remove' ? 'twtaeo_faq_remove_schema' : 'twtaeo_faq_dup_ignore', nonce: nonce, post_id: id }, function(r){
+					if ( ! r.success ) { failed( r.data && r.data.message ); }
+					else if ( act === 'remove' ) { check(); }
+					else { settled(<?php echo wp_json_encode( __( 'Ignored until this page\'s FAQ schema changes.', 'twt-aeo-ultimate' ) ); ?>); }
+				}).fail(function(){ failed(); });
 			});
 
 			$(document).on('click', '.twt-aeo-faq-remove', function(){
@@ -500,6 +557,56 @@ class TWTAEO_Page_Schema_Detector {
 		<?php
 		$js = ob_get_clean();
 		wp_add_inline_script( 'twt-aeo-admin', $js );
+	}
+
+	/**
+	 * The pages behind the exclamation mark in the menu, with what to do.
+	 *
+	 * @param array $duplicates From TWTAEO_FAQ_Duplicates::open().
+	 */
+	private static function render_faq_duplicates( array $duplicates ) {
+		if ( ! $duplicates ) {
+			return;
+		}
+		$shown = array_slice( $duplicates, 0, 50, true );
+		_prime_post_caches( array_keys( $shown ), false, true );
+		?>
+		<section class="twt-aeo-section" id="twt-aeo-faq-dups" data-nonce="<?php echo esc_attr( wp_create_nonce( TWTAEO_FAQ_Detector::NONCE_GENERATE ) ); ?>">
+			<div class="twt-aeo-card" style="border-left:4px solid #dc2626;">
+				<h2 style="margin:0 0 6px;font-size:16px;">
+					<span class="dashicons dashicons-warning" style="color:#dc2626;" aria-hidden="true"></span>
+					<?php
+					/* translators: %d: number of pages. */
+					echo esc_html( sprintf( _n( '%d page may have duplicate FAQ schema', '%d pages may have duplicate FAQ schema', count( $duplicates ), 'twt-aeo-ultimate' ), count( $duplicates ) ) );
+					?>
+				</h2>
+				<p style="margin:0 0 4px;max-width:820px;"><?php esc_html_e( 'Google expects one FAQPage schema per page. Keep the one that matches the questions on the page, and remove the others where they were added.', 'twt-aeo-ultimate' ); ?></p>
+				<?php foreach ( $shown as $id => $dup ) : ?>
+				<div class="twt-aeo-faq-dup" data-post-id="<?php echo esc_attr( $id ); ?>" style="padding:12px 0;border-top:1px solid #e5e7eb;margin-top:12px;">
+					<strong><?php echo esc_html( get_the_title( $id ) ); ?></strong>
+					<div style="margin:4px 0 8px;">
+						<?php
+						echo esc_html(
+							$dup['confirmed']
+								/* translators: 1: number of copies, 2: list of places the schema comes from. */
+								? sprintf( __( '%1$d on the live page, from: %2$s.', 'twt-aeo-ultimate' ), array_sum( $dup['sources'] ), implode( '; ', TWTAEO_FAQ_Duplicates::describe( $dup['sources'] ) ) )
+								/* translators: 1: number of copies, 2: list of places the schema comes from. */
+								: sprintf( __( '%1$d saved, from: %2$s. The live page has not been checked yet.', 'twt-aeo-ultimate' ), array_sum( $dup['sources'] ), implode( '; ', TWTAEO_FAQ_Duplicates::describe( $dup['sources'] ) ) )
+						);
+						?>
+					</div>
+					<a class="button button-small" href="<?php echo esc_url( (string) get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit page', 'twt-aeo-ultimate' ); ?></a>
+					<?php if ( isset( $dup['sources']['aeo'] ) ) : ?>
+					<button type="button" class="button button-small twt-aeo-faq-dup-btn" data-do="remove"><?php esc_html_e( 'Remove AEO Ultimate\'s copy', 'twt-aeo-ultimate' ); ?></button>
+					<?php endif; ?>
+					<button type="button" class="button button-small twt-aeo-faq-dup-btn" data-do="check"><?php esc_html_e( 'Check again', 'twt-aeo-ultimate' ); ?></button>
+					<button type="button" class="button button-small twt-aeo-faq-dup-btn" data-do="ignore"><?php esc_html_e( 'Ignore', 'twt-aeo-ultimate' ); ?></button>
+					<span class="twt-aeo-faq-dup__result" role="status" style="margin-left:6px;"></span>
+				</div>
+				<?php endforeach; ?>
+			</div>
+		</section>
+		<?php
 	}
 
 	// ── Service tab ──────────────────────────────────────────────────────────

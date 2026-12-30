@@ -1175,12 +1175,21 @@ final class TWTAEO_Abilities {
 			}
 		}
 
+		$duplicates = array();
+		foreach ( array_slice( TWTAEO_FAQ_Duplicates::open(), 0, 30, true ) as $id => $dup ) {
+			$duplicates[] = self::post_ref( $id ) + array(
+				'published_by'          => TWTAEO_FAQ_Duplicates::describe( $dup['sources'] ),
+				'seen_on_the_live_page' => $dup['confirmed'],
+			);
+		}
+
 		return array(
-			'pages_checked'      => count( $ids ),
-			'pages_with_faq'     => $with_faq,
-			'missing_faq_schema' => $missing,
-			'out_of_date_schema' => $drifted,
-			'notes'              => array(
+			'pages_checked'        => count( $ids ),
+			'pages_with_faq'       => $with_faq,
+			'missing_faq_schema'   => $missing,
+			'out_of_date_schema'   => $drifted,
+			'duplicate_faq_schema' => $duplicates,
+			'notes'                => array(
 				__( 'state "changed": the page\'s questions differ from its FAQ schema. state "orphaned": the FAQ section is gone from the page but its schema is still published, so search engines see markup for content that is not there.', 'twt-aeo-ultimate' ),
 				__( 'Results reflect each page\'s last save or the last scan on the Schema Detector screen.', 'twt-aeo-ultimate' ),
 			),

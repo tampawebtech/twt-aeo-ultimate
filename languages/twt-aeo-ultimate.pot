@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: TWT AEO Ultimate 2.43.1\n"
+"Project-Id-Version: TWT AEO Ultimate 2.44.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/twt-aeo-ultimate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22957,4 +22957,97 @@ msgstr ""
 
 #: public/js/reviews.js:52
 msgid "Connection error. Please try again."
+msgstr ""
+
+#. translators: %d: number of pages.
+#: includes/class-faq-duplicates.php
+msgid "%d page may have duplicate FAQ schema"
+msgid_plural "%d pages may have duplicate FAQ schema"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-faq-duplicates.php
+msgid "the page content itself, such as a Custom HTML block"
+msgstr ""
+
+#: includes/class-faq-duplicates.php
+msgid "Schema & Structured Data for WP & AMP"
+msgstr ""
+
+#: includes/class-faq-duplicates.php
+msgid "another plugin or your theme"
+msgstr ""
+
+#. translators: 1: where the schema comes from, 2: number of copies.
+#: includes/class-faq-duplicates.php
+#, php-format
+msgid "%1$s (%2$d copies)"
+msgstr ""
+
+#: includes/class-faq-duplicates.php
+msgid "That page was not found."
+msgstr ""
+
+#: includes/class-faq-duplicates.php
+msgid "No duplicate found."
+msgstr ""
+
+#. translators: %s: list of places the schema comes from.
+#: includes/class-faq-duplicates.php
+#, php-format
+msgid "Still there, from: %s."
+msgstr ""
+
+#: includes/class-faq-duplicates.php
+msgid "The page could not be opened from your server, so this could not be confirmed."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "Duplicate FAQ schema"
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "This page already had FAQ schema from somewhere else, so it now has two. Reload to see where."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "Remove the FAQ schema AEO Ultimate saved for this page? The questions on the page and the other FAQ schema stay as they are."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "That did not work. Try again."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "Ignored until this page's FAQ schema changes."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "Google expects one FAQPage schema per page. Keep the one that matches the questions on the page, and remove the others where they were added."
+msgstr ""
+
+#. translators: 1: number of copies, 2: list of places the schema comes from.
+#: admin/pages/class-page-schema-detector.php
+#, php-format
+msgid "%1$d on the live page, from: %2$s."
+msgstr ""
+
+#. translators: 1: number of copies, 2: list of places the schema comes from.
+#: admin/pages/class-page-schema-detector.php
+#, php-format
+msgid "%1$d saved, from: %2$s. The live page has not been checked yet."
+msgstr ""
+
+#: admin/pages/class-page-schema-detector.php
+msgid "Remove AEO Ultimate's copy"
+msgstr ""
+
+#: admin/class-metabox.php
+msgid "Possible duplicate FAQ schema"
+msgstr ""
+
+#. translators: %s: list of places the schema comes from.
+#: includes/class-owner-actions.php
+#, php-format
+msgid "This page already has FAQ schema from: %s. Saving this gives it two. Remove the other one first, or leave this page as it is."
 msgstr ""

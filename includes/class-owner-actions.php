@@ -952,6 +952,11 @@ final class TWTAEO_Owner_Actions {
 				$out['warning'] = __( 'The current FAQ schema was edited by hand. Updating it replaces those edits with what the page says now.', 'twt-aeo-ultimate' );
 			}
 		}
+		$others = array_diff_key( TWTAEO_FAQ_Duplicates::known_sources( $p['post'] ), array( 'aeo' => 0 ) );
+		if ( $others ) {
+			/* translators: %s: list of places the schema comes from. */
+			$out['duplicate_warning'] = sprintf( __( 'This page already has FAQ schema from: %s. Saving this gives it two. Remove the other one first, or leave this page as it is.', 'twt-aeo-ultimate' ), implode( '; ', TWTAEO_FAQ_Duplicates::describe( $others ) ) );
+		}
 		return $out;
 	}
 

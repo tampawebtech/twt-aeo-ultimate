@@ -73,6 +73,8 @@ class TWTAEO_Admin_Menu {
 	 * registered submenu pages (access + parent detection need that on WP 7);
 	 * only their menu items are suppressed.
 	 *
+	 * Also draws the duplicate FAQ mark: WordPress 7.2 has no badge style for it.
+	 *
 	 * Also caps the hover flyout. With most modules on, the TWT AEO submenu is
 	 * taller than a laptop screen; on any other admin screen WordPress shows it
 	 * as a flyout pinned to the window, so the lower items could not be reached.
@@ -92,6 +94,10 @@ class TWTAEO_Admin_Menu {
 				max-height: calc(100vh - 80px);
 				overflow-y: auto;
 				overscroll-behavior: contain;
+			}
+			#adminmenu .twt-aeo-faq-mark {
+				display: inline-block; box-sizing: border-box; min-width: 18px; height: 18px; margin: 0 0 0 4px; padding: 0 5px;
+				border-radius: 9px; background: #d63638; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: middle;
 			}
 			@media screen and (min-width: 961px) {
 				.auto-fold #adminmenu #toplevel_page_twt-aeo.wp-has-current-submenu .wp-submenu { max-height: none; overflow-y: visible; }
@@ -121,10 +127,13 @@ class TWTAEO_Admin_Menu {
 		// them; credential/config pages below stay on 'manage_options' (admins only).
 		$cap = class_exists( 'TWTAEO_Roles' ) ? TWTAEO_Roles::CAP : 'manage_options';
 
+		// An exclamation mark when a page publishes FAQ schema twice.
+		$faq_badge = TWTAEO_FAQ_Duplicates::menu_badge();
+
 		// Top-level menu.
 		add_menu_page(
 			__( 'TWT AEO', 'twt-aeo-ultimate' ),
-			__( 'TWT AEO', 'twt-aeo-ultimate' ),
+			__( 'TWT AEO', 'twt-aeo-ultimate' ) . $faq_badge,
 			$cap,
 			'twt-aeo',
 			array( 'TWTAEO_Page_Dashboard_V2', 'render' ),
@@ -223,7 +232,7 @@ class TWTAEO_Admin_Menu {
 			add_submenu_page(
 				'twt-aeo',
 				__( 'Schema Detector', 'twt-aeo-ultimate' ),
-				__( 'Schema Detector', 'twt-aeo-ultimate' ),
+				__( 'Schema Detector', 'twt-aeo-ultimate' ) . $faq_badge,
 				$cap,
 				'twt-aeo-schema-detector',
 				array( 'TWTAEO_Page_Schema_Detector', 'render' )

@@ -1,6 +1,13 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.44.0 =
+
+* **New: duplicate FAQ schema alert** (`class-faq-duplicates.php`, part of the FAQ Detector module). When a page publishes FAQPage schema more than once, an exclamation mark appears on TWT AEO and Schema Detector in the admin menu. The FAQ tab lists each page and where every copy comes from: AEO Ultimate, the page content, Schema & Structured Data for WP, Yoast SEO, Rank Math, All in One SEO, or another plugin or the theme. The order they were added in does not matter.
+* **How it checks:** known places are read on every save. The public page is then opened in the background and its FAQPage schemas are counted, which finds other plugins and clears false alarms. All pages are checked after the update, once a week, on Rescan, and when a plugin is activated or deactivated.
+* **What you can do:** edit the page, remove AEO Ultimate's copy, check again, or ignore the page until its FAQ schema changes. Nothing is removed automatically.
+* **Claude connector:** `get_faq_schema_status` lists `duplicate_faq_schema`, and the `sync_faq_schema` preview warns when the page already has FAQ schema from somewhere else.
+
 = 2.43.1 =
 
 * **Fixed: FAQs in Details blocks were not read** (`class-faq-detector.php`). Questions in WordPress's Details block, or any `<details><summary>` markup, now count as the page's FAQ, with the whole answer. Until now such a page was reported as having no FAQ, or its section titles that end in a question mark were published as the FAQ instead. Needs two or more questions; a summary that is not a question is left out.

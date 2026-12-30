@@ -201,6 +201,7 @@ class TWTAEO_Metabox {
 			<?php endif; ?>
 
 			<?php // ── FAQ Detector results ────────────────────────────────── ?>
+			<?php self::faq_duplicate_note( $post->ID ); ?>
 			<?php if ( $faq_scan && ( $faq_scan['has_faq_content'] || ! empty( $faq_scan['out_of_date'] ) ) ) : ?>
 			<div class="twt-aeo-metabox__section" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08);">
 				<div class="twt-aeo-metabox__section-title">
@@ -257,6 +258,18 @@ class TWTAEO_Metabox {
 			<?php endif; ?>
 
 		</div>
+		<?php
+	}
+
+	/** Warn that a page publishes FAQ schema more than once. */
+	private static function faq_duplicate_note( $post_id ) {
+		$open = TWTAEO_FAQ_Duplicates::open();
+		if ( ! isset( $open[ $post_id ] ) ) {
+			return;
+		}
+		?>
+		<p style="margin:8px 0;"><span class="twt-aeo-metabox__tag twt-aeo-metabox__tag--missing"><?php esc_html_e( 'Possible duplicate FAQ schema', 'twt-aeo-ultimate' ); ?></span>
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=twt-aeo-schema-detector&tab=faq' ) ); ?>"><?php esc_html_e( 'Review', 'twt-aeo-ultimate' ); ?></a></p>
 		<?php
 	}
 
@@ -340,6 +353,7 @@ class TWTAEO_Metabox {
 				<?php esc_html_e( 'Not scanned yet. Save this page to run an AEO scan.', 'twt-aeo-ultimate' ); ?>
 			</div>
 
+			<?php self::faq_duplicate_note( $post->ID ); ?>
 			<?php if ( $faq_scan && ( $faq_scan['has_faq_content'] || ! empty( $faq_scan['out_of_date'] ) ) ) : ?>
 			<div class="twt-aeo-metabox__section" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08);">
 				<div class="twt-aeo-metabox__section-title"><?php esc_html_e( 'FAQ Content', 'twt-aeo-ultimate' ); ?></div>

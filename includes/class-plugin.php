@@ -96,6 +96,7 @@ class TWTAEO_Plugin {
 
 		if ( $this->modules->is_active( 'faq-detector' ) ) {
 			add_action( 'init', array( 'TWTAEO_FAQ_Detector', 'register_hooks' ) );
+			add_action( 'init', array( 'TWTAEO_FAQ_Duplicates', 'register_hooks' ) );
 		}
 		if ( $this->modules->is_active( 'service-detector' ) ) {
 			add_action( 'init', array( 'TWTAEO_Service_Detector', 'register_hooks' ) );
@@ -2378,6 +2379,7 @@ class TWTAEO_Plugin {
 			'post_id'    => $post_id,
 			'post_title' => get_the_title( $post_id ),
 			'qa_count'   => count( $qa_pairs ),
+			'duplicate'  => array_sum( TWTAEO_FAQ_Duplicates::known_sources( $post ) ) > 1,
 		) );
 	}
 

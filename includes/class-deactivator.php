@@ -50,6 +50,9 @@ class TWTAEO_Deactivator {
 		if ( class_exists( 'TWTAEO_AI_Description' ) ) {
 			TWTAEO_AI_Description::stop_job();
 		}
+		if ( class_exists( 'TWTAEO_FAQ_Duplicates' ) ) {
+			TWTAEO_FAQ_Duplicates::clear_schedule();
+		}
 		if ( class_exists( 'TWTAEO_Background_Scan' ) ) {
 			TWTAEO_Background_Scan::stop();
 		}
