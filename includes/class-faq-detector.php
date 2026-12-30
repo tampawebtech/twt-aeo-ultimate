@@ -109,6 +109,18 @@ class TWTAEO_FAQ_Detector {
 			$signals[] = 'Gutenberg FAQ block detected';
 		}
 
+		// Strategy 1b: Details blocks (<details><summary>), WordPress's own
+		// click-to-open question. Unlike other accordions these can be read.
+		if ( ! $has_faq ) {
+			$details = count( self::extract_details_qa_pairs( $content ) );
+			if ( $details >= self::MIN_QA_PAIRS ) {
+				$has_faq   = true;
+				$method    = 'details';
+				$qa_count  = $details;
+				$signals[] = "Found {$details} questions in Details blocks";
+			}
+		}
+
 		// Strategy 2: Accordion block patterns (common page builders & themes).
 		if ( ! $has_faq ) {
 			$accordion_patterns = array(
@@ -328,6 +340,13 @@ class TWTAEO_FAQ_Detector {
 			if ( ! empty( $pairs ) ) {
 				return $pairs;
 			}
+		}
+
+		// Details blocks. Before headings: on a page with a real FAQ section, a
+		// section title that happens to be a question is not one of its questions.
+		$pairs = self::extract_details_qa_pairs( $content );
+		if ( count( $pairs ) >= self::MIN_QA_PAIRS ) {
+			return $pairs;
 		}
 
 		// Heading Q&A pattern (h3/h4 + following paragraph).
@@ -644,6 +663,47 @@ class TWTAEO_FAQ_Detector {
 			}
 		}
 		return $pairs;
+	}
+
+	/**
+	 * Q&A pairs from <details> elements: the summary is the question and
+	 * everything else inside is the answer, however many paragraphs it runs to.
+	 *
+	 * Summaries that are not questions ("Full specifications") are left out. When
+	 * details are nested, the inner ones are read, not the group around them.
+	 *
+	 * @param string $content Raw post content HTML.
+	 * @return array[]
+	 */
+	private static function extract_details_qa_pairs( $content ) {
+		if ( false === stripos( $content, '<details' ) ) {
+			return array();
+		}
+		$pairs  = array();
+		$chunks = preg_split( '/<details\b[^>]*>/i', $content );
+		array_shift( $chunks );
+		foreach ( $chunks as $chunk ) {
+			$end = stripos( $chunk, '</details>' );
+			if ( false === $end ) {
+				continue; // An outer group: its questions are in the chunks that follow.
+			}
+			if ( ! preg_match( '/<summary\b[^>]*>(.*?)<\/summary>(.*)$/is', substr( $chunk, 0, $end ), $m ) ) {
+				continue;
+			}
+			$q = self::plain_text( $m[1] );
+			$a = self::plain_text( $m[2] );
+			if ( '' !== $a && self::looks_like_question( $q ) ) {
+				$pairs[] = array( 'question' => $q, 'answer' => $a );
+			}
+		}
+		return $pairs;
+	}
+
+	/** Visible text of an HTML fragment, with a space kept where one block ends and the next begins. */
+	private static function plain_text( $html ) {
+		$html = preg_replace( '/<\/(?:p|li|h[1-6]|div|td|th|tr|blockquote)>|<br\s*\/?>/i', '$0 ', (string) $html );
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', $text ) );
 	}
 
 	private static function extract_heading_qa_pairs( $content ) {

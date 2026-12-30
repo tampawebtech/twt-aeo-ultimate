@@ -150,6 +150,7 @@ class TWTAEO_Page_FAQ_Detector {
 								'block'            => 'FAQ Block',
 								'accordion'        => 'Accordion Block',
 								'yoast-faq-block'  => 'Yoast FAQ Block',
+								'details'           => 'Details Blocks',
 								'heading-qa'       => 'Heading Q&A',
 								'question-headings' => 'Question Headings',
 								'numbered-qa'      => 'Numbered Q&A',
