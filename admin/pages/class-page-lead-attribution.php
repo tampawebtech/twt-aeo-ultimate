@@ -43,6 +43,7 @@ class TWTAEO_Page_Lead_Attribution {
 			'correlated'    => '#2271b1',
 			'self_reported' => '#8a4baf',
 			'earlier_ai'    => '#996800',
+			'possible'      => '#0a7c8a',
 			'none'          => '#646970',
 		);
 		$kinds = array(
@@ -96,7 +97,7 @@ class TWTAEO_Page_Lead_Attribution {
 						<?php endforeach; ?>
 					</div>
 					<p class="description">
-						<?php esc_html_e( 'Confirmed: the visit came from an AI engine\'s link. Correlated: an AI assistant read the landing page shortly before a direct visit arrived there. Self-reported: the visitor named an AI tool in "How did you hear about us?". Earlier AI visit: this visit came another way, but their first visit came from an AI engine.', 'twt-aeo-ultimate' ); ?>
+						<?php esc_html_e( 'Confirmed: the visit came from an AI engine\'s link. Correlated: an AI assistant read the landing page shortly before a direct visit arrived there. Self-reported: the visitor named an AI tool in "How did you hear about us?". Earlier AI visit: this visit came another way, but their first visit came from an AI engine. Possible: only an AI crawler such as GPTBot or PerplexityBot read the landing page shortly before a direct visit. Crawlers run on their own schedule, so this can be a coincidence and is not counted in the AI lead total.', 'twt-aeo-ultimate' ); ?>
 					</p>
 				</div>
 			</div>
@@ -181,6 +182,44 @@ class TWTAEO_Page_Lead_Attribution {
 
 			<div class="twt-aeo-section">
 				<div class="twt-aeo-card">
+					<h2><?php esc_html_e( 'Send the attribution into your forms and CRM', 'twt-aeo-ultimate' ); ?></h2>
+					<p><?php esc_html_e( 'Each lead\'s attribution can travel with the entry itself, so it shows up in your entries, notifications, Zapier and your CRM. The values are filled in when the form is submitted.', 'twt-aeo-ultimate' ); ?></p>
+					<table class="widefat striped" style="max-width:760px;">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'Field name', 'twt-aeo-ultimate' ); ?></th>
+								<th><?php esc_html_e( 'Tag / internal name', 'twt-aeo-ultimate' ); ?></th>
+								<th><?php esc_html_e( 'Example', 'twt-aeo-ultimate' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+							$examples = array(
+								'aeo_tier'           => $labels['confirmed'],
+								'aeo_engine'         => 'ChatGPT',
+								'aeo_landing_page'   => home_url( '/services/' ),
+								'aeo_landing_source' => 'utm_source=chatgpt.com',
+								'aeo_first_source'   => 'perplexity.ai',
+								'aeo_first_visit'    => wp_date( 'Y-m-d H:i' ),
+							);
+							foreach ( TWTAEO_Lead_Attribution::field_names() as $key => $name ) :
+								?>
+								<tr>
+									<td><?php echo esc_html( $name ); ?></td>
+									<td><code><?php echo esc_html( $key ); ?></code></td>
+									<td><?php echo esc_html( $examples[ $key ] ?? '' ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p><strong><?php esc_html_e( 'Gravity Forms:', 'twt-aeo-ultimate' ); ?></strong> <?php esc_html_e( 'nothing to add. Every form gets these as entry properties: pick them as columns on the Entries screen, export them, or map them in a feed (HubSpot, Zapier, Mailchimp). In notifications, use merge tags such as {aeo_engine}.', 'twt-aeo-ultimate' ); ?></p>
+					<p><strong><?php esc_html_e( 'WPForms:', 'twt-aeo-ultimate' ); ?></strong> <?php esc_html_e( 'add a Hidden field with one of the field names above as its label, for example "AEO Engine". It is filled when the form is submitted, so the value reaches entries and add-ons. In notifications, use smart tags such as {aeo_engine}. Hidden fields and smart tags work in WPForms Lite; saved entries and the Zapier and HubSpot add-ons need a paid WPForms license.', 'twt-aeo-ultimate' ); ?></p>
+					<p><strong><?php esc_html_e( 'HubSpot forms:', 'twt-aeo-ultimate' ); ?></strong> <?php esc_html_e( 'in HubSpot, create contact properties with the field names above (HubSpot gives them the internal names shown), then add them to your form as hidden fields. They are filled in the visitor\'s browser and saved on the contact record, with no connection or API key. Because HubSpot forms don\'t send entries to WordPress, HubSpot gets Confirmed AI or Earlier AI visit only; correlated, self-reported and possible leads appear in the report above.', 'twt-aeo-ultimate' ); ?></p>
+				</div>
+			</div>
+
+			<div class="twt-aeo-section">
+				<div class="twt-aeo-card">
 					<h2><?php esc_html_e( 'Settings', 'twt-aeo-ultimate' ); ?></h2>
 					<form method="post">
 						<?php wp_nonce_field( 'twtaeo_leads_settings' ); ?>
@@ -189,7 +228,7 @@ class TWTAEO_Page_Lead_Attribution {
 								<th scope="row"><label for="twtaeo-window"><?php esc_html_e( 'Correlation window', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
 									<input id="twtaeo-window" type="number" min="1" max="240" name="window_minutes" value="<?php echo (int) $settings['window_minutes']; ?>" class="small-text"> <?php esc_html_e( 'minutes', 'twt-aeo-ultimate' ); ?>
-									<p class="description"><?php esc_html_e( 'How long after an AI assistant reads a page a direct visit to that page still counts as correlated. Shorter is stricter.', 'twt-aeo-ultimate' ); ?></p>
+									<p class="description"><?php esc_html_e( 'How long after an AI assistant reads a page a direct visit to that page still counts as correlated, or as possible when it was only an AI crawler. Shorter is stricter.', 'twt-aeo-ultimate' ); ?></p>
 								</td>
 							</tr>
 							<tr>

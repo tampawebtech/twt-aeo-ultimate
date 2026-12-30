@@ -13,6 +13,12 @@
  *   self_reported the visitor picked an AI tool in "How did you hear about us?"
  *   earlier_ai    this visit came another way, but the visitor's first visit
  *                 came from an AI engine
+ *   possible      nothing above, but an AI company's crawler (GPTBot,
+ *                 PerplexityBot, ClaudeBot, …) read the landing page shortly
+ *                 before a direct visit landed on it. Weak on purpose: a
+ *                 crawler reads for training or an index, not for a person,
+ *                 so this can be a coincidence and is never added to the
+ *                 AI lead total
  *   none          no AI signal
  *
  * Each lead gets ONE primary tier (the list above is the precedence), so a
@@ -39,18 +45,19 @@ class TWTAEO_Lead_Attribution {
 	const DB_VERSION     = '1';
 	const OPTION_DB      = 'twtaeo_leads_db_version';
 	const OPTION_HITS    = 'twtaeo_lead_agent_hits';
+	const OPTION_CRAWLS  = 'twtaeo_lead_crawler_hits';
 	const OPTION_SET     = 'twtaeo_lead_settings';
 	const FIELD          = 'twtaeo_attr';
 	const HITS_KEEP_DAYS = 7;
 	const HITS_MAX       = 2000;
+	const CRAWLS_KEEP_DAYS = 1; // The match window is at most 240 minutes.
 	const KEEP_DAYS      = 365;
 	const CRON_HOOK      = 'twtaeo_leads_prune';
 
 	/**
 	 * User agents that fetch a page live, while a person waits for an answer.
-	 * Index crawlers (GPTBot, ClaudeBot, OAI-SearchBot) are left out on
-	 * purpose: they read pages for training or the index, not for someone
-	 * who might click through in the next few minutes.
+	 * Training and index crawlers are kept apart in $crawlers, because they
+	 * don't read for someone who might click through in the next few minutes.
 	 *
 	 * @var array<string,string> UA substring => engine label.
 	 */
@@ -59,6 +66,21 @@ class TWTAEO_Lead_Attribution {
 		'Claude-User'     => 'Claude',
 		'Perplexity-User' => 'Perplexity',
 		'MistralAI-User'  => 'Le Chat',
+	);
+
+	/**
+	 * Crawlers that read pages for training or a search index. A match gives
+	 * only the "possible" tier. Kept in their own list (OPTION_CRAWLS), so a
+	 * heavy crawl can't push live fetches out of OPTION_HITS.
+	 *
+	 * @var array<string,string> UA substring => engine label.
+	 */
+	private static $crawlers = array(
+		'GPTBot'           => 'ChatGPT',
+		'OAI-SearchBot'    => 'ChatGPT',
+		'ClaudeBot'        => 'Claude',
+		'Claude-SearchBot' => 'Claude',
+		'PerplexityBot'    => 'Perplexity',
 	);
 
 	/**
@@ -130,6 +152,9 @@ class TWTAEO_Lead_Attribution {
 		// Gravity Forms.
 		add_action( 'gform_after_submission', array( __CLASS__, 'gf_after_submission' ), 10, 2 );
 		add_filter( 'gform_notification', array( __CLASS__, 'gf_notification' ), 10, 3 );
+		add_filter( 'gform_entry_meta', array( __CLASS__, 'gf_entry_meta' ), 10, 2 );
+		add_filter( 'gform_custom_merge_tags', array( __CLASS__, 'gf_custom_merge_tags' ), 10, 1 );
+		add_filter( 'gform_replace_merge_tags', array( __CLASS__, 'gf_replace_merge_tags' ), 10, 5 );
 
 		// Contact Form 7.
 		add_action( 'wpcf7_before_send_mail', array( __CLASS__, 'cf7_before_send_mail' ), 10, 1 );
@@ -140,6 +165,9 @@ class TWTAEO_Lead_Attribution {
 		add_filter( 'wpforms_emails_mailer_to_email', array( __CLASS__, 'wpforms_capture_to' ), 10, 1 );
 		add_filter( 'wpforms_emails_notifications_message', array( __CLASS__, 'wpforms_email_message' ), 10, 1 );
 		add_filter( 'wpforms_email_message', array( __CLASS__, 'wpforms_email_message' ), 10, 1 );
+		add_filter( 'wpforms_process_filter', array( __CLASS__, 'wpforms_fill_fields' ), 10, 3 );
+		add_filter( 'wpforms_smart_tags', array( __CLASS__, 'wpforms_smart_tags' ), 10, 1 );
+		add_filter( 'wpforms_smart_tag_process', array( __CLASS__, 'wpforms_smart_tag_process' ), 10, 2 );
 
 		// Forminator.
 		add_action( 'forminator_custom_form_submit_before_set_fields', array( __CLASS__, 'forminator_before_set_fields' ), 10, 3 );
@@ -229,6 +257,15 @@ class TWTAEO_Lead_Attribution {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'field'   => self::FIELD,
 				'host'    => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+				// For HubSpot's hidden fields, filled in the browser because
+				// HubSpot forms never post to WordPress.
+				'engines' => TWTAEO_AI_Referrals::engines(),
+				'fields'  => array_keys( self::field_names() ),
+				'tiers'   => array(
+					'confirmed'  => self::tier_labels()['confirmed'],
+					'earlier_ai' => self::tier_labels()['earlier_ai'],
+					'none'       => self::tier_labels()['none'],
+				),
 			)
 		);
 	}
@@ -269,8 +306,9 @@ class TWTAEO_Lead_Attribution {
 	}
 
 	/**
-	 * Remember live AI fetches (ChatGPT-User etc.) of front-end pages so a
-	 * direct visit that lands on the same page soon after can be matched.
+	 * Remember live AI fetches (ChatGPT-User etc.) and AI crawler visits
+	 * (GPTBot etc.) of front-end pages, in separate lists, so a direct visit
+	 * that lands on the same page soon after can be matched.
 	 * A page served from a full-page cache never reaches PHP, so on cached
 	 * hosts some fetches are missed — the correlated tier undercounts there,
 	 * it never invents a match.
@@ -282,11 +320,24 @@ class TWTAEO_Lead_Attribution {
 		}
 		$engine = '';
 		$agent  = '';
+		$option = self::OPTION_HITS;
+		$keep   = self::HITS_KEEP_DAYS;
 		foreach ( self::$live_agents as $needle => $label ) {
 			if ( false !== stripos( $ua, $needle ) ) {
 				$engine = $label;
 				$agent  = $needle;
 				break;
+			}
+		}
+		if ( '' === $engine ) {
+			foreach ( self::$crawlers as $needle => $label ) {
+				if ( false !== stripos( $ua, $needle ) ) {
+					$engine = $label;
+					$agent  = $needle;
+					$option = self::OPTION_CRAWLS;
+					$keep   = self::CRAWLS_KEEP_DAYS;
+					break;
+				}
 			}
 		}
 		if ( '' === $engine ) {
@@ -296,9 +347,9 @@ class TWTAEO_Lead_Attribution {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = self::normalize_path( $uri );
 
-		$hits   = get_option( self::OPTION_HITS, array() );
+		$hits   = get_option( $option, array() );
 		$hits   = is_array( $hits ) ? $hits : array();
-		$cutoff = time() - self::HITS_KEEP_DAYS * DAY_IN_SECONDS;
+		$cutoff = time() - $keep * DAY_IN_SECONDS;
 		$hits   = array_values(
 			array_filter(
 				$hits,
@@ -319,7 +370,7 @@ class TWTAEO_Lead_Attribution {
 		if ( count( $hits ) > self::HITS_MAX ) {
 			$hits = array_slice( $hits, 0, self::HITS_MAX );
 		}
-		update_option( self::OPTION_HITS, $hits, false );
+		update_option( $option, $hits, false );
 	}
 
 	// ── Beacon (forms without an adapter, email/phone clicks) ────────────────
@@ -430,6 +481,83 @@ class TWTAEO_Lead_Attribution {
 		return $out;
 	}
 
+	/**
+	 * The attribution as entry properties of every form: columns on the
+	 * Entries screen, in the CSV export, in conditional logic, and in the
+	 * field maps of feed add-ons (HubSpot, Zapier, Mailchimp) — no form edits.
+	 * Gravity Forms saves them with the entry, before any feed runs.
+	 *
+	 * @param array $entry_meta Registered entry meta.
+	 * @param int   $form_id    Form ID.
+	 * @return array
+	 */
+	public static function gf_entry_meta( $entry_meta, $form_id = 0 ) {
+		foreach ( self::field_names() as $key => $label ) {
+			$entry_meta[ $key ] = array(
+				'label'                      => $label,
+				'is_numeric'                 => false,
+				'is_default_column'          => false,
+				'update_entry_meta_callback' => array( __CLASS__, 'gf_meta_value' ),
+				'filter'                     => array( 'operators' => array( 'is', 'isnot', 'contains' ) ),
+			);
+		}
+		return $entry_meta;
+	}
+
+	/**
+	 * Value of one AEO entry property. Gravity Forms also calls this when an
+	 * entry is updated later (in the admin or through the API); with no form
+	 * post to read, the value saved at submission stays.
+	 */
+	public static function gf_meta_value( $key, $entry, $form ) {
+		$attr = self::from_post( self::gf_answers( $entry, $form ) );
+		if ( $attr ) {
+			$values = self::field_values( $attr );
+			return $values[ $key ] ?? '';
+		}
+		return is_array( $entry ) && isset( $entry[ $key ] ) ? (string) $entry[ $key ] : '';
+	}
+
+	public static function gf_custom_merge_tags( $merge_tags ) {
+		foreach ( self::field_names() as $key => $label ) {
+			$merge_tags[] = array(
+				'label' => $label,
+				'tag'   => '{' . $key . '}',
+			);
+		}
+		return $merge_tags;
+	}
+
+	public static function gf_replace_merge_tags( $text, $form = null, $entry = null, $url_encode = false, $esc_html = false ) {
+		if ( ! is_string( $text ) || false === strpos( $text, '{aeo_' ) ) {
+			return $text;
+		}
+		$values = null;
+		foreach ( array_keys( self::field_names() ) as $key ) {
+			$tag = '{' . $key . '}';
+			if ( false === strpos( $text, $tag ) ) {
+				continue;
+			}
+			if ( is_array( $entry ) && isset( $entry[ $key ] ) ) {
+				$value = (string) $entry[ $key ];
+			} else {
+				if ( null === $values ) {
+					$attr   = self::from_post( self::gf_answers( $entry, $form ) );
+					$values = $attr ? self::field_values( $attr ) : array();
+				}
+				$value = $values[ $key ] ?? '';
+			}
+			if ( $esc_html ) {
+				$value = esc_html( $value );
+			}
+			if ( $url_encode ) {
+				$value = rawurlencode( $value );
+			}
+			$text = str_replace( $tag, $value, $text );
+		}
+		return $text;
+	}
+
 	// ── Contact Form 7 ───────────────────────────────────────────────────────
 
 	public static function cf7_before_send_mail( $contact_form ) {
@@ -523,6 +651,78 @@ class TWTAEO_Lead_Attribution {
 	public static function wpforms_capture_to( $email ) {
 		self::$wpforms_to = (array) $email;
 		return $email;
+	}
+
+	/**
+	 * Fill the form's AEO fields at submission: any field labelled "AEO
+	 * Engine", "AEO Tier" and so on, or whose default value is the matching
+	 * smart tag ({aeo_engine}). A Hidden field is the usual choice; it works in
+	 * WPForms Lite. Filled here, not when the form is shown, so a cached page
+	 * can't freeze a stale value, and the entry, notifications and add-ons
+	 * (Zapier, HubSpot, webhooks) all get the same value.
+	 *
+	 * @param array $fields    Processed fields.
+	 * @param array $entry     Raw submission.
+	 * @param array $form_data Form settings.
+	 * @return array
+	 */
+	public static function wpforms_fill_fields( $fields, $entry = array(), $form_data = array() ) {
+		if ( ! is_array( $fields ) ) {
+			return $fields;
+		}
+		$keys = array();
+		foreach ( $fields as $id => $f ) {
+			if ( ! is_array( $f ) ) {
+				continue;
+			}
+			$key = self::field_key( (string) ( $f['name'] ?? '' ) );
+			if ( '' === $key ) {
+				$default = (string) ( $form_data['fields'][ $id ]['default_value'] ?? '' );
+				if ( preg_match( '/\{(aeo_[a-z_]+)\}/', $default, $m ) && isset( self::field_names()[ $m[1] ] ) ) {
+					$key = $m[1];
+				}
+			}
+			if ( '' !== $key ) {
+				$keys[ $id ] = $key;
+			}
+		}
+		if ( ! $keys ) {
+			return $fields;
+		}
+		$attr = self::from_post( self::wpforms_answers( $fields ) );
+		// No attribution (the script was blocked, or an entry came from code):
+		// leave the fields blank rather than holding a literal {aeo_engine}.
+		$values = $attr ? self::field_values( $attr ) : array_fill_keys( array_keys( self::field_names() ), '' );
+		foreach ( $keys as $id => $key ) {
+			$fields[ $id ]['value'] = $values[ $key ];
+		}
+		return $fields;
+	}
+
+	public static function wpforms_smart_tags( $tags ) {
+		foreach ( self::field_names() as $key => $label ) {
+			$tags[ $key ] = $label;
+		}
+		return $tags;
+	}
+
+	/**
+	 * Replace {aeo_*} smart tags in notifications and confirmations. When the
+	 * form is first shown (a Hidden field's default value) there is no
+	 * submission yet, so the tag stays and is filled at submit instead.
+	 */
+	public static function wpforms_smart_tag_process( $content, $tag = '' ) {
+		$names = self::field_names();
+		if ( ! isset( $names[ $tag ] ) ) {
+			return $content;
+		}
+		$fields = ( function_exists( 'wpforms' ) && isset( wpforms()->process->fields ) ) ? (array) wpforms()->process->fields : array();
+		$attr   = self::from_post( self::wpforms_answers( $fields ) );
+		if ( ! $attr ) {
+			return $content;
+		}
+		$values = self::field_values( $attr );
+		return str_replace( '{' . $tag . '}', esc_html( $values[ $tag ] ), (string) $content );
 	}
 
 	private static function wpforms_answers( $fields ) {
@@ -750,6 +950,22 @@ class TWTAEO_Lead_Attribution {
 			$evidence[] = sprintf( 'First visit, %s ago, came from %s; this visit came another way.', human_time_diff( $now - $first['age'], $now ), $first_engine );
 		}
 
+		// Last resort, so it never replaces a stronger signal: only an AI
+		// company's crawler read the page before this direct visit.
+		if ( 'none' === $tier && $land && self::is_direct( $land ) ) {
+			$hit = self::find_agent_hit( $land['url'], $land_at, self::OPTION_CRAWLS, 0 );
+			if ( $hit ) {
+				$tier       = 'possible';
+				$engine     = $hit['e'];
+				$evidence[] = sprintf(
+					'%1$s crawled %2$s %3$s before this direct visit landed there. Crawlers read pages on their own schedule, so this may be a coincidence.',
+					$hit['a'],
+					$hit['p'],
+					human_time_diff( $hit['t'], max( $hit['t'] + 1, $land_at ) )
+				);
+			}
+		}
+
 		if ( 'none' === $tier && $land ) {
 			$evidence[] = $land['ref'] ? sprintf( 'Landing visit came from %s.', self::host( $land['ref'] ) ) : 'Landing visit had no referrer (direct).';
 		}
@@ -790,20 +1006,26 @@ class TWTAEO_Lead_Attribution {
 	}
 
 	/**
-	 * Most recent live AI fetch of the landing path inside the match window
-	 * before the visit (plus one minute after, for clock and log ordering).
+	 * Most recent AI fetch of the landing path inside the match window before
+	 * the visit (plus one minute after, for clock and log ordering).
+	 *
+	 * @param string $url     Landing URL.
+	 * @param int    $land_at When the visit landed.
+	 * @param string $option  OPTION_HITS (live fetches) or OPTION_CRAWLS.
+	 * @param int    $grace   Seconds after the landing that still count.
+	 * @return array|null
 	 */
-	private static function find_agent_hit( $url, $land_at ) {
+	private static function find_agent_hit( $url, $land_at, $option = self::OPTION_HITS, $grace = MINUTE_IN_SECONDS ) {
 		if ( '' === $url || ! $land_at ) {
 			return null;
 		}
 		$path   = self::normalize_path( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 		$window = self::get_settings()['window_minutes'] * MINUTE_IN_SECONDS;
-		foreach ( (array) get_option( self::OPTION_HITS, array() ) as $h ) {
+		foreach ( (array) get_option( $option, array() ) as $h ) {
 			if ( ! isset( $h['p'], $h['t'] ) || $h['p'] !== $path ) {
 				continue;
 			}
-			if ( $h['t'] <= $land_at + MINUTE_IN_SECONDS && $h['t'] >= $land_at - $window ) {
+			if ( $h['t'] <= $land_at + $grace && $h['t'] >= $land_at - $window ) {
 				return $h;
 			}
 		}
@@ -819,6 +1041,10 @@ class TWTAEO_Lead_Attribution {
 	private static function self_report( $answers ) {
 		foreach ( (array) $answers as $label => $value ) {
 			$label = strtolower( str_replace( array( '-', '_' ), ' ', (string) $label ) );
+			// Our own fields ("AEO Landing Source") hold referrers, not answers.
+			if ( 0 === strpos( trim( $label ), 'aeo ' ) ) {
+				continue;
+			}
 			$asks  = false;
 			foreach ( self::$source_question_words as $w ) {
 				if ( false !== strpos( $label, $w ) ) {
@@ -938,7 +1164,59 @@ class TWTAEO_Lead_Attribution {
 			'correlated'    => __( 'Correlated AI', 'twt-aeo-ultimate' ),
 			'self_reported' => __( 'Self-reported AI', 'twt-aeo-ultimate' ),
 			'earlier_ai'    => __( 'Earlier AI visit', 'twt-aeo-ultimate' ),
+			'possible'      => __( 'Possible AI', 'twt-aeo-ultimate' ),
 			'none'          => __( 'No AI signal', 'twt-aeo-ultimate' ),
+		);
+	}
+
+	/**
+	 * The attribution fields handed to form plugins and CRMs. The keys are the
+	 * merge tag / smart tag names and HubSpot's internal property names; the
+	 * names are what the owner types as a field label. Both stay in English
+	 * so a label typed on any site matches.
+	 *
+	 * @return array<string,string> key => field name.
+	 */
+	public static function field_names() {
+		return array(
+			'aeo_tier'           => 'AEO Tier',
+			'aeo_engine'         => 'AEO Engine',
+			'aeo_landing_page'   => 'AEO Landing Page',
+			'aeo_landing_source' => 'AEO Landing Source',
+			'aeo_first_source'   => 'AEO First Source',
+			'aeo_first_visit'    => 'AEO First Visit',
+		);
+	}
+
+	/**
+	 * Field key for a label like "AEO Engine" or a name like "aeo-engine".
+	 *
+	 * @return string Key, or '' when the label isn't one of ours.
+	 */
+	private static function field_key( $label ) {
+		$key = trim( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( (string) $label ) ), '_' );
+		return isset( self::field_names()[ $key ] ) ? $key : '';
+	}
+
+	/**
+	 * @param array $attr Resolved attribution.
+	 * @return array<string,string> key => value.
+	 */
+	private static function field_values( $attr ) {
+		$labels = self::tier_labels();
+		$own    = self::host( home_url() );
+		// A referrer on this same site means the visitor came in directly.
+		$source = function ( $value ) use ( $own ) {
+			$value = (string) $value;
+			return ( '' === $value || $value === $own ) ? 'direct' : $value;
+		};
+		return array(
+			'aeo_tier'           => $labels[ $attr['tier'] ] ?? $attr['tier'],
+			'aeo_engine'         => (string) $attr['engine'],
+			'aeo_landing_page'   => (string) $attr['landing_url'],
+			'aeo_landing_source' => '' !== $attr['landing_url'] ? $source( $attr['landing_ref'] ) : '',
+			'aeo_first_source'   => '' !== $attr['first_source'] ? $source( $attr['first_source'] ) : '',
+			'aeo_first_visit'    => $attr['first_at'] ? wp_date( 'Y-m-d H:i', (int) $attr['first_at'] ) : '',
 		);
 	}
 

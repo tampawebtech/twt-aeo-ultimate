@@ -281,6 +281,24 @@ class TWTAEO_Module_Loader {
 				'default'     => false,
 			),
 
+			'update-notes' => array(
+				'slug'        => 'update-notes',
+				'title'       => 'Update Notes',
+				'description' => 'Add a dated, one-sentence note when a fact on a page changes. Visitors see it on the page, AI assistants see it in the Markdown version, and the page\'s modified date follows it. List the old wording and the stale claim check finds every other page, FAQ, description and share text that still says it. It also asks which price is correct when a product or plan has different prices on different pages. Results are on the E-E-A-T screen. The old wording is never published.',
+				'icon'        => 'dashicons-backup',
+				'phase'       => 'free',
+				'default'     => true,
+			),
+
+			'youtube-questions' => array(
+				'slug'        => 'youtube-questions',
+				'title'       => 'YouTube Questions (beta)',
+				'description' => 'See the questions your industry asks on YouTube, then track whether AI answers cite you for them. Reads public comments with your own free YouTube Data API key, sums them up as plain questions with your AI provider, and lets you track each one, make a content brief or draft an answer from your own pages. Works best for trades, repair and how-to businesses. Opens from AI Visibility, under Questions. Comments are never published, and are deleted once summed up.',
+				'icon'        => 'dashicons-video-alt3',
+				'phase'       => 'free',
+				'default'     => false,
+			),
+
 			'last-updated-badge' => array(
 				'slug'        => 'last-updated-badge',
 				'title'       => 'Last Updated Badge',
@@ -356,7 +374,7 @@ class TWTAEO_Module_Loader {
 			'lead-attribution' => array(
 				'slug'        => 'lead-attribution',
 				'title'       => 'Lead Attribution',
-				'description' => 'Shows which leads AI assistants sent you. Each Gravity Forms, Contact Form 7, WPForms, Forminator or HubSpot entry (other forms too), email-link click and phone-link tap is tagged Confirmed (came from an AI engine\'s link), Correlated (an AI assistant read the page just before a direct visit), Self-reported ("How did you hear about us?") or Earlier AI visit, with the evidence. Keeps the visitor\'s first and latest visit source in their own browser storage; stores no names, email or IP addresses.',
+				'description' => 'Shows which leads AI assistants sent you. Each Gravity Forms, Contact Form 7, WPForms, Forminator or HubSpot entry (other forms too), email-link click and phone-link tap is tagged Confirmed (came from an AI engine\'s link), Correlated (an AI assistant read the page just before a direct visit), Self-reported ("How did you hear about us?"), Earlier AI visit or Possible (only an AI crawler such as GPTBot read the page just before a direct visit), with the evidence. Keeps the visitor\'s first and latest visit source in their own browser storage; stores no names, email or IP addresses.',
 				'icon'        => 'dashicons-groups',
 				'phase'       => 'free',
 				'default'     => false,

@@ -35,6 +35,10 @@
  * Products are out of scope: price and stock live in meta, not post_content,
  * and a product page is meant to change when they do.
  *
+ * An update note (TWTAEO_Update_Notes) is a meaningful change by definition,
+ * dated by its author: the published date is the later of the two. Products
+ * with a note follow it too.
+ *
  * @package TWT_AEO_Ultimate
  */
 
@@ -284,7 +288,19 @@ final class TWTAEO_Freshness_Check {
 		if ( $published > 0 ) {
 			$at = max( $at, $published );
 		}
-		return $at;
+		return max( $at, self::note_time( $post ) );
+	}
+
+	/**
+	 * Unix time of the post's newest update note, never before publication.
+	 * 0 when it has none.
+	 *
+	 * @param WP_Post $post
+	 * @return int
+	 */
+	private static function note_time( $post ) {
+		$at = class_exists( 'TWTAEO_Update_Notes' ) ? TWTAEO_Update_Notes::newest_timestamp( $post ) : 0;
+		return $at ? max( $at, self::post_time( $post, 'post_date_gmt' ) ) : 0;
 	}
 
 	/**
@@ -318,7 +334,16 @@ final class TWTAEO_Freshness_Check {
 		if ( ! $post ) {
 			return false;
 		}
-		$at = self::honest_dates_enabled() ? self::changed_at( $post ) : null;
+		$at   = self::honest_dates_enabled() ? self::changed_at( $post ) : null;
+		$note = self::note_time( $post );
+		if ( $note ) {
+			// Also for products, and with honest dates switched off.
+			$at = max( $note, null === $at ? self::post_time( $post, 'post_modified_gmt' ) : $at );
+			if ( 'c' === $format && $at === $note ) {
+				// In site time, so the date part is the day printed on the page.
+				return wp_date( 'c', $at );
+			}
+		}
 		if ( null === $at ) {
 			return get_post_modified_time( $format, $gmt, $post );
 		}

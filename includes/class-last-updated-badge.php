@@ -50,7 +50,19 @@ class TWTAEO_Last_Updated_Badge {
 			return $content;
 		}
 
-		$post      = get_post();
+		$post = get_post();
+
+		// With an update note, the badge is that note's date and leads to it, so
+		// the page never shows two different update dates.
+		$note = class_exists( 'TWTAEO_Update_Notes' ) ? TWTAEO_Update_Notes::badge( $post ) : null;
+		if ( $note ) {
+			$text = '<time datetime="' . esc_attr( $note['datetime'] ) . '">Last Updated: ' . esc_html( $note['label'] ) . '</time>';
+			if ( '' !== $note['link'] ) {
+				$text = '<a href="' . esc_attr( $note['link'] ) . '">' . $text . '</a>';
+			}
+			return '<p class="twt-aeo-last-updated">' . $text . '</p>' . $content;
+		}
+
 		$published = (int) get_post_time( 'U', true, $post );
 		$modified  = (int) TWTAEO_Freshness_Check::modified_time( 'U', true, $post );
 

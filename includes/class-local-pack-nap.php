@@ -167,11 +167,11 @@ class TWTAEO_Local_Pack_NAP {
 			return new WP_Error( $body['error'], $body['error_description'] ?? 'Token exchange failed.' );
 		}
 
-		update_option( self::OPTION_GBP_TOKENS, array(
+		update_option( self::OPTION_GBP_TOKENS, TWTAEO_Crypt::encrypt_fields( array(
 			'access_token'  => $body['access_token']  ?? '',
 			'refresh_token' => $body['refresh_token'] ?? '',
 			'expires_at'    => time() + (int) ( $body['expires_in'] ?? 3600 ),
-		) );
+		), array( 'access_token', 'refresh_token' ) ) );
 
 		return true;
 	}
@@ -180,7 +180,7 @@ class TWTAEO_Local_Pack_NAP {
 		if ( TWTAEO_Google_Hub::has_feature( 'business_profile' ) ) {
 			return true;
 		}
-		$tokens = get_option( self::OPTION_GBP_TOKENS, array() );
+		$tokens = TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_GBP_TOKENS, array() ), array( 'access_token', 'refresh_token' ) );
 		return ! empty( $tokens['refresh_token'] );
 	}
 
@@ -196,7 +196,7 @@ class TWTAEO_Local_Pack_NAP {
 			return $hub_token;
 		}
 
-		$tokens = get_option( self::OPTION_GBP_TOKENS, array() );
+		$tokens = TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_GBP_TOKENS, array() ), array( 'access_token', 'refresh_token' ) );
 
 		if ( empty( $tokens['access_token'] ) ) {
 			return '';
@@ -207,7 +207,7 @@ class TWTAEO_Local_Pack_NAP {
 			if ( is_wp_error( $refreshed ) ) {
 				return '';
 			}
-			$tokens = get_option( self::OPTION_GBP_TOKENS, array() );
+			$tokens = TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_GBP_TOKENS, array() ), array( 'access_token', 'refresh_token' ) );
 		}
 
 		return $tokens['access_token'] ?? '';
@@ -244,7 +244,7 @@ class TWTAEO_Local_Pack_NAP {
 
 		$tokens['access_token'] = $body['access_token'] ?? '';
 		$tokens['expires_at']   = time() + (int) ( $body['expires_in'] ?? 3600 );
-		update_option( self::OPTION_GBP_TOKENS, $tokens );
+		update_option( self::OPTION_GBP_TOKENS, TWTAEO_Crypt::encrypt_fields( $tokens, array( 'access_token', 'refresh_token' ) ) );
 
 		return true;
 	}

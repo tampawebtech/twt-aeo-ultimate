@@ -1,0 +1,112 @@
+/* Update notes: editor panel, meta box and the Stale claims report. */
+.twtaeo-un__intro,
+.twtaeo-un__where {
+	color: #646970;
+	font-size: 12px;
+}
+.twtaeo-un-panel .components-base-control {
+	margin-bottom: 12px;
+}
+.twtaeo-un__old {
+	margin-bottom: 12px;
+}
+.twtaeo-un__old summary {
+	cursor: pointer;
+	margin-bottom: 8px;
+}
+.twtaeo-un__match {
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+	margin-bottom: 12px;
+	padding: 8px 10px;
+}
+.twtaeo-un__match p {
+	margin: 0 0 4px;
+	overflow-wrap: anywhere;
+}
+.twtaeo-un__warnings {
+	border-left: 4px solid #dba617;
+	list-style: none;
+	margin: 0 0 12px;
+	padding: 0 0 0 8px;
+}
+.twtaeo-un__warnings li {
+	margin: 0 0 4px;
+	overflow-wrap: anywhere;
+}
+.twtaeo-un__error {
+	color: #b32d2e;
+}
+.twtaeo-un__actions {
+	display: flex;
+	gap: 12px;
+	margin: 4px 0;
+}
+.twtaeo-un__list {
+	border-top: 1px solid #dcdcde;
+	list-style: none;
+	margin: 16px 0 0;
+	padding: 12px 0 0;
+}
+.twtaeo-un__list > li {
+	margin-bottom: 16px;
+	overflow-wrap: anywhere;
+}
+.twtaeo-un__count {
+	background: #fcf0f1;
+	border-radius: 2px;
+	color: #8a2424;
+	font-size: 12px;
+	margin-left: 6px;
+	padding: 1px 6px;
+	white-space: nowrap;
+}
+.twtaeo-un__entry {
+	border-top: 1px solid #dcdcde;
+	padding: 8px 0;
+}
+.twtaeo-un__entry summary {
+	cursor: pointer;
+}
+
+/* Report */
+.twtaeo-stale__group {
+	margin-top: 24px;
+}
+.twtaeo-stale__group h3 {
+	margin-bottom: 4px;
+}
+.twtaeo-stale__group mark {
+	background: #fff3bf;
+	padding: 0 2px;
+}
+.twtaeo-stale__group table {
+	margin-top: 8px;
+}
+.twtaeo-stale__group td {
+	overflow-wrap: anywhere;
+}
+.twtaeo-stale__actions .button {
+	margin: 0 4px 4px 0;
+}
+.twtaeo-stale__bar {
+	background: #dcdcde;
+	height: 6px;
+	margin: 8px 0;
+	max-width: 400px;
+}
+.twtaeo-stale__bar span {
+	background: #2271b1;
+	display: block;
+	height: 6px;
+}
+.twtaeo-stale__group--ask {
+	border-left: 4px solid #dba617;
+}
+.twtaeo-stale__settings {
+	margin-top: 24px;
+}
+.twtaeo-stale__settings summary {
+	cursor: pointer;
+	font-weight: 600;
+}

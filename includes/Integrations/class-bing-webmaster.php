@@ -28,8 +28,14 @@ class TWTAEO_Bing_Webmaster {
 	}
 
 	public static function save_credentials( $api_key, $site_url ) {
+		$api_key = sanitize_text_field( $api_key );
+		if ( '' === $api_key ) {
+			// The form never shows the saved key, so an empty field keeps it.
+			$current = self::get_credentials();
+			$api_key = (string) ( $current['api_key'] ?? '' );
+		}
 		update_option( self::OPTION_CREDS, array(
-			'api_key'  => TWTAEO_Crypt::encrypt( sanitize_text_field( $api_key ) ),
+			'api_key'  => TWTAEO_Crypt::encrypt( $api_key ),
 			'site_url' => esc_url_raw( $site_url ),
 		) );
 		delete_transient( 'twtaeo_bing_stats_v2' );

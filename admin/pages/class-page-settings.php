@@ -24,13 +24,16 @@ class TWTAEO_Page_Settings {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tab choice only, nothing is saved from it.
-		$active_tab = ( isset( $_GET['tab'] ) && 'mcps' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) ? 'mcps' : 'general';
+		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
+		if ( ! in_array( $active_tab, array( 'general', 'mcps', 'access' ), true ) ) {
+			$active_tab = 'general';
+		}
 		$base_url   = admin_url( 'admin.php?page=twt-aeo-settings' );
 
 		$settings = get_option( 'twtaeo_settings', array() );
 
 		// Decrypt secret fields for display (stored encrypted at rest).
-		foreach ( array( 'api_claude', 'api_openai', 'api_gemini', 'api_perplexity', 'api_openrouter', 'api_xai', 'api_mistral', 'api_deepseek', 'api_meta', 'api_qwen', 'api_ein_presswire', 'api_easypwire' ) as $secret_field ) {
+		foreach ( array( 'api_claude', 'api_openai', 'api_gemini', 'api_perplexity', 'api_openrouter', 'api_xai', 'api_mistral', 'api_deepseek', 'api_meta', 'api_qwen', 'api_dataforseo_login', 'api_dataforseo', 'api_ein_presswire', 'api_easypwire', 'pro_key' ) as $secret_field ) {
 			if ( ! empty( $settings[ $secret_field ] ) ) {
 				$settings[ $secret_field ] = TWTAEO_Crypt::decrypt( (string) $settings[ $secret_field ] );
 			}
@@ -59,10 +62,23 @@ class TWTAEO_Page_Settings {
 					<span class="dashicons dashicons-admin-plugins"></span>
 					<?php esc_html_e( 'MCPs', 'twt-aeo-ultimate' ); ?>
 				</a>
+				<a href="<?php echo esc_url( TWTAEO_Roles::url() ); ?>"
+				   class="twt-aeo-tab <?php echo 'access' === $active_tab ? 'twt-aeo-tab--active' : ''; ?>">
+					<span class="dashicons dashicons-groups"></span>
+					<?php esc_html_e( 'Access &amp; Roles', 'twt-aeo-ultimate' ); ?>
+				</a>
 			</nav>
 
 			<?php if ( 'mcps' === $active_tab ) : ?>
 				<?php TWTAEO_Page_Claude::render_content(); ?>
+				</div>
+				<?php
+				return;
+			endif;
+			?>
+
+			<?php if ( 'access' === $active_tab ) : ?>
+				<?php TWTAEO_Roles::render_content(); ?>
 				</div>
 				<?php
 				return;
@@ -105,6 +121,7 @@ class TWTAEO_Page_Settings {
 							// $db_value    = current value from DB (shown only when not protected)
 							// $placeholder = input placeholder text
 							// $hint        = label text shown to the right
+							// The remove checkbox is twtaeo_settings[remove][<field>]; handle_save() reads it.
 							$render_key_field = function( $slug, $field_name, $db_value, $placeholder, $hint ) {
 								$protected = TWTAEO_Key_Resolver::is_protected( $slug );
 								$const_name = TWTAEO_Key_Resolver::constant_name( $slug );
@@ -119,11 +136,13 @@ class TWTAEO_Page_Settings {
 									echo '</span>';
 								} else {
 									// Standard DB-backed input.
-									echo '<input type="password" name="' . esc_attr( $field_name ) . '" ';
-									echo 'value="' . esc_attr( $db_value ) . '" ';
-									echo 'placeholder="' . esc_attr( $placeholder ) . '" ';
-									echo 'autocomplete="off" class="regular-text" />';
+									// The saved key is never printed back; see Key_Resolver::saved_hint().
+									$saved = TWTAEO_Key_Resolver::saved_hint( $db_value );
+									echo '<input type="password" name="' . esc_attr( $field_name ) . '" value="" ';
+									echo 'placeholder="' . esc_attr( '' !== $saved ? $saved : $placeholder ) . '" ';
+									echo 'autocomplete="new-password" class="regular-text" />';
 									echo '<span class="twt-aeo-api-key-row__hint">' . esc_html( $hint ) . '</span>';
+									TWTAEO_Key_Resolver::remove_checkbox( str_replace( 'twtaeo_settings[', 'twtaeo_settings[remove][', $field_name ), $db_value );
 								}
 							};
 							?>
@@ -225,6 +244,52 @@ class TWTAEO_Page_Settings {
 									<?php esc_html_e( 'Qwen (Alibaba Cloud)', 'twt-aeo-ultimate' ); ?>
 								</label>
 								<?php $render_key_field( 'qwen', 'twtaeo_settings[api_qwen]', $settings['api_qwen'] ?? '', 'sk-…', __( 'AI Visibility checks, any region', 'twt-aeo-ultimate' ) ); ?>
+							</div>
+
+							<div class="twt-aeo-api-key-row">
+								<label class="twt-aeo-api-key-row__label">
+									<span class="twt-aeo-api-dot" style="background:#34a853;"></span>
+									<?php esc_html_e( 'DataForSEO login', 'twt-aeo-ultimate' ); ?>
+								</label>
+								<?php $render_key_field( 'dataforseo_login', 'twtaeo_settings[api_dataforseo_login]', $settings['api_dataforseo_login'] ?? '', 'you@example.com', __( 'Google AI Overviews & AI Mode checks', 'twt-aeo-ultimate' ) ); ?>
+							</div>
+
+							<div class="twt-aeo-api-key-row">
+								<label class="twt-aeo-api-key-row__label">
+									<span class="twt-aeo-api-dot" style="background:#34a853;"></span>
+									<?php esc_html_e( 'DataForSEO API password', 'twt-aeo-ultimate' ); ?>
+								</label>
+								<?php $render_key_field( 'dataforseo', 'twtaeo_settings[api_dataforseo]', $settings['api_dataforseo'] ?? '', '…', __( 'Not your account password', 'twt-aeo-ultimate' ) ); ?>
+							</div>
+
+							<?php if ( ! TWTAEO_Key_Resolver::is_protected( 'dataforseo' ) ) : ?>
+							<div class="twt-aeo-api-key-row" style="padding-left:22px;">
+								<p class="twt-aeo-card__note" style="margin:0;">
+									<?php
+									printf(
+										wp_kses(
+											/* translators: %s: DataForSEO API access URL */
+											__( 'Google has no API for its AI answers, so these two checks read Google’s results through DataForSEO, on your own DataForSEO account (about $0.004 per question per engine, billed by DataForSEO). Both values are on <a href="%s" target="_blank" rel="noopener">your API access page</a>.', 'twt-aeo-ultimate' ),
+											array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+										),
+										esc_url( 'https://app.dataforseo.com/api-access' )
+									);
+									?>
+								</p>
+							</div>
+							<?php endif; ?>
+
+							<?php // YouTube's key is entered on its own screen, beside the terms that have to be accepted first. ?>
+							<div class="twt-aeo-api-key-row">
+								<span class="twt-aeo-api-key-row__label">
+									<span class="twt-aeo-api-dot" style="background:#ff0000;"></span>
+									<?php esc_html_e( 'YouTube Data API', 'twt-aeo-ultimate' ); ?>
+								</span>
+								<?php if ( TWTAEO_YouTube_Questions::is_active() ) : ?>
+									<a class="button" href="<?php echo esc_url( TWTAEO_Page_YouTube_Questions::url( array( 'tab' => 'settings' ) ) ); ?>"><?php echo esc_html( '' === TWTAEO_Key_Resolver::get( 'youtube' ) ? __( 'Add your YouTube key', 'twt-aeo-ultimate' ) : __( 'YouTube key and settings', 'twt-aeo-ultimate' ) ); ?></a>
+								<?php else : ?>
+									<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=twt-aeo-modules#twtaeo-module-youtube-questions' ) ); ?>"><?php esc_html_e( 'Turn on YouTube Questions first', 'twt-aeo-ultimate' ); ?></a>
+								<?php endif; ?>
 							</div>
 
 						</div>
@@ -460,9 +525,10 @@ class TWTAEO_Page_Settings {
 									<?php else : ?>
 									<input type="password" id="twtaeo_pro_key" name="twtaeo_settings[pro_key]"
 										class="regular-text"
-										value="<?php echo esc_attr( $settings['pro_key'] ?? '' ); ?>"
-										autocomplete="off"
-										placeholder="<?php esc_attr_e( 'Provided by your SEO professional', 'twt-aeo-ultimate' ); ?>" />
+										value=""
+										autocomplete="new-password"
+										placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $settings['pro_key'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $settings['pro_key'] ?? '' ) : __( 'Provided by your SEO professional', 'twt-aeo-ultimate' ) ); ?>" />
+									<?php TWTAEO_Key_Resolver::remove_checkbox( 'twtaeo_settings[remove][pro_key]', $settings['pro_key'] ?? '' ); ?>
 									<?php endif; ?>
 								</td>
 							</tr>
@@ -536,6 +602,8 @@ define( 'TWTAEO_PRO_KEY',          'your-pro-dashboard-key' );
 			'deepseek'      => 'api_deepseek',
 			'meta'          => 'api_meta',
 			'qwen'          => 'api_qwen',
+			'dataforseo_login' => 'api_dataforseo_login',
+			'dataforseo'       => 'api_dataforseo',
 			'ein_presswire' => 'api_ein_presswire',
 			'easypwire'     => 'api_easypwire',
 		);
@@ -546,6 +614,8 @@ define( 'TWTAEO_PRO_KEY',          'your-pro-dashboard-key' );
 			$value = trim( $posted[ $field ] ?? '' );
 			if ( $value !== '' ) {
 				$existing[ $field ] = TWTAEO_Crypt::encrypt( $value );
+			} elseif ( ! empty( $posted['remove'][ $field ] ) ) {
+				unset( $existing[ $field ] );
 			}
 		}
 
@@ -580,7 +650,9 @@ define( 'TWTAEO_PRO_KEY',          'your-pro-dashboard-key' );
 		if ( ! TWTAEO_Key_Resolver::is_protected( 'pro_key' ) ) {
 			$pro_key = trim( $posted['pro_key'] ?? '' );
 			if ( $pro_key !== '' ) {
-				$existing['pro_key'] = $pro_key;
+				$existing['pro_key'] = TWTAEO_Crypt::encrypt( $pro_key );
+			} elseif ( ! empty( $posted['remove']['pro_key'] ) ) {
+				unset( $existing['pro_key'] );
 			}
 		}
 

@@ -24,6 +24,7 @@
 	var busy = false;
 	var containers = [];
 	var openEditor = null; // Field id whose inline editor is open.
+	var drafts = {}; // Typed but unsaved SEO title / meta description, by field id.
 	var pendingConfirm = null; // { field, calls } awaiting the spend confirmation.
 
 	/* ─────────────────────────── helpers ─────────────────────────── */
@@ -87,6 +88,10 @@
 		} ).then( function ( data ) {
 			busy = false;
 			state = data;
+			// Keep anything typed while the request was running.
+			if ( 'generate' === route || ( body && body.value === drafts[ body.field ] ) ) {
+				delete drafts[ body.field ];
+			}
 			openEditor = null;
 			pendingConfirm = null;
 			if ( data && typeof data.content === 'string' ) {
@@ -272,6 +277,9 @@
 	}
 
 	function fieldValue( id ) {
+		if ( typeof drafts[ id ] === 'string' ) {
+			return drafts[ id ];
+		}
 		var f = ( state.fields || [] ).filter( function ( x ) { return x.id === id; } )[ 0 ];
 		return f && f.value ? String( f.value ) : '';
 	}
@@ -383,6 +391,15 @@
 				sprintf1( f.publishes ? i18n.freshMinorShown : i18n.freshMinorLeak, f.modified )
 			) );
 			wrap.appendChild( el( 'p', 'twtaeo-pr__hint', i18n.freshHelp ) );
+			var note = null;
+			if ( cfg.updateNotes ) {
+				var label = el( 'label', 'twtaeo-pr__hint', i18n.freshNote );
+				note = el( 'input', 'widefat' );
+				note.type = 'text';
+				note.maxLength = 280;
+				label.appendChild( note );
+				wrap.appendChild( label );
+			}
 			wrap.appendChild( button( i18n.freshMark, '', function () {
 				if ( isDirty() ) {
 					state.notice = i18n.freshSaveFirst;
@@ -393,6 +410,20 @@
 				var live = currentContent();
 				if ( null !== live ) {
 					body.content = live;
+				}
+				var text = note ? note.value.trim() : '';
+				if ( text && isBlockEditor() && window.twtaeoUpdateNotes ) {
+					// The editor holds the notes: add it there, so its next save keeps it.
+					window.twtaeoUpdateNotes.add( text ).then( function () {
+						request( 'save', body );
+					} ).catch( function ( error ) {
+						state.notice = error.message;
+						renderAll();
+					} );
+					return;
+				}
+				if ( text ) {
+					body.note = text;
 				}
 				request( 'save', body );
 			} ) );
@@ -431,6 +462,24 @@
 		return el( 'p', 'twtaeo-pr__notice', state.notice );
 	}
 
+	function isSearchField( id ) {
+		return id === 'seo_title' || id === 'meta_description';
+	}
+
+	/** Save every typed field, one after the other. Used when the page is saved. */
+	function saveDrafts() {
+		return Object.keys( drafts ).reduce( function ( chain, id ) {
+			return chain.then( function () {
+				return typeof drafts[ id ] === 'string' ? request( 'save', { field: id, value: drafts[ id ] } ) : null;
+			} );
+		}, Promise.resolve() );
+	}
+
+	/**
+	 * The SEO title or meta description: always open, so it reads as a field to
+	 * fill in. An inherited value is only a placeholder, because it is not saved
+	 * for this page and saving it by accident would freeze it.
+	 */
 	function renderTextEditor( field ) {
 		var box = el( 'div', 'twtaeo-pr__editor' );
 
@@ -439,7 +488,11 @@
 		} else if ( field.state === S.unknown ) {
 			box.appendChild( el( 'p', 'twtaeo-pr__warn', i18n.unknownWarning ) );
 		}
+		if ( cfg.unreachable ) {
+			box.appendChild( el( 'p', 'twtaeo-pr__warn', sprintf1( i18n.unreachable, cfg.unreachable ) ) );
+		}
 
+		var stored = field.state === S.inherited ? '' : ( field.value || '' );
 		var input = document.createElement( field.id === 'seo_title' ? 'input' : 'textarea' );
 		if ( field.id === 'seo_title' ) {
 			input.type = 'text';
@@ -447,30 +500,69 @@
 			input.rows = 3;
 		}
 		input.className = 'twtaeo-pr__input';
-		input.value = field.value || '';
+		input.setAttribute( 'aria-label', field.label );
+		input.setAttribute( 'data-field', field.id );
+		input.placeholder = ( field.state === S.inherited ? field.value : field.fallback ) || '';
+		input.value = typeof drafts[ field.id ] === 'string' ? drafts[ field.id ] : stored;
 		box.appendChild( input );
 
-		var counter = el( 'span', 'twtaeo-pr__counter' );
-		function updateCounter() {
-			counter.textContent = String( input.value.length );
-		}
-		updateCounter();
-		input.addEventListener( 'input', updateCounter );
+		var counter = el( 'p', 'twtaeo-pr__note' );
+		var unsaved = el( 'p', 'twtaeo-pr__note twtaeo-pr__unsaved', i18n.notSaved );
+		box.appendChild( counter );
+		box.appendChild( unsaved );
 
 		var row = el( 'div', 'twtaeo-pr__actions' );
-		row.appendChild( counter );
-		row.appendChild(
-			button( i18n.save, 'button-primary', function () {
-				save( field.id, input.value );
-			} )
-		);
-		row.appendChild(
-			button( i18n.cancel, '', function () {
-				openEditor = null;
-				renderAll();
-			} )
-		);
+		var saveBtn = button( i18n.save, 'button-primary', function () {
+			save( field.id, input.value );
+		} );
+		var cancelBtn = button( i18n.cancel, '', function () {
+			delete drafts[ field.id ];
+			renderAll();
+		} );
+		row.appendChild( saveBtn );
+		row.appendChild( cancelBtn );
+		if ( field.can_generate ) {
+			row.appendChild(
+				button( field.state === S.filled ? i18n.regenerate : i18n.generate, '', function () {
+					generate( field.id, field.generate_cost );
+				} )
+			);
+		} else {
+			row.appendChild( el( 'span', 'twtaeo-pr__hint', i18n.noProvider ) );
+		}
 		box.appendChild( row );
+
+		function sync() {
+			var changed = typeof drafts[ field.id ] === 'string';
+			counter.textContent = String( i18n.countOf || '%1$d / %2$d' )
+				.replace( '%1$d', Array.from( input.value ).length )
+				.replace( '%2$d', field.target );
+			unsaved.hidden = ! changed;
+			cancelBtn.hidden = ! changed;
+			saveBtn.disabled = busy || ! changed;
+			// Named only once changed: the classic editor posts it with the page.
+			input.name = changed ? 'twtaeo_' + field.id : '';
+		}
+		input.addEventListener( 'input', function () {
+			if ( input.value === stored ) {
+				delete drafts[ field.id ];
+			} else {
+				drafts[ field.id ] = input.value;
+			}
+			sync();
+		} );
+		if ( field.id === 'seo_title' ) {
+			input.addEventListener( 'keydown', function ( e ) {
+				if ( 'Enter' !== e.key || e.isComposing ) {
+					return;
+				}
+				e.preventDefault(); // In the classic editor Enter would submit the page.
+				if ( ! saveBtn.disabled ) {
+					save( field.id, input.value );
+				}
+			} );
+		}
+		sync();
 
 		return box;
 	}
@@ -619,28 +711,6 @@
 	function renderFieldActions( field ) {
 		var actions = el( 'div', 'twtaeo-pr__actions' );
 
-		if ( field.id === 'seo_title' || field.id === 'meta_description' ) {
-			actions.appendChild(
-				button( i18n.edit, '', function () {
-					openEditor = field.id;
-					renderAll();
-				} )
-			);
-			if ( field.can_generate ) {
-				actions.appendChild(
-					button(
-						field.state === S.filled ? i18n.regenerate : i18n.generate,
-						'',
-						function () {
-							generate( field.id, field.generate_cost );
-						}
-					)
-				);
-			} else {
-				actions.appendChild( el( 'span', 'twtaeo-pr__hint', i18n.noProvider ) );
-			}
-		}
-
 		if ( field.id === 'share_image' ) {
 			actions.appendChild(
 				button( field.value ? i18n.change : i18n.choose, '', function () {
@@ -718,16 +788,14 @@
 		head.appendChild( el( 'span', 'twtaeo-pr__state', stateLabel( field.state ) ) );
 		row.appendChild( head );
 
-		var note = field.source || field.detail;
-		if ( field.source && field.detail ) {
-			note = field.source + ' · ' + field.detail;
+		// The two text fields count characters live, under the box.
+		var detail = isSearchField( field.id ) ? '' : field.detail;
+		var note = field.source || detail;
+		if ( field.source && detail ) {
+			note = field.source + ' · ' + detail;
 		}
 		if ( note ) {
 			row.appendChild( el( 'p', 'twtaeo-pr__note', note ) );
-		}
-
-		if ( field.value && ( field.id === 'seo_title' || field.id === 'meta_description' ) ) {
-			row.appendChild( el( 'p', 'twtaeo-pr__value', field.value ) );
 		}
 
 		if ( field.value && ( field.id === 'share_image' || field.id === 'featured_image' ) ) {
@@ -738,10 +806,15 @@
 			row.appendChild( preview );
 		}
 
+		if ( isSearchField( field.id ) ) {
+			row.appendChild( renderTextEditor( field ) );
+		}
 		if ( pendingConfirm && pendingConfirm.field === field.id ) {
 			row.appendChild( renderCostConfirm() );
+		} else if ( isSearchField( field.id ) ) {
+			return row;
 		} else if ( openEditor === field.id ) {
-			row.appendChild( field.id === 'image_alt' ? renderAltEditor() : renderTextEditor( field ) );
+			row.appendChild( renderAltEditor() );
 		} else {
 			row.appendChild( renderFieldActions( field ) );
 		}
@@ -781,8 +854,19 @@
 
 	function renderAll() {
 		containers.forEach( function ( container ) {
-			if ( container && container.isConnected !== false ) {
-				renderInto( container );
+			if ( ! container || container.isConnected === false ) {
+				return;
+			}
+			// A redraw must not take the cursor from someone typing a title.
+			var active = document.activeElement;
+			var id = active && container.contains( active ) ? active.getAttribute( 'data-field' ) : null;
+			var from = id ? active.selectionStart : 0;
+			var to = id ? active.selectionEnd : 0;
+			renderInto( container );
+			var again = id ? container.querySelector( '[data-field="' + id + '"]' ) : null;
+			if ( again ) {
+				again.focus();
+				again.setSelectionRange( from, to );
 			}
 		} );
 	}
@@ -944,7 +1028,14 @@
 				return;
 			}
 			var saving = ed.isSavingPost() && ! ( ed.isAutosavingPost && ed.isAutosavingPost() );
-			if ( wasSaving && ! saving && ! busy ) {
+			if ( wasSaving && ! saving && ! busy && Object.keys( drafts ).length ) {
+				// Typed here and saved with the page. A failed page save keeps
+				// the text in the box rather than half-saving.
+				if ( ! ed.didPostSaveRequestSucceed || ed.didPostSaveRequestSucceed() ) {
+					wasSaving = false;
+					saveDrafts();
+				}
+			} else if ( wasSaving && ! saving && ! busy ) {
 				apiFetch( {
 					path: cfg.root + '/state',
 					method: 'POST',

@@ -201,6 +201,7 @@ class TWTAEO_Plugin {
 
 		if ( $this->modules->is_active( TWTAEO_Visibility_Types::MODULE_SLUG ) ) {
 			add_action( 'init', array( 'TWTAEO_Visibility', 'register_hooks' ) );
+			add_action( 'init', array( 'TWTAEO_Visibility_DFS', 'register_hooks' ) );
 		}
 
 		if ( $this->modules->is_active( 'smart-404' ) ) {
@@ -2543,7 +2544,9 @@ class TWTAEO_Plugin {
 		if ( 'gbp' === $method ) {
 			$external = TWTAEO_Local_Pack_NAP::check_gbp();
 		} else {
-			$kg_key  = sanitize_text_field( wp_unslash( $_POST['kg_key'] ?? $settings['google_kg_api_key'] ?? '' ) );
+			// The key field is never pre-filled, so empty means use the saved key.
+			$kg_key  = sanitize_text_field( wp_unslash( $_POST['kg_key'] ?? '' ) );
+			$kg_key  = '' !== $kg_key ? $kg_key : (string) ( $settings['google_kg_api_key'] ?? '' );
 			$external = TWTAEO_Local_Pack_NAP::check_google_kg( $name, $kg_key );
 		}
 
@@ -2576,7 +2579,9 @@ class TWTAEO_Plugin {
 
 		$settings = TWTAEO_Local_Pack::get_settings();
 		$name     = $settings['business_name'] ?? '';
-		$bing_key = sanitize_text_field( wp_unslash( $_POST['bing_key'] ?? $settings['bing_api_key'] ?? '' ) );
+		// The key field is never pre-filled, so empty means use the saved key.
+		$bing_key = sanitize_text_field( wp_unslash( $_POST['bing_key'] ?? '' ) );
+		$bing_key = '' !== $bing_key ? $bing_key : (string) ( $settings['bing_api_key'] ?? '' );
 		$lat      = $settings['latitude']  ?? '';
 		$lng      = $settings['longitude'] ?? '';
 

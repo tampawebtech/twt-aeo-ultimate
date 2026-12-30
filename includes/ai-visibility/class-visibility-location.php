@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class TWTAEO_Visibility_Location {
 
 	/** Engines whose search API takes a location. */
-	const SEARCH_ENGINES = array( 'claude', 'chatgpt', 'perplexity', 'deepseek', 'meta' );
+	const SEARCH_ENGINES = array( 'claude', 'chatgpt', 'perplexity', 'deepseek', 'meta', 'google_aio', 'google_ai_mode' );
 
 	/** Where a location came from. */
 	const SOURCES = array( 'owner', 'local_pack', 'store', 'language' );

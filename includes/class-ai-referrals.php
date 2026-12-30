@@ -97,6 +97,15 @@ class TWTAEO_AI_Referrals {
 	}
 
 	/**
+	 * The engine list, for Lead Attribution's front-end script.
+	 *
+	 * @return array<string,string> substring => engine label.
+	 */
+	public static function engines() {
+		return self::$engines;
+	}
+
+	/**
 	 * Public face of match_engine() for Lead Attribution.
 	 *
 	 * @param string $value Referrer host or utm_source value.

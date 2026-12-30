@@ -1079,8 +1079,8 @@ class TWTAEO_Page_Command_Center {
 								<th scope="row"><label for="twt-aeo-client-secret"><?php esc_html_e( 'Client Secret', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
 									<input type="password" id="twt-aeo-client-secret" name="client_secret"
-										   value="<?php echo esc_attr( $google_creds['client_secret'] ?? '' ); ?>"
-										   class="regular-text" autocomplete="off" />
+										   value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $google_creds['client_secret'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $google_creds['client_secret'] ?? '' ) : '' ); ?>"
+										   class="regular-text" />
 								</td>
 							</tr>
 						</table>
@@ -1283,10 +1283,11 @@ class TWTAEO_Page_Command_Center {
 								<th scope="row"><label for="twt-aeo-google-api-key"><?php esc_html_e( 'Google API Key', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
 									<input type="password" id="twt-aeo-google-api-key" name="google_api_key"
-										   value="<?php echo esc_attr( $google_api_key ); ?>"
-										   class="regular-text" autocomplete="off"
-										   placeholder="AIza…" />
-									<p class="description"><?php esc_html_e( 'Leave empty and save to remove the key.', 'twt-aeo-ultimate' ); ?></p>
+										   value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $google_api_key ) ? TWTAEO_Key_Resolver::saved_hint( $google_api_key ) : 'AIza…' ); ?>"
+										   class="regular-text" />
+									<?php if ( $google_api_key ) : ?>
+									<p class="description"><label><input type="checkbox" name="google_api_key_remove" value="1" /> <?php esc_html_e( 'Remove the saved key', 'twt-aeo-ultimate' ); ?></label></p>
+									<?php endif; ?>
 								</td>
 							</tr>
 						</table>
@@ -1327,8 +1328,8 @@ class TWTAEO_Page_Command_Center {
 							<th scope="row"><label for="twt-aeo-bing-key"><?php esc_html_e( 'API Key', 'twt-aeo-ultimate' ); ?></label></th>
 							<td>
 								<input type="password" id="twt-aeo-bing-key" name="bing_api_key"
-									   value="<?php echo esc_attr( $bing_creds['api_key'] ?? '' ); ?>"
-									   class="regular-text" autocomplete="off" />
+									   value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $bing_creds['api_key'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $bing_creds['api_key'] ?? '' ) : '' ); ?>"
+									   class="regular-text" />
 							</td>
 						</tr>
 						<tr>
@@ -3456,8 +3457,14 @@ class TWTAEO_Page_Command_Center {
 					return;
 				}
 				$api_key = sanitize_text_field( wp_unslash( $_POST['google_api_key'] ?? '' ) );
-				TWTAEO_Google_OAuth::save_api_key( $api_key );
-				self::set_notice( 'updated', '' !== $api_key
+				$remove  = ! empty( $_POST['google_api_key_remove'] );
+				if ( '' === $api_key && ! $remove ) {
+					// The field is never filled with the saved key, so empty means keep it.
+					self::set_notice( 'updated', __( 'Google API key unchanged.', 'twt-aeo-ultimate' ) );
+					break;
+				}
+				TWTAEO_Google_OAuth::save_api_key( $remove ? '' : $api_key );
+				self::set_notice( 'updated', ( '' !== $api_key && ! $remove )
 					? __( 'Google API key saved.', 'twt-aeo-ultimate' )
 					: __( 'Google API key removed.', 'twt-aeo-ultimate' )
 				);

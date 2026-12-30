@@ -17,8 +17,10 @@
  *    apply() with a confirm token issued by a preview of the *same* arguments,
  *    so what runs is what the owner was shown.
  *
- * 3. 🛑 **One page or one run per call.** No bulk edits: the owner approves
- *    each change on its own.
+ * 3. 🛑 **One page or one run per call.** The owner approves each change on its
+ *    own. One exception, asked for by the owner: set-titles-and-descriptions
+ *    takes up to 25 pages. Its preview lists the old and new text of every
+ *    page, and the batch is one entry in the log, undone as a whole.
  *
  * 4. 🛑 **Logged.** Every applied action lands in the activity log on the
  *    Settings → MCPs tab, with what it replaced where that is text.
@@ -85,6 +87,50 @@ final class TWTAEO_Owner_Actions {
 				) + array( 'required' => array( 'description' ) ),
 				'preview'      => array( __CLASS__, 'meta_preview' ),
 				'apply'        => array( __CLASS__, 'meta_apply' ),
+				'annotations'  => array(
+					'destructiveHint' => true,
+					'idempotentHint'  => true,
+					'openWorldHint'   => false,
+				),
+			),
+			'set-titles-and-descriptions' => array(
+				'label'        => __( 'Set SEO titles and meta descriptions on several pages', 'twt-aeo-ultimate' ),
+				'description'  => __( 'Saves the SEO title, the meta description or both that you wrote for up to 25 published pages at once. Titles read best at 45 to 60 characters; descriptions at 140 to 155 (longer is cut at 160). Also written to the active SEO plugin (Yoast, Rank Math, AIOSEO or SEOPress). A field left out is not touched. get_titles_and_descriptions lists the pages and their text. Show the owner every new title and description, not just a count, before confirming. The whole batch can be undone with undo_change. Costs nothing.', 'twt-aeo-ultimate' ),
+				'input_schema' => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'pages' => array(
+							'type'     => 'array',
+							'minItems' => 1,
+							'maxItems' => 25,
+							'items'    => array(
+								'type'                 => 'object',
+								'properties'           => array(
+									'post_id'          => array(
+										'type'    => 'integer',
+										'minimum' => 1,
+									),
+									'seo_title'        => array(
+										'type'      => 'string',
+										'minLength' => 5,
+										'maxLength' => 120,
+									),
+									'meta_description' => array(
+										'type'      => 'string',
+										'minLength' => 50,
+										'maxLength' => 300,
+									),
+								),
+								'required'             => array( 'post_id' ),
+								'additionalProperties' => false,
+							),
+						),
+					),
+					'required'             => array( 'pages' ),
+					'additionalProperties' => false,
+				),
+				'preview'      => array( __CLASS__, 'search_text_preview' ),
+				'apply'        => array( __CLASS__, 'search_text_apply' ),
 				'annotations'  => array(
 					'destructiveHint' => true,
 					'idempotentHint'  => true,
@@ -417,7 +463,7 @@ final class TWTAEO_Owner_Actions {
 			),
 			'undo-change'             => array(
 				'label'        => __( 'Undo a change', 'twt-aeo-ultimate' ),
-				'description'  => __( 'Puts back exactly what one earlier change through this connector replaced (meta description, Open Graph text, FAQ schema, image alt text, a redirect, a schema or AI Ready setting, tracked questions, personas, or a company or author profile field), whoever made it. Find the change_id with get_change_log. An AI Visibility check cannot be undone. The undo is itself logged and can be undone.', 'twt-aeo-ultimate' ),
+				'description'  => __( 'Puts back exactly what one earlier change through this connector replaced (SEO titles and meta descriptions, Open Graph text, FAQ schema, image alt text, a redirect, a schema or AI Ready setting, tracked questions, personas, or a company or author profile field), whoever made it. Find the change_id with get_change_log. An AI Visibility check cannot be undone. The undo is itself logged and can be undone.', 'twt-aeo-ultimate' ),
 				'input_schema' => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -680,6 +726,153 @@ final class TWTAEO_Owner_Actions {
 				'summary'  => __( 'Meta description changed.', 'twt-aeo-ultimate' ),
 				'before'   => (string) $preview['current'],
 				'after'    => $preview['new'],
+				'snapshot' => self::snap_block( $spec, $before ),
+			),
+		);
+	}
+
+	/* ─────────────────────────── Titles & descriptions, several pages ─────────────────────────── */
+
+	/** @return array|WP_Error The rows that would change: post_id, title, url, and { current, new, length } per field. */
+	private static function search_text_plan( array $input ) {
+		$rows    = array();
+		$same    = 0;
+		$seen    = array();
+		$with_desc = TWTAEO_Publish_Ready::writes_descriptions();
+		foreach ( $input['pages'] as $item ) {
+			$id   = (int) $item['post_id'];
+			$post = TWTAEO_Abilities::resolve_post( array( 'post_id' => $id ) );
+			if ( is_wp_error( $post ) || ! TWTAEO_Publish_Ready::supports( $post ) || ! current_user_can( 'edit_post', $id ) ) {
+				/* translators: %d: post ID. */
+				return new WP_Error( 'twtaeo_no_post', sprintf( __( 'post_id %d is not a published page that can be changed here. Nothing was saved.', 'twt-aeo-ultimate' ), $id ) );
+			}
+			if ( isset( $seen[ $id ] ) ) {
+				/* translators: %d: post ID. */
+				return new WP_Error( 'twtaeo_twice', sprintf( __( 'post_id %d is in the list twice. Nothing was saved.', 'twt-aeo-ultimate' ), $id ) );
+			}
+			$seen[ $id ] = true;
+
+			$new = array();
+			if ( isset( $item['seo_title'] ) ) {
+				$new['seo_title'] = TWTAEO_AI_Description::prepare_title( $item['seo_title'] );
+			}
+			if ( isset( $item['meta_description'] ) ) {
+				if ( ! $with_desc ) {
+					return new WP_Error( 'twtaeo_desc_off', __( 'AEO Ultimate is set not to write meta descriptions on this site, so only seo_title can be set. Nothing was saved.', 'twt-aeo-ultimate' ) );
+				}
+				$new['meta_description'] = sanitize_text_field( TWTAEO_AI_Description::prepare_description( $item['meta_description'] ) );
+			}
+			if ( ! $new ) {
+				/* translators: %d: post ID. */
+				return new WP_Error( 'twtaeo_no_text', sprintf( __( 'post_id %d has no seo_title or meta_description. Nothing was saved.', 'twt-aeo-ultimate' ), $id ) );
+			}
+			$min = array(
+				'seo_title'        => 5,
+				'meta_description' => 50,
+			);
+			foreach ( $new as $field => $text ) {
+				if ( mb_strlen( $text ) < $min[ $field ] ) {
+					/* translators: 1: field name, 2: post ID. */
+					return new WP_Error( 'twtaeo_text_short', sprintf( __( 'The %1$s for post_id %2$d is too short to be useful. Nothing was saved.', 'twt-aeo-ultimate' ), $field, $id ) );
+				}
+			}
+
+			$row = array();
+			foreach ( TWTAEO_Publish_Ready::search_fields( $post ) as $field ) {
+				if ( ! isset( $new[ $field['id'] ] ) ) {
+					continue;
+				}
+				$old = TWTAEO_Publish_Ready::INHERITED === $field['state'] ? '' : $field['value'];
+				if ( $old === $new[ $field['id'] ] ) {
+					++$same;
+					continue;
+				}
+				$row[ $field['id'] ] = array(
+					'current' => '' !== $old ? $old : null,
+					'new'     => $new[ $field['id'] ],
+					'length'  => mb_strlen( $new[ $field['id'] ] ),
+				);
+				if ( TWTAEO_Publish_Ready::UNKNOWN === $field['state'] ) {
+					$row[ $field['id'] ]['note'] = __( 'The SEO plugin may already hold a value here that AEO Ultimate cannot read.', 'twt-aeo-ultimate' );
+				}
+			}
+			if ( $row ) {
+				$rows[] = self::page( $post ) + $row;
+			}
+		}
+		if ( ! $rows ) {
+			return new WP_Error( 'twtaeo_no_change', __( 'Every page already has exactly this text; nothing would change.', 'twt-aeo-ultimate' ) );
+		}
+		return array(
+			'rows' => $rows,
+			'same' => $same,
+		);
+	}
+
+	public static function search_text_preview( array $input ) {
+		$plan = self::search_text_plan( $input );
+		if ( is_wp_error( $plan ) ) {
+			return $plan;
+		}
+		$filled   = 0;
+		$replaced = 0;
+		foreach ( $plan['rows'] as $row ) {
+			foreach ( array( 'seo_title', 'meta_description' ) as $field ) {
+				if ( isset( $row[ $field ] ) ) {
+					null === $row[ $field ]['current'] ? ++$filled : ++$replaced;
+				}
+			}
+		}
+		$out = array(
+			'pages_changed'       => count( $plan['rows'] ),
+			'empty_fields_filled' => $filled,
+			'existing_replaced'   => $replaced,
+			'already_the_same'    => $plan['same'],
+			'pages'               => $plan['rows'],
+			'written_to'          => self::meta_targets(),
+			'note'                => __( '"new" is exactly what will be saved, after tidying and shortening. Show the owner all of it.', 'twt-aeo-ultimate' ),
+		);
+		$other = TWTAEO_Publish_Ready::unreachable_seo_plugin();
+		if ( $other ) {
+			/* translators: %s: name of an SEO plugin. */
+			$out['warning'] = sprintf( __( '%s prints the title and description on this site, so these would be saved but not shown.', 'twt-aeo-ultimate' ), $other );
+		}
+		return $out;
+	}
+
+	public static function search_text_apply( array $input ) {
+		$plan = self::search_text_plan( $input );
+		if ( is_wp_error( $plan ) ) {
+			return $plan;
+		}
+		$spec   = array(
+			'kind'     => 'search_text',
+			'post_ids' => wp_list_pluck( $plan['rows'], 'post_id' ),
+		);
+		$before = self::snapshot( $spec );
+		$saved  = array();
+		foreach ( $plan['rows'] as $row ) {
+			if ( isset( $row['seo_title'] ) ) {
+				TWTAEO_Publish_Ready::save_title( $row['post_id'], $row['seo_title']['new'] );
+			}
+			if ( isset( $row['meta_description'] ) ) {
+				TWTAEO_AI_Description::save_description( $row['post_id'], $row['meta_description']['new'] );
+			}
+			$saved[] = array(
+				'post_id' => $row['post_id'],
+				'url'     => $row['url'],
+			);
+		}
+		$count = count( $saved );
+		return array(
+			'saved'     => true,
+			'pages'     => $saved,
+			'next_step' => __( 'Call get_titles_and_descriptions again from offset 0 to see whether any pages are left.', 'twt-aeo-ultimate' ),
+			'log'       => array(
+				'target'   => implode( ', ', wp_list_pluck( $plan['rows'], 'title' ) ),
+				'post_id'  => 1 === $count ? $saved[0]['post_id'] : 0,
+				/* translators: %d: number of pages. */
+				'summary'  => sprintf( _n( 'SEO title and description text changed on %d page.', 'SEO title and description text changed on %d pages.', $count, 'twt-aeo-ultimate' ), $count ),
 				'snapshot' => self::snap_block( $spec, $before ),
 			),
 		);
@@ -1621,6 +1814,11 @@ final class TWTAEO_Owner_Actions {
 		'_aioseop_description',
 	);
 
+	/** The same for save_title(). */
+	private static function search_text_keys() {
+		return array_values( array_unique( array_merge( self::META_SNAPSHOT_KEYS, TWTAEO_SEO_Compatibility::meta_keys( 'title' ) ) ) );
+	}
+
 	/** Stands in for "this option does not exist" while snapshotting. */
 	const ABSENT = '__twtaeo_absent__';
 
@@ -1629,7 +1827,7 @@ final class TWTAEO_Owner_Actions {
 	 * including "nothing was there" (null).
 	 *
 	 * @param array $spec { kind, post_id? | user_id? | keys? | option? | key? }
-	 *   kind: meta (meta description) | faq | postmeta | usermeta | option |
+	 *   kind: meta (meta description) | search_text (several pages, post_ids) | faq | postmeta | usermeta | option |
 	 *   redirect | alt | ai_ready | personas.
 	 * @return mixed
 	 */
@@ -1638,6 +1836,12 @@ final class TWTAEO_Owner_Actions {
 		switch ( $spec['kind'] ) {
 			case 'meta':
 				return self::meta_values( 'post', $post_id, self::META_SNAPSHOT_KEYS );
+			case 'search_text':
+				$out = array();
+				foreach ( (array) $spec['post_ids'] as $id ) {
+					$out[ (int) $id ] = self::meta_values( 'post', (int) $id, self::search_text_keys() );
+				}
+				return $out;
 			case 'postmeta':
 				return self::meta_values( 'post', $post_id, (array) $spec['keys'] );
 			case 'usermeta':
@@ -1691,6 +1895,22 @@ final class TWTAEO_Owner_Actions {
 	private static function restore( array $spec, $snap ) {
 		$post_id = isset( $spec['post_id'] ) ? (int) $spec['post_id'] : 0;
 		switch ( $spec['kind'] ) {
+			case 'search_text':
+				foreach ( (array) $snap as $id => $values ) {
+					// A page deleted since has nothing to put back.
+					if ( get_post( (int) $id ) ) {
+						self::restore(
+							array(
+								'kind'    => 'postmeta',
+								'post_id' => (int) $id,
+								'keys'    => array_keys( $values ),
+							),
+							$values
+						);
+					}
+				}
+				return true;
+
 			case 'meta':
 			case 'postmeta':
 			case 'usermeta':

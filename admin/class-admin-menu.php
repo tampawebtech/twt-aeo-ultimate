@@ -29,6 +29,43 @@ class TWTAEO_Admin_Menu {
 		// register_menus() for why every other approach fails on WordPress 7.
 		add_filter( 'submenu_file', array( $this, 'highlight_woocommerce_for_hidden_pages' ) );
 		add_action( 'admin_head', array( $this, 'hide_commerce_tab_menu_items' ) );
+		add_action( 'admin_init', array( $this, 'buffer_own_screens' ), 1 );
+
+		// After the redirects for screens that moved (priority 10).
+		add_action( 'wp_admin_page_not_found', array( $this, 'redirect_missing_screen' ), 20 ); // WordPress 7.2+.
+		add_action( 'admin_page_access_denied', array( $this, 'redirect_missing_screen' ), 20 ); // Earlier versions.
+	}
+
+	/**
+	 * Send an administrator who opens a screen that is not registered, almost
+	 * always because its module is off, to Modules instead of a dead end.
+	 */
+	public function redirect_missing_screen() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- redirect only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( 0 !== strpos( $page, 'twt-aeo-' ) || 'twt-aeo-modules' === $page || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		TWTAEO_Google_Hub::notice( 'warning', __( 'That screen is not available right now. If it belongs to a module, switch the module on here.', 'twt-aeo-ultimate' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=twt-aeo-modules' ) );
+		exit;
+	}
+
+	/**
+	 * Buffer output on the plugin's own screens.
+	 *
+	 * Several screens (Setup Wizard, IndexNow, Command Center refresh, Merchant
+	 * Center sign-in) save and redirect from their render callback, which runs
+	 * after WordPress has printed the admin header. Without a buffer the redirect
+	 * fails and the page stops half-drawn. WooCommerce buffers wp-admin the same
+	 * way, which hides the problem on stores.
+	 */
+	public function buffer_own_screens() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen identification.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( 0 === strpos( $page, 'twt-aeo' ) && ! wp_doing_ajax() ) {
+			ob_start();
+		}
 	}
 
 	/**
@@ -137,16 +174,6 @@ class TWTAEO_Admin_Menu {
 			array( 'TWTAEO_Page_Settings', 'render' )
 		);
 
-		// Access & Roles — administrator-only.
-		add_submenu_page(
-			'twt-aeo',
-			__( 'Access &amp; Roles', 'twt-aeo-ultimate' ),
-			__( 'Access &amp; Roles', 'twt-aeo-ultimate' ),
-			'manage_options',
-			'twt-aeo-access',
-			array( 'TWTAEO_Roles', 'render_page' )
-		);
-
 		// Diagnostics — always visible (System Info + error log for support).
 		add_submenu_page(
 			'twt-aeo',
@@ -167,8 +194,8 @@ class TWTAEO_Admin_Menu {
 			array( 'TWTAEO_Page_Command_Center', 'render' )
 		);
 
-		// AI Visibility — the citation-engine board, when its module is active.
-		if ( $this->modules->is_active( TWTAEO_Visibility_Types::MODULE_SLUG ) ) {
+		// AI Visibility — the citation-engine board, when its module is active. YouTube Questions opens inside it.
+		if ( $this->modules->is_active( TWTAEO_Visibility_Types::MODULE_SLUG ) || TWTAEO_YouTube_Questions::is_active() ) {
 			add_submenu_page(
 				'twt-aeo',
 				__( 'AI Visibility', 'twt-aeo-ultimate' ),

@@ -51,13 +51,10 @@ class TWTAEO_Page_WooCommerce_Detector {
 				$clean_url   = admin_url( 'admin.php?page=twt-aeo-woocommerce&tab=gmc' );
 			}
 			if ( is_wp_error( $result ) ) {
-				add_action( 'admin_notices', function() use ( $result ) {
-					echo '<div class="notice notice-error"><p>' . esc_html( $result->get_error_message() ) . '</p></div>';
-				} );
+				// Stored, because the redirect below starts a new request.
+				TWTAEO_Google_Hub::notice( 'error', $result->get_error_message() );
 			} else {
-				add_action( 'admin_notices', function() use ( $success_msg ) {
-					echo '<div class="notice notice-success"><p>' . esc_html( $success_msg ) . '</p></div>';
-				} );
+				TWTAEO_Google_Hub::notice( 'success', $success_msg );
 			}
 			wp_safe_redirect( $clean_url );
 			exit;
@@ -1707,8 +1704,7 @@ class TWTAEO_Page_WooCommerce_Detector {
 								<th scope="row"><label><?php esc_html_e( 'Google Client Secret', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
 									<input type="password" name="gmc_client_secret" class="regular-text"
-										value="<?php echo esc_attr( $creds['client_secret'] ?? '' ); ?>"
-										placeholder="GOCSPX-…">
+										value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $creds['client_secret'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $creds['client_secret'] ?? '' ) : 'GOCSPX-…' ); ?>">
 								</td>
 							</tr>
 							<tr>
@@ -2157,15 +2153,14 @@ class TWTAEO_Page_WooCommerce_Detector {
 								<th scope="row"><label><?php esc_html_e( 'Azure Client Secret', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
 									<input type="password" name="bmc_client_secret" class="regular-text"
-										value="<?php echo esc_attr( $creds['client_secret'] ?? '' ); ?>">
+										value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $creds['client_secret'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $creds['client_secret'] ?? '' ) : '' ); ?>">
 								</td>
 							</tr>
 							<tr>
 								<th scope="row"><label><?php esc_html_e( 'Developer Token', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
-									<input type="text" name="bmc_developer_token" class="regular-text"
-										value="<?php echo esc_attr( $creds['developer_token'] ?? '' ); ?>"
-										placeholder="BBD37VB98">
+									<input type="password" name="bmc_developer_token" class="regular-text"
+										value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $creds['developer_token'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $creds['developer_token'] ?? '' ) : 'BBD37VB98' ); ?>">
 									<p class="description"><?php esc_html_e( 'Found in Microsoft Advertising UI → Tools → API access → Developer token.', 'twt-aeo-ultimate' ); ?></p>
 								</td>
 							</tr>

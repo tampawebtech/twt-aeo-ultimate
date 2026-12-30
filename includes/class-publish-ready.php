@@ -81,6 +81,33 @@ final class TWTAEO_Publish_Ready {
 	/** Bind the one front-end hook this class owns. */
 	public static function register_hooks() {
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'filter_document_title' ) );
+		add_filter( 'wpseo_title', array( __CLASS__, 'fill_seo_plugin_title' ) );
+		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'fill_seo_plugin_title' ) );
+	}
+
+	/**
+	 * The page whose own title and description apply to this request, or 0.
+	 *
+	 * Covers the two pages WordPress shows as archives although the owner edits
+	 * them as pages: the blog page and the WooCommerce shop. Only their first
+	 * page counts; a custom title on /page/2/ would be a duplicate.
+	 *
+	 * @return int
+	 */
+	public static function current_page_id() {
+		if ( is_singular() ) {
+			return (int) get_queried_object_id();
+		}
+		if ( is_paged() || is_search() ) {
+			return 0;
+		}
+		if ( is_home() && ! is_front_page() ) {
+			return (int) get_option( 'page_for_posts' );
+		}
+		if ( function_exists( 'is_shop' ) && function_exists( 'wc_get_page_id' ) && is_shop() ) {
+			return max( 0, (int) wc_get_page_id( 'shop' ) );
+		}
+		return 0;
 	}
 
 	// ── The title tag ─────────────────────────────────────────────────────────
@@ -99,15 +126,19 @@ final class TWTAEO_Publish_Ready {
 	 * @return string
 	 */
 	public static function filter_document_title( $title ) {
-		if ( '' !== trim( (string) $title ) || ! is_singular() ) {
+		if ( '' !== trim( (string) $title ) ) {
+			return $title;
+		}
+		$post_id = self::current_page_id();
+		if ( ! $post_id ) {
 			return $title;
 		}
 		if ( ! class_exists( 'TWTAEO_AI_Description' ) || TWTAEO_AI_Description::seo_plugin_active() ) {
 			return $title;
 		}
 
-		$ours = trim( (string) get_post_meta( get_the_ID(), self::META_TITLE, true ) );
-		if ( '' === $ours || self::is_templated( $ours ) ) {
+		$ours = self::own_title( $post_id );
+		if ( '' === $ours ) {
 			return $title;
 		}
 
@@ -117,6 +148,47 @@ final class TWTAEO_Publish_Ready {
 		// into this meta key: an import, a migration or a direct database edit
 		// would all bypass it. A plain title is unchanged by this.
 		return esc_html( $ours );
+	}
+
+	/** This plugin's saved title for a page, or '' when there is none to print. */
+	private static function own_title( $post_id ) {
+		$ours = trim( (string) get_post_meta( $post_id, self::META_TITLE, true ) );
+
+		return self::is_templated( $ours, false ) ? '' : $ours;
+	}
+
+	/**
+	 * Hand our title to Yoast or Rank Math when the page has none of theirs, the
+	 * way TWTAEO_AI_Description::fill_seo_plugin_description() does for the
+	 * description. Without it, a title saved before that plugin was installed
+	 * shows in the panel and never reaches the page.
+	 *
+	 * @param string $title What the SEO plugin is about to print.
+	 * @return string
+	 */
+	public static function fill_seo_plugin_title( $title ) {
+		$post_id = self::current_page_id();
+		if ( ! $post_id ) {
+			return $title;
+		}
+		$slug = 'wpseo_title' === current_filter() ? 'yoast' : 'rank-math';
+		$key  = TWTAEO_SEO_Compatibility::META_FIELDS[ $slug ]['title'];
+		if ( '' !== trim( (string) get_post_meta( $post_id, $key, true ) ) ) {
+			return $title;
+		}
+		$ours = self::own_title( $post_id );
+
+		return '' !== $ours ? $ours : $title;
+	}
+
+	/**
+	 * Name of an active SEO plugin that prints its own title and description and
+	 * that this plugin cannot save to, or ''. Values saved here would not show.
+	 *
+	 * @return string
+	 */
+	public static function unreachable_seo_plugin() {
+		return defined( 'THE_SEO_FRAMEWORK_VERSION' ) ? 'The SEO Framework' : '';
 	}
 
 	/**
@@ -271,15 +343,99 @@ final class TWTAEO_Publish_Ready {
 	 * Whether a stored value is a pattern rather than words.
 	 *
 	 * @param string $value
+	 * @param bool   $hash  Count AIOSEO's #var form. False for this plugin's own
+	 *                      fields, where "#1 plumber" or "#seo" is just text.
 	 * @return bool
 	 */
-	public static function is_templated( $value ) {
+	public static function is_templated( $value, $hash = true ) {
 		$value = trim( (string) $value );
+		if ( ! $hash ) {
+			$value = str_replace( '#', '', $value );
+		}
 
 		return '' !== $value && (bool) preg_match( self::TEMPLATE_PATTERN, $value );
 	}
 
 	// ── Fields ────────────────────────────────────────────────────────────────
+
+	/**
+	 * Just the SEO title and meta description: the two fields the dashboard
+	 * list edits, read exactly as the editor panel reads them.
+	 *
+	 * @param WP_Post $post
+	 * @return array[]
+	 */
+	public static function search_fields( WP_Post $post ) {
+		return array_values( array_filter( array( self::field_title( $post ), self::field_description( $post ) ) ) );
+	}
+
+	/** Whether this plugin is the one writing meta descriptions on this site. */
+	public static function writes_descriptions() {
+		return self::surface_on( 'meta_description' );
+	}
+
+	/**
+	 * Which of the two search fields have nothing of their own on this page.
+	 * A field an SEO plugin may hold where it cannot be read, or fills from a
+	 * pattern set on the page, is not counted: writing there would replace it.
+	 *
+	 * @param int $post_id
+	 * @return string[] Field ids: 'seo_title', 'meta_description'.
+	 */
+	public static function empty_search_fields( $post_id ) {
+		$out = array();
+		if ( self::MISSING === self::stored_value( $post_id, 'title' )['state'] ) {
+			$out[] = 'seo_title';
+		}
+		if ( self::surface_on( 'meta_description' ) && self::MISSING === self::stored_value( $post_id, 'desc' )['state'] ) {
+			$out[] = 'meta_description';
+		}
+		return $out;
+	}
+
+	/**
+	 * Published pages the bulk tools may write titles and descriptions for,
+	 * newest change first, with the fields that are empty on each. Leaves out
+	 * password-protected pages (a description would give the text away) and
+	 * WooCommerce's cart, checkout and account pages.
+	 *
+	 * @param bool $only_missing Only pages with at least one empty field.
+	 * @return array<int, string[]> post ID => empty field ids.
+	 */
+	public static function search_text_pages( $only_missing = true ) {
+		$skip = array();
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+				$skip[] = (int) wc_get_page_id( $page );
+			}
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'      => TWTAEO_Scan_Store::get_scannable_post_types(),
+				'post_status'    => 'publish',
+				'has_password'   => false,
+				'posts_per_page' => 5000,
+				'fields'         => 'ids',
+				'orderby'        => array(
+					'modified' => 'DESC',
+					'ID'       => 'DESC',
+				),
+			)
+		);
+
+		$out = array();
+		foreach ( array_chunk( array_diff( array_map( 'intval', $ids ), $skip ), 200 ) as $chunk ) {
+			_prime_post_caches( $chunk, false, true );
+			foreach ( $chunk as $id ) {
+				$empty = self::empty_search_fields( $id );
+				if ( ( $empty || ! $only_missing ) && current_user_can( 'edit_post', $id ) ) {
+					$out[ $id ] = $empty;
+				}
+			}
+		}
+		return $out;
+	}
 
 	/**
 	 * SEO title. Never the post title: a page can have a perfectly good H1 and
@@ -301,6 +457,8 @@ final class TWTAEO_Publish_Ready {
 			'can_generate'  => self::can_generate(),
 			'generate_cost' => 1,
 			'action'        => 'title',
+			'target'        => self::TITLE_TARGET,
+			'fallback'      => TWTAEO_SEO_Compatibility::active_meta_fields() ? '' : wp_strip_all_tags( get_the_title( $post ) ),
 		);
 	}
 
@@ -337,6 +495,9 @@ final class TWTAEO_Publish_Ready {
 			'can_generate'  => self::can_generate(),
 			'generate_cost' => 1,
 			'action'        => 'description',
+			'target'        => self::DESC_TARGET,
+			// What the page prints while this field is empty.
+			'fallback'      => class_exists( 'TWTAEO_Classic_SEO' ) ? TWTAEO_Classic_SEO::auto_description( $post->ID ) : '',
 		);
 	}
 
@@ -499,9 +660,11 @@ final class TWTAEO_Publish_Ready {
 	/**
 	 * The stored title or description for a page, and where it came from.
 	 *
-	 * This plugin's own key is read first so an AEO Ultimate value wins, then
-	 * each active SEO plugin's. A plugin that is installed but not active holds
-	 * nothing worth reporting, so the keys come from the active set.
+	 * Read in the order the page is printed: an active SEO plugin's own field,
+	 * then ours. Saving here writes to both, so they only differ when the owner
+	 * has since typed something else into the SEO plugin, and that is what the
+	 * page shows. A plugin that is installed but not active holds nothing worth
+	 * reporting, so the keys come from the active set.
 	 *
 	 * @param int    $post_id
 	 * @param string $field 'title' or 'desc'.
@@ -510,14 +673,6 @@ final class TWTAEO_Publish_Ready {
 	private static function stored_value( $post_id, $field ) {
 		$own_key = ( 'title' === $field ) ? self::META_TITLE : '_twtaeo_meta_description';
 		$own     = trim( (string) get_post_meta( $post_id, $own_key, true ) );
-
-		if ( '' !== $own ) {
-			return array(
-				'value'  => $own,
-				'state'  => self::is_templated( $own ) ? self::TEMPLATED : self::FILLED,
-				'source' => __( 'AEO Ultimate', 'twt-aeo-ultimate' ),
-			);
-		}
 
 		$active = class_exists( 'TWTAEO_SEO_Compatibility' )
 			? TWTAEO_SEO_Compatibility::active_meta_fields()
@@ -529,15 +684,25 @@ final class TWTAEO_Publish_Ready {
 			$value = trim( (string) get_post_meta( $post_id, $plugin[ $field ], true ) );
 
 			if ( '' !== $value ) {
+				// The same words in both places were saved here.
+				$from_here = $value === $own;
 				return array(
 					'value'  => $value,
-					'state'  => self::is_templated( $value ) ? self::TEMPLATED : self::FILLED,
-					'source' => $plugin['name'],
+					'state'  => self::is_templated( $value, ! $from_here ) ? self::TEMPLATED : self::FILLED,
+					'source' => $from_here ? __( 'AEO Ultimate', 'twt-aeo-ultimate' ) : $plugin['name'],
 				);
 			}
 			if ( $plugin['unverified'] && '' === $unverified ) {
 				$unverified = $plugin['name'];
 			}
+		}
+
+		if ( '' !== $own ) {
+			return array(
+				'value'  => $own,
+				'state'  => self::is_templated( $own, false ) ? self::TEMPLATED : self::FILLED,
+				'source' => __( 'AEO Ultimate', 'twt-aeo-ultimate' ),
+			);
 		}
 
 		if ( '' !== $unverified ) {

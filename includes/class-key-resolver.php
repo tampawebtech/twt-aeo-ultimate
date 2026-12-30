@@ -51,6 +51,11 @@ class TWTAEO_Key_Resolver {
 		'deepseek'      => array( 'TWTAEO_DEEPSEEK_KEY',   'TWTAEO_DEEPSEEK_KEY',   'api_deepseek' ),
 		'meta'          => array( 'TWTAEO_META_KEY',       'TWTAEO_META_KEY',       'api_meta' ),
 		'qwen'          => array( 'TWTAEO_QWEN_KEY',       'TWTAEO_QWEN_KEY',       'api_qwen' ),
+		// DataForSEO signs in with two halves: the account login and the API
+		// password (not the account password). Both are needed.
+		'dataforseo_login' => array( 'TWTAEO_DATAFORSEO_LOGIN', 'TWTAEO_DATAFORSEO_LOGIN', 'api_dataforseo_login' ),
+		'dataforseo'       => array( 'TWTAEO_DATAFORSEO_KEY',   'TWTAEO_DATAFORSEO_KEY',   'api_dataforseo' ),
+		'youtube'       => array( 'TWTAEO_YOUTUBE_KEY',    'TWTAEO_YOUTUBE_KEY',    'api_youtube' ),
 		'pro_key'       => array( 'TWTAEO_PRO_KEY',        'TWTAEO_PRO_KEY',        'pro_key' ),
 		'pro_url'       => array( 'TWTAEO_PRO_URL',        'TWTAEO_PRO_URL',        'pro_url' ),
 		'ein_presswire' => array( 'TWTAEO_EIN_KEY',        'TWTAEO_EIN_KEY',        'api_ein_presswire' ),
@@ -96,6 +101,42 @@ class TWTAEO_Key_Resolver {
 	 */
 	public static function ai_client_available() {
 		return function_exists( 'wp_ai_client_prompt' );
+	}
+
+	/**
+	 * Placeholder text for a key field that already holds a saved key. Saved
+	 * keys are never printed back into the page (page source, browser
+	 * extensions, screen shares, autofill): the field stays empty, shows the
+	 * last four characters, and an empty field keeps the saved key on save.
+	 *
+	 * @param string $value Decrypted saved value.
+	 * @return string '' when nothing is saved.
+	 */
+	public static function saved_hint( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		$tail = strlen( $value ) > 8 ? substr( $value, -4 ) : '';
+		return '' !== $tail
+			/* translators: %s: last four characters of the saved key */
+			? sprintf( __( 'Saved, ends in %s. Leave blank to keep it.', 'twt-aeo-ultimate' ), $tail )
+			: __( 'Saved. Leave blank to keep it.', 'twt-aeo-ultimate' );
+	}
+
+	/**
+	 * Print the "Remove saved key" checkbox for a key field, when a key is saved.
+	 * An empty field keeps the saved key, so removing one needs its own control.
+	 *
+	 * @param string $name  Checkbox name.
+	 * @param string $value Decrypted saved value.
+	 */
+	public static function remove_checkbox( $name, $value ) {
+		if ( '' === trim( (string) $value ) ) {
+			return;
+		}
+		echo '<label class="twt-aeo-key-remove" style="white-space:nowrap;font-size:12px;"><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" /> ';
+		echo esc_html__( 'Remove saved key', 'twt-aeo-ultimate' ) . '</label>';
 	}
 
 	/**

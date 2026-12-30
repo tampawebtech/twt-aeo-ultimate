@@ -37,6 +37,23 @@ class TWTAEO_Background_Scan {
 		wp_clear_scheduled_hook( self::HOOK );
 	}
 
+	/**
+	 * Cancel a scan in progress. Results already stored are kept. The state must
+	 * not stay "running" with nothing scheduled: start() would refuse every new scan.
+	 */
+	public static function stop() {
+		self::clear_schedule();
+		delete_transient( self::LOCK );
+
+		$state = self::get_state();
+		if ( self::is_running( $state ) ) {
+			$state['status']      = 'idle';
+			$state['queue']       = array();
+			$state['finished_at'] = time();
+			update_option( self::OPTION_STATE, $state, false );
+		}
+	}
+
 	// ── State ────────────────────────────────────────────────────────────────
 
 	public static function get_state() {

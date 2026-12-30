@@ -963,6 +963,18 @@ class TWTAEO_Smart_Collections {
 	}
 
 	/**
+	 * Whether this request is an import, a cron run or a bulk edit, where a paid
+	 * AI call per item would be a surprise on the merchant's bill.
+	 *
+	 * @return bool
+	 */
+	private static function is_bulk_context() {
+		return wp_doing_cron()
+			|| ( defined( 'WP_IMPORTING' ) && WP_IMPORTING )
+			|| isset( $_REQUEST['bulk_edit'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- context check only.
+	}
+
+	/**
 	 * Ask the AI to phrase the same facts more naturally.
 	 *
 	 * The facts are computed first and handed over in the prompt; the model is
@@ -981,7 +993,7 @@ class TWTAEO_Smart_Collections {
 		if ( empty( $settings['ai_summaries'] ) ) {
 			return new WP_Error( 'twtaeo_ai_off', __( 'AI summaries are switched off. Turn them on in this module\'s settings first.', 'twt-aeo-ultimate' ) );
 		}
-		if ( class_exists( 'TWTAEO_AI_Description' ) && TWTAEO_AI_Description::is_bulk_context() ) {
+		if ( self::is_bulk_context() ) {
 			return new WP_Error( 'twtaeo_bulk', __( 'Refusing to call the AI provider during an import, cron or bulk edit.', 'twt-aeo-ultimate' ) );
 		}
 		if ( ! class_exists( 'TWTAEO_AI_Client' ) ) {
@@ -1212,7 +1224,7 @@ class TWTAEO_Smart_Collections {
 		if ( empty( $settings['ai_summaries'] ) ) {
 			return new WP_Error( 'twtaeo_ai_off', __( 'AI is switched off for this module. Turn it on under Settings first.', 'twt-aeo-ultimate' ) );
 		}
-		if ( class_exists( 'TWTAEO_AI_Description' ) && TWTAEO_AI_Description::is_bulk_context() ) {
+		if ( self::is_bulk_context() ) {
 			return new WP_Error( 'twtaeo_bulk', __( 'Refusing to call the AI provider during an import, cron or bulk edit.', 'twt-aeo-ultimate' ) );
 		}
 		if ( ! class_exists( 'TWTAEO_AI_Client' ) ) {

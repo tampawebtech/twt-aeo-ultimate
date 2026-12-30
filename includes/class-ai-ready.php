@@ -64,6 +64,10 @@ class TWTAEO_AI_Ready {
 			'url_fallback'            => 1,
 			'llms_txt'                => 1,
 			'llms_md_links'           => 0,
+			// 'txt' = /llms.txt only, 'html' = /llms.html only, 'both'.
+			'llms_format'             => 'txt',
+			// Link /llms.html from every page's footer (crawl depth 1).
+			'llms_html_footer'        => 1,
 			'okf'                     => 1,
 			'agent_skills_index'      => 1,
 			'content_signal_ai_train' => 'no',
@@ -102,6 +106,18 @@ class TWTAEO_AI_Ready {
 
 	public static function get_settings() {
 		return wp_parse_args( get_option( self::OPTION_KEY, array() ), self::defaults() );
+	}
+
+	/**
+	 * Whether the /okf/ bundle is published: the Dashboard switch, and no hand-over
+	 * to another plugin. Output Control has no entry for it, so asking only that
+	 * always said yes and the switch did nothing.
+	 *
+	 * @return bool
+	 */
+	public static function okf_enabled() {
+		$s = self::get_settings();
+		return ! empty( $s['okf'] ) && TWTAEO_Output_Control::should_write( 'okf' );
 	}
 
 	/**
@@ -208,15 +224,27 @@ class TWTAEO_AI_Ready {
 		//
 		// `should_write( 'llms_txt' )` reads the `llms_txt` setting below through
 		// TWTAEO_Output_Control's delegation, so the two cannot disagree.
-		if ( TWTAEO_Output_Control::should_write( 'llms_txt' ) ) {
+		if ( self::llms_txt_enabled() ) {
 			add_rewrite_rule( '^llms\.txt/?$', 'index.php?twtaeo_llms_txt=1', 'top' );
+		}
+
+		// /llms.html — the same overview as a crawlable HTML page, which doubles
+		// as an HTML sitemap. No other plugin claims this address, so it follows
+		// the llms.txt switch and the format choice, not the /llms.txt hand-over.
+		if ( self::llms_html_enabled() ) {
+			add_rewrite_rule( '^llms\.html/?$', 'index.php?twtaeo_llms_html=1', 'top' );
+		}
+		// Cache invalidation stays registered while the page is off, so a stale
+		// copy is never served the moment it is switched back on.
+		foreach ( array( 'save_post', 'deleted_post', 'trashed_post', 'wp_update_nav_menu', 'update_option_blogname', 'update_option_blogdescription' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'flush_llms_html_cache' ) );
 		}
 
 		// /okf/ — the Open Knowledge Format bundle (index.md, organization.md,
 		// products/*.md, …). Same registration rule as /llms.txt: gated at the
 		// rewrite, not just the handler. `$matches[1]` is empty for the bare
 		// /okf/ and render_path() treats that as index.md.
-		if ( TWTAEO_Output_Control::should_write( 'okf' ) ) {
+		if ( self::okf_enabled() ) {
 			add_rewrite_rule( '^okf(?:/(.*))?/?$', 'index.php?twtaeo_okf=1&twtaeo_okf_path=$matches[1]', 'top' );
 		}
 		// Cache invalidation stays registered even when the bundle is off, so a
@@ -281,6 +309,7 @@ class TWTAEO_AI_Ready {
 			if ( class_exists( 'TWTAEO_Sitemap_Generator' ) ) {
 				TWTAEO_Sitemap_Generator::flush_cache();
 			}
+			self::flush_llms_html_cache();
 		}
 
 		// One-time flush: fires at shutdown on the very first request after activation
@@ -382,13 +411,20 @@ class TWTAEO_AI_Ready {
 			add_action( 'wp', array( __CLASS__, 'send_markdown_alternate_header' ), 20 );
 		}
 
-		if ( TWTAEO_Output_Control::should_write( 'llms_txt' ) ) {
+		if ( self::llms_txt_enabled() ) {
 			add_action( 'template_redirect', array( __CLASS__, 'maybe_serve_llms_txt' ) );
+		}
+
+		if ( self::llms_html_enabled() ) {
+			add_action( 'template_redirect', array( __CLASS__, 'maybe_serve_llms_html' ) );
+			if ( ! empty( $s['llms_html_footer'] ) ) {
+				add_action( 'wp_footer', array( __CLASS__, 'output_llms_html_footer_link' ), 99 );
+			}
 		}
 
 		// Priority 1: before any theme/SEO template_redirect handler can touch
 		// what is a raw text/markdown response, never an HTML page.
-		if ( TWTAEO_Output_Control::should_write( 'okf' ) ) {
+		if ( self::okf_enabled() ) {
 			add_action( 'template_redirect', array( __CLASS__, 'maybe_serve_okf' ), 1 );
 		}
 
@@ -442,7 +478,7 @@ class TWTAEO_AI_Ready {
 	public static function prevent_txt_trailing_slash( $redirect_url, $requested_url ) {
 		$path = wp_parse_url( $requested_url, PHP_URL_PATH );
 		// Block canonical redirects for our file-like virtual URLs.
-		$no_slash = array( 'llms.txt', 'sitemap.xml', 'robots.txt' );
+		$no_slash = array( 'llms.txt', 'llms.html', 'sitemap.xml', 'robots.txt' );
 		foreach ( $no_slash as $file ) {
 			if ( substr( $path, -strlen( $file ) ) === $file ) {
 				return false;
@@ -463,6 +499,7 @@ class TWTAEO_AI_Ready {
 
 	public static function add_query_vars( $vars ) {
 		$vars[] = 'twtaeo_llms_txt';
+		$vars[] = 'twtaeo_llms_html';
 		$vars[] = 'twtaeo_okf';
 		$vars[] = 'twtaeo_okf_path';
 		$vars[] = 'twtaeo_wellknown';
@@ -525,8 +562,11 @@ class TWTAEO_AI_Ready {
 		$links[] = '<' . esc_url_raw( $sitemap ) . '>; rel="sitemap"';
 
 		// llms.txt — machine-readable site overview (rel="describedby" per RFC 8288).
-		if ( ! empty( $s['llms_txt'] ) ) {
+		if ( self::llms_txt_enabled() ) {
 			$links[] = '<' . esc_url_raw( home_url( '/llms.txt' ) ) . '>; rel="describedby"; type="text/plain"';
+		}
+		if ( self::llms_html_enabled() ) {
+			$links[] = '<' . esc_url_raw( home_url( '/llms.html' ) ) . '>; rel="describedby"; type="text/html"';
 		}
 
 		// API Catalog (RFC 9727 — IANA registered "api-catalog" relation; always on).
@@ -989,13 +1029,18 @@ class TWTAEO_AI_Ready {
 			) );
 			// The page's own H1 is its real heading; adding the title on top of
 			// it gives the document two.
+			$body = '';
 			if ( ! preg_match( '/^# /m', $markdown ) ) {
-				$output .= '# ' . $title . "\n\n";
+				$body .= '# ' . $title . "\n\n";
 			}
-			$output .= 'Source: ' . $url . "\n\n";
-			$output .= $markdown;
+			$body .= 'Source: ' . $url . "\n\n";
+			$body .= $markdown;
 
-			self::output_markdown_response( $output, $url, (int) get_post_modified_time( 'U', true, $post ) );
+			$output .= TWTAEO_Update_Notes::add_to_markdown( $body, $post );
+
+			// A note can be newer than the last save of the post itself.
+			$modified = max( (int) get_post_modified_time( 'U', true, $post ), TWTAEO_Update_Notes::newest_timestamp( $post ) );
+			self::output_markdown_response( $output, $url, $modified );
 		}
 
 		// Homepage — either a static front page (caught above as singular) or the
@@ -1126,43 +1171,82 @@ class TWTAEO_AI_Ready {
 
 	// ── llms.txt ──────────────────────────────────────────────────────────────
 
-	public static function maybe_serve_llms_txt() {
-		if ( ! get_query_var( 'twtaeo_llms_txt' ) ) {
-			return;
-		}
+	const LLMS_HTML_CACHE = 'twtaeo_llms_html';
 
-		$site_name = get_bloginfo( 'name' );
-		$tagline   = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	/**
+	 * Which llms formats are published: 'txt', 'html' or 'both'.
+	 *
+	 * @param array|null $s Settings, read when not given.
+	 * @return string
+	 */
+	public static function llms_format( $s = null ) {
+		$s = null === $s ? self::get_settings() : $s;
+		$f = isset( $s['llms_format'] ) ? (string) $s['llms_format'] : 'txt';
+		return in_array( $f, array( 'txt', 'html', 'both' ), true ) ? $f : 'txt';
+	}
 
-		$output = '# ' . $site_name . "\n\n";
+	/** Whether /llms.txt is served by this plugin. */
+	public static function llms_txt_enabled() {
+		return TWTAEO_Output_Control::should_write( 'llms_txt' )
+			&& in_array( self::llms_format(), array( 'txt', 'both' ), true );
+	}
 
-		// Blockquote description — required by the llms.txt spec as the first thing
-		// after the H1. Set your tagline under Settings → General for a real description.
-		$description = $tagline ?: ( $site_name . ' — ' . home_url() );
-		$output .= '> ' . $description . "\n\n";
+	/** Whether /llms.html is served by this plugin. */
+	public static function llms_html_enabled() {
+		$s = self::get_settings();
+		return ! empty( $s['llms_txt'] ) && in_array( self::llms_format( $s ), array( 'html', 'both' ), true );
+	}
 
-		// OKF discovery — the knowledge bundle is the deep read behind this file.
-		// Only announced while the /okf/ route is actually being served.
-		if ( class_exists( 'TWTAEO_Output_Control' ) && TWTAEO_Output_Control::should_write( 'okf' ) ) {
-			$output .= 'Knowledge bundle (Open Knowledge Format): ' . home_url( '/okf/' ) . "\n\n";
-		}
+	public static function flush_llms_html_cache() {
+		delete_transient( self::LLMS_HTML_CACHE );
+	}
 
-		// Over-fetch, then drop pages an AI should never be pointed at: anything
-		// noindexed in an SEO plugin, and WooCommerce's per-visitor pages.
-		$excluded_ids = array();
-		if ( function_exists( 'wc_get_page_id' ) ) {
-			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $wc_page ) {
-				$excluded_ids[] = (int) wc_get_page_id( $wc_page );
+	/**
+	 * May this post be listed in llms.txt / llms.html? Only pages that answer
+	 * 200 at their own canonical address: published, no password, viewable,
+	 * not noindexed, no canonical pointing elsewhere, and not one of
+	 * WooCommerce's per-visitor pages.
+	 *
+	 * @param mixed $p
+	 * @return bool
+	 */
+	private static function llms_listable( $p ) {
+		static $excluded = null;
+		if ( null === $excluded ) {
+			$excluded = array();
+			if ( function_exists( 'wc_get_page_id' ) ) {
+				foreach ( array( 'cart', 'checkout', 'myaccount' ) as $wc_page ) {
+					$excluded[] = (int) wc_get_page_id( $wc_page );
+				}
 			}
 		}
-		$listable = static function ( $p ) use ( $excluded_ids ) {
-			return $p instanceof WP_Post
-				&& 'publish' === $p->post_status
-				&& '' === $p->post_password
-				&& is_post_type_viewable( $p->post_type )
-				&& ! in_array( (int) $p->ID, $excluded_ids, true )
-				&& ! TWTAEO_Index_Heuristics::is_noindexed( $p->ID );
-		};
+		return $p instanceof WP_Post
+			&& 'publish' === $p->post_status
+			&& '' === $p->post_password
+			&& is_post_type_viewable( $p->post_type )
+			&& ! in_array( (int) $p->ID, $excluded, true )
+			&& ! TWTAEO_Index_Heuristics::is_noindexed( $p->ID )
+			&& ! TWTAEO_Index_Heuristics::has_foreign_canonical( $p->ID );
+	}
+
+	/**
+	 * Everything llms.txt and llms.html say, independent of format.
+	 *
+	 * @return array {
+	 *     @type string $site_name
+	 *     @type string $description
+	 *     @type string $okf_url     Empty when the bundle is off.
+	 *     @type array  $sections    Heading => WP_Post[].
+	 *     @type string $shop_url    Empty when there is no shop page.
+	 *     @type array  $categories  List of array( name, url ).
+	 * }
+	 */
+	private static function build_llms_data() {
+		$site_name = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$tagline   = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+		// Set your tagline under Settings → General for a real description.
+		$description = $tagline ?: ( $site_name . ' — ' . home_url() );
 
 		// The pages that say what the site is come first: the home page and the
 		// main menu, in menu order. The llms.txt proposal is a curated list, and
@@ -1170,7 +1254,7 @@ class TWTAEO_AI_Ready {
 		$key_posts = array();
 		foreach ( self::llms_key_page_ids() as $id ) {
 			$p = get_post( $id );
-			if ( $listable( $p ) ) {
+			if ( self::llms_listable( $p ) ) {
 				$key_posts[ $p->ID ] = $p;
 			}
 			if ( count( $key_posts ) >= 20 ) {
@@ -1178,6 +1262,7 @@ class TWTAEO_AI_Ready {
 			}
 		}
 
+		// Over-fetch, then drop pages an AI should never be pointed at.
 		$candidates = get_posts( array(
 			'post_type'      => array( 'post', 'page' ),
 			'post_status'    => 'publish',
@@ -1188,13 +1273,69 @@ class TWTAEO_AI_Ready {
 		) );
 		$posts = array();
 		foreach ( $candidates as $p ) {
-			if ( isset( $key_posts[ $p->ID ] ) || ! $listable( $p ) ) {
+			if ( isset( $key_posts[ $p->ID ] ) || ! self::llms_listable( $p ) ) {
 				continue;
 			}
 			$posts[] = $p;
 			if ( count( $posts ) >= 20 ) {
 				break;
 			}
+		}
+
+		// With no home page or menu to go on, the list stays one "Pages" section.
+		$sections = $key_posts
+			? array( 'Main pages' => array_values( $key_posts ), 'Recent pages' => $posts )
+			: array( 'Pages' => $posts );
+
+		// WooCommerce: the shop and product categories, for AI shopping agents.
+		$shop_url   = '';
+		$categories = array();
+		if ( class_exists( 'WooCommerce' ) ) {
+			$shop_id = function_exists( 'wc_get_page_id' ) ? (int) wc_get_page_id( 'shop' ) : 0;
+			if ( $shop_id > 0 ) {
+				$shop_url = (string) get_permalink( $shop_id );
+			}
+			$cats = get_terms( array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'number'     => 50,
+			) );
+			if ( is_array( $cats ) && ! is_wp_error( $cats ) ) {
+				foreach ( $cats as $t ) {
+					$link = get_term_link( $t );
+					if ( ! is_wp_error( $link ) ) {
+						$categories[] = array( html_entity_decode( $t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), $link );
+					}
+				}
+			}
+		}
+
+		return array(
+			'site_name'   => $site_name,
+			'description' => $description,
+			'okf_url'     => self::okf_enabled() ? home_url( '/okf/' ) : '',
+			'sections'    => $sections,
+			'shop_url'    => $shop_url,
+			'categories'  => $categories,
+		);
+	}
+
+	public static function maybe_serve_llms_txt() {
+		if ( ! get_query_var( 'twtaeo_llms_txt' ) ) {
+			return;
+		}
+
+		$d = self::build_llms_data();
+
+		$output = '# ' . $d['site_name'] . "\n\n";
+
+		// Blockquote description — required by the llms.txt spec as the first
+		// thing after the H1.
+		$output .= '> ' . $d['description'] . "\n\n";
+
+		// OKF discovery — the knowledge bundle is the deep read behind this file.
+		if ( $d['okf_url'] ) {
+			$output .= 'Knowledge bundle (Open Knowledge Format): ' . $d['okf_url'] . "\n\n";
 		}
 
 		// Optionally point each entry at the page's Markdown twin, the llms.txt
@@ -1206,11 +1347,7 @@ class TWTAEO_AI_Ready {
 			return $md_links ? self::markdown_url( $p ) : get_permalink( $p );
 		};
 
-		// With no home page or menu to go on, the list stays one "Pages" section.
-		$sections = $key_posts
-			? array( 'Main pages' => array_values( $key_posts ), 'Recent pages' => $posts )
-			: array( 'Pages' => $posts );
-		foreach ( $sections as $heading => $list ) {
+		foreach ( $d['sections'] as $heading => $list ) {
 			if ( empty( $list ) ) {
 				continue;
 			}
@@ -1228,31 +1365,14 @@ class TWTAEO_AI_Ready {
 		}
 		$output = rtrim( $output, "\n" ) . "\n";
 
-		// WooCommerce: point AI shopping agents at the shop and product categories,
-		// and declare that the store publishes structured product data.
-		if ( class_exists( 'WooCommerce' ) ) {
-			$shop_id = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'shop' ) : 0;
-			$cats    = get_terms( array(
-				'taxonomy'   => 'product_cat',
-				'hide_empty' => true,
-				'number'     => 50,
-			) );
-			$has_cats = is_array( $cats ) && ! empty( $cats ) && ! is_wp_error( $cats );
-
-			if ( ( $shop_id && $shop_id > 0 ) || $has_cats ) {
-				$output .= "\n## Products\n\n";
-				$output .= "This store publishes Schema.org Product structured data (JSON-LD) for AI shopping agents.\n";
-				if ( $shop_id && $shop_id > 0 ) {
-					$output .= '- [Shop](' . get_permalink( $shop_id ) . ")\n";
-				}
-				if ( $has_cats ) {
-					foreach ( $cats as $t ) {
-						$link = get_term_link( $t );
-						if ( ! is_wp_error( $link ) ) {
-							$output .= '- [' . html_entity_decode( $t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . '](' . $link . ")\n";
-						}
-					}
-				}
+		if ( $d['shop_url'] || $d['categories'] ) {
+			$output .= "\n## Products\n\n";
+			$output .= "This store publishes Schema.org Product structured data (JSON-LD) for AI shopping agents.\n";
+			if ( $d['shop_url'] ) {
+				$output .= '- [Shop](' . $d['shop_url'] . ")\n";
+			}
+			foreach ( $d['categories'] as $c ) {
+				$output .= '- [' . $c[0] . '](' . $c[1] . ")\n";
 			}
 		}
 
@@ -1268,6 +1388,182 @@ class TWTAEO_AI_Ready {
 		// validation is the only check that applies.
 		echo wp_check_invalid_utf8( $output ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- non-HTML text/plain response; see note above.
 		exit;
+	}
+
+	// ── llms.html (HTML sitemap) ──────────────────────────────────────────────
+
+	/**
+	 * /llms.html: the llms.txt overview as a real HTML page, plus a full index of
+	 * every listable page. Linked from the footer, it puts every page one click
+	 * from any page, so crawlers reach deep pages in two hops instead of five.
+	 * Only 200-status, canonical, non-paginated singular URLs are listed.
+	 */
+	public static function maybe_serve_llms_html() {
+		if ( ! get_query_var( 'twtaeo_llms_html' ) ) {
+			return;
+		}
+
+		$html = get_transient( self::LLMS_HTML_CACHE );
+		if ( false === $html ) {
+			$html = self::render_llms_html();
+			set_transient( self::LLMS_HTML_CACHE, $html, 12 * HOUR_IN_SECONDS );
+		}
+
+		status_header( 200 );
+		// Same reason as llms.txt: every request reaches PHP so crawler hits are logged.
+		nocache_headers();
+		header( 'Content-Type: text/html; charset=utf-8' );
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by render_llms_html(), every value escaped there.
+		exit;
+	}
+
+	/**
+	 * Every listable singular page, grouped by post type, for the full index.
+	 *
+	 * @return array Post type label => WP_Post[].
+	 */
+	private static function llms_full_index() {
+		/**
+		 * Most links /llms.html lists in its full site index.
+		 *
+		 * @param int $max Default 1000.
+		 */
+		$remaining = (int) apply_filters( 'twtaeo_llms_html_max_links', 1000 );
+		$types     = get_post_types( array( 'public' => true ), 'objects' );
+		unset( $types['attachment'] );
+
+		// Pages first, then posts, then everything else (products, CPTs).
+		$order = array_flip( array( 'page', 'post', 'product' ) );
+		uksort( $types, static function ( $a, $b ) use ( $order ) {
+			$ia = isset( $order[ $a ] ) ? $order[ $a ] : 99;
+			$ib = isset( $order[ $b ] ) ? $order[ $b ] : 99;
+			return $ia === $ib ? strcmp( $a, $b ) : $ia - $ib;
+		} );
+
+		$index = array();
+		foreach ( $types as $name => $obj ) {
+			if ( $remaining <= 0 ) {
+				break;
+			}
+			$found = get_posts( array(
+				'post_type'              => $name,
+				'post_status'            => 'publish',
+				'has_password'           => false,
+				'posts_per_page'         => $remaining + 50,
+				'orderby'                => 'page' === $name ? 'menu_order title' : 'date',
+				'order'                  => 'page' === $name ? 'ASC' : 'DESC',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+			) );
+			$list = array();
+			foreach ( $found as $p ) {
+				if ( $remaining <= 0 ) {
+					break;
+				}
+				if ( self::llms_listable( $p ) ) {
+					$list[] = $p;
+					--$remaining;
+				}
+			}
+			if ( $list ) {
+				$index[ $obj->labels->name ] = $list;
+			}
+		}
+		return $index;
+	}
+
+	private static function render_llms_html() {
+		$d       = self::build_llms_data();
+		$self    = home_url( '/llms.html' );
+		$title   = sprintf(
+			/* translators: %s: site name */
+			__( '%s — Site map', 'twt-aeo-ultimate' ),
+			$d['site_name']
+		);
+		$lang    = get_bloginfo( 'language' );
+		$heading = array(
+			'Main pages'   => __( 'Main pages', 'twt-aeo-ultimate' ),
+			'Recent pages' => __( 'Recent pages', 'twt-aeo-ultimate' ),
+			'Pages'        => __( 'Pages', 'twt-aeo-ultimate' ),
+		);
+
+		$o  = "<!DOCTYPE html>\n<html lang=\"" . esc_attr( $lang ) . "\">\n<head>\n";
+		$o .= "<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n";
+		$o .= '<title>' . esc_html( $title ) . "</title>\n";
+		$o .= '<meta name="description" content="' . esc_attr( $d['description'] ) . "\">\n";
+		$o .= '<link rel="canonical" href="' . esc_url( $self ) . "\">\n";
+		if ( self::llms_txt_enabled() ) {
+			$o .= '<link rel="alternate" type="text/plain" href="' . esc_url( home_url( '/llms.txt' ) ) . "\">\n";
+		}
+		$o .= "<style>body{font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d2327;max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 8px}h2{font-size:20px;margin:36px 0 10px;padding-bottom:6px;border-bottom:1px solid #dcdcde}h3{font-size:16px;margin:24px 0 6px}blockquote{margin:0 0 16px;color:#50575e}ul{padding-left:20px;margin:0}li{margin:4px 0}a{color:#2271b1}.d{color:#50575e}.idx{columns:2 280px;column-gap:32px}.idx li{break-inside:avoid}nav.home{margin-bottom:24px;font-size:14px}</style>\n";
+		$o .= "</head>\n<body>\n";
+		$o .= '<nav class="home"><a href="' . esc_url( home_url( '/' ) ) . '">&larr; ' . esc_html( $d['site_name'] ) . "</a></nav>\n";
+		$o .= "<main>\n<h1>" . esc_html( $title ) . "</h1>\n";
+		$o .= '<blockquote>' . esc_html( $d['description'] ) . "</blockquote>\n";
+		if ( $d['okf_url'] ) {
+			$o .= '<p>' . esc_html__( 'Knowledge bundle (Open Knowledge Format):', 'twt-aeo-ultimate' ) . ' <a href="' . esc_url( $d['okf_url'] ) . '">' . esc_html( $d['okf_url'] ) . "</a></p>\n";
+		}
+
+		foreach ( $d['sections'] as $key => $list ) {
+			if ( empty( $list ) ) {
+				continue;
+			}
+			$o .= '<h2>' . esc_html( isset( $heading[ $key ] ) ? $heading[ $key ] : $key ) . "</h2>\n<ul>\n";
+			foreach ( $list as $p ) {
+				$t       = html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$excerpt = self::clean_llms_excerpt( $p, $t );
+				$o      .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $t ) . '</a>';
+				if ( $excerpt ) {
+					$o .= ' <span class="d">— ' . esc_html( $excerpt ) . '</span>';
+				}
+				$o .= "</li>\n";
+			}
+			$o .= "</ul>\n";
+		}
+
+		if ( $d['shop_url'] || $d['categories'] ) {
+			$o .= '<h2>' . esc_html__( 'Products', 'twt-aeo-ultimate' ) . "</h2>\n<ul>\n";
+			if ( $d['shop_url'] ) {
+				$o .= '<li><a href="' . esc_url( $d['shop_url'] ) . '">' . esc_html__( 'Shop', 'twt-aeo-ultimate' ) . "</a></li>\n";
+			}
+			foreach ( $d['categories'] as $c ) {
+				$o .= '<li><a href="' . esc_url( $c[1] ) . '">' . esc_html( $c[0] ) . "</a></li>\n";
+			}
+			$o .= "</ul>\n";
+		}
+
+		$index = self::llms_full_index();
+		if ( $index ) {
+			$o .= '<h2>' . esc_html__( 'All pages', 'twt-aeo-ultimate' ) . "</h2>\n";
+			foreach ( $index as $label => $list ) {
+				$o .= '<h3>' . esc_html( $label ) . "</h3>\n<ul class=\"idx\">\n";
+				foreach ( $list as $p ) {
+					$t  = html_entity_decode( get_the_title( $p ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+					$t  = '' !== trim( $t ) ? $t : get_permalink( $p );
+					$o .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( $t ) . "</a></li>\n";
+				}
+				$o .= "</ul>\n";
+			}
+		}
+
+		$o .= "</main>\n</body>\n</html>\n";
+		return wp_check_invalid_utf8( $o );
+	}
+
+	/**
+	 * A plain "Site map" link to /llms.html at the foot of every page, so the
+	 * index sits one click from the root and every listed page within two.
+	 */
+	public static function output_llms_html_footer_link() {
+		if ( is_admin() || is_feed() || is_embed() ) {
+			return;
+		}
+		printf(
+			'<nav class="twtaeo-sitemap-link" aria-label="%1$s" style="text-align:center;font-size:13px;padding:12px 0;"><a href="%2$s">%3$s</a></nav>' . "\n",
+			esc_attr__( 'Site map', 'twt-aeo-ultimate' ),
+			esc_url( home_url( '/llms.html' ) ),
+			esc_html__( 'Site map', 'twt-aeo-ultimate' )
+		);
 	}
 
 	/**
@@ -2553,6 +2849,32 @@ class TWTAEO_AI_Ready {
 		$path = self::get_site_root() . DIRECTORY_SEPARATOR . '.well-known' . DIRECTORY_SEPARATOR . 'api-catalog';
 		if ( file_exists( $path ) ) {
 			wp_delete_file( $path );
+		}
+	}
+
+	/**
+	 * Delete every discovery file this plugin writes under /.well-known/, then
+	 * the folders if nothing else is in them. Used on deactivation; each file is
+	 * rewritten on the first request after reactivation.
+	 *
+	 * The OAuth files have generic names another tool could own, so they are
+	 * only touched when this plugin's own OAuth discovery is switched on.
+	 */
+	public static function delete_wellknown_files() {
+		$s = self::get_settings();
+
+		self::delete_api_catalog_file();
+		self::delete_agent_skills_index();
+		self::delete_mcp_server_card_file();
+		if ( ! empty( $s['oauth_discovery'] ) ) {
+			self::delete_oauth_discovery_files();
+		}
+
+		$wk = self::get_site_root() . DIRECTORY_SEPARATOR . '.well-known';
+		foreach ( array( $wk . DIRECTORY_SEPARATOR . 'agent-skills', $wk . DIRECTORY_SEPARATOR . 'mcp', $wk ) as $dir ) {
+			if ( is_dir( $dir ) && 2 === count( (array) scandir( $dir ) ) ) { // Only . and .. left.
+				@rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- our own empty folder; a host that refuses loses nothing.
+			}
 		}
 	}
 

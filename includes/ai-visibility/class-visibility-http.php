@@ -43,6 +43,8 @@ final class TWTAEO_Visibility_Http {
 		'api.mistral.ai',
 		'api.deepseek.com',
 		'api.meta.ai',
+		// DataForSEO: Google AI Overviews and AI Mode (TWTAEO_Visibility_Google).
+		'api.dataforseo.com',
 		// Qwen (Alibaba Cloud Model Studio). A key works only in the region
 		// it was made in, so each region's host is listed; see QWEN_REGIONS.
 		'ap-southeast-1.maas.qwencloudapi.com',
@@ -164,6 +166,8 @@ final class TWTAEO_Visibility_Http {
 			if ( $enc !== $secret ) {
 				$text = str_replace( $enc, '[your key]', $text );
 			}
+			// A Basic-auth credential (DataForSEO) travels base64-encoded.
+			$text = str_replace( base64_encode( $secret ), '[your key]', $text ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- matching an HTTP Basic credential in order to remove it.
 		}
 		$text = preg_replace(
 			'/(?<![\w-])(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret|password|passwd|pwd|auth|token|signature|key)([=:]\s*["\']?)[^\s"\'&]+/i',

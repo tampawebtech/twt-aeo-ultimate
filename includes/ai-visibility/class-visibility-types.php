@@ -50,10 +50,14 @@ final class TWTAEO_Visibility_Types {
 		'deepseek'   => array( 'label' => 'DeepSeek',          'key' => 'deepseek' ),
 		'meta'       => array( 'label' => 'Muse (Meta AI)',    'key' => 'meta' ),
 		'qwen'       => array( 'label' => 'Qwen',              'key' => 'qwen' ),
+		// Google's own AI answers, read through DataForSEO (TWTAEO_Visibility_Google).
+		// One credential, a login plus an API password, serves both.
+		'google_aio'     => array( 'label' => 'Google AI Overviews', 'key' => 'dataforseo' ),
+		'google_ai_mode' => array( 'label' => 'Google AI Mode',      'key' => 'dataforseo' ),
 	);
 
 	/** Engines that ship in this build; an engine joins when its Settings key field exists. */
-	const ENGINES_V1 = array( 'chatgpt', 'gemini', 'claude', 'perplexity', 'grok', 'mistral', 'deepseek', 'meta', 'qwen' );
+	const ENGINES_V1 = array( 'chatgpt', 'gemini', 'claude', 'perplexity', 'grok', 'mistral', 'deepseek', 'meta', 'qwen', 'google_aio', 'google_ai_mode' );
 
 	/**
 	 * Probing models mirror each CONSUMER APP'S DEFAULT model -- what a shopper's
@@ -101,6 +105,13 @@ final class TWTAEO_Visibility_Types {
 		 * Thinking is turned off, as the app's Thinking toggle is by default.
 		 */
 		'qwen'       => 'qwen4-max',
+		/*
+		 * Not models: Google picks its own and does not say which. These name
+		 * the search surface read, so the `model` column still marks what
+		 * answered each check.
+		 */
+		'google_aio'     => 'google-ai-overviews',
+		'google_ai_mode' => 'google-ai-mode',
 	);
 
 	/**
@@ -412,6 +423,8 @@ final class TWTAEO_Visibility_Types {
 		'deepseek'   => '',
 		'meta'       => '',
 		'qwen'       => '',
+		'google_aio'     => '',
+		'google_ai_mode' => '',
 	);
 
 	/** Referrer hosts that mean "an AI assistant sent this visit" (observed layer, GA4 sessionSource). */
@@ -447,7 +460,7 @@ final class TWTAEO_Visibility_Types {
 	const OPTION_QUESTIONS  = 'twtaeo_visibility_questions';  // merchant-edited question set (enabled flags)
 	const OPTION_SPEND      = 'twtaeo_visibility_spend';      // [ 'YYYY-MM-DD' => n ]
 	const OPTION_DB_VERSION = 'twtaeo_visibility_db_version';
-	const DB_VERSION        = '7';   // 2: checks carry owned_domains / citation_surface / brand_hits; 3: + mentions (where the answer said the name); 4: + follow_ups on checks, persona on runs; 5: + the full answer text (for the CSV export); 6: + turn / asked (journey mode); 7: + tier (paid | free | throttled)
+	const DB_VERSION        = '8';   // 8: + serp (Google's ranking, People Also Ask, featured snippet, local pack, from the AI Overviews check); 2: checks carry owned_domains / citation_surface / brand_hits; 3: + mentions (where the answer said the name); 4: + follow_ups on checks, persona on runs; 5: + the full answer text (for the CSV export); 6: + turn / asked (journey mode); 7: + tier (paid | free | throttled)
 
 	/**
 	 * Journey mode: how many follow-up turns a run may take past the first

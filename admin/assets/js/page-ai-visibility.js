@@ -1079,5 +1079,132 @@
 		} );
 	} );
 
+	/* ─────────────────────────────── DataForSEO ─────────────────────────────── */
+
+	// Ask an engine on its own key or through DataForSEO. Saved at once; the
+	// note under it names the model DataForSEO will actually answer with.
+	$wrap.on( 'change', '.twt-aeo-vis__route-pick', function () {
+		var $sel  = $( this ).prop( 'disabled', true );
+		var $note = $sel.closest( 'li' ).find( '.twt-aeo-vis__route-note' );
+		post( 'twtaeo_visibility_dfs_route', { engine: $sel.attr( 'data-engine' ), on: $sel.val() } ).done( function ( resp ) {
+			if ( resp && resp.success ) {
+				$note.text( resp.data.note || '' ).prop( 'hidden', ! resp.data.note );
+			} else {
+				window.alert( errorOf( resp ) );
+			}
+		} ).fail( function () {
+			window.alert( strings.error || 'Something went wrong.' );
+		} ).always( function () {
+			$sel.prop( 'disabled', false );
+		} );
+	} );
+
+	$wrap.on( 'click', '#twt-aeo-vis-dfs-volume', function () {
+		var $btn = $( this ).prop( 'disabled', true );
+		setStatus( $qStatus, strings.working || 'Working…' );
+		post( 'twtaeo_visibility_dfs_volume' ).done( function ( resp ) {
+			if ( resp && resp.success ) {
+				if ( typeof resp.data.html === 'string' ) {
+					$qList.html( resp.data.html );
+				}
+				setStatus( $qStatus, resp.data.message || '', 'ok' );
+			} else {
+				setStatus( $qStatus, errorOf( resp ), 'err' );
+			}
+		} ).fail( function () {
+			setStatus( $qStatus, strings.error || 'Something went wrong.', 'err' );
+		} ).always( function () {
+			$btn.prop( 'disabled', false );
+		} );
+	} );
+
+	$wrap.on( 'click', '#twt-aeo-vis-dfs-mentions', function () {
+		var $btn    = $( this ).prop( 'disabled', true );
+		var $status = $( '#twt-aeo-vis-dfs-mentions-status' );
+		setStatus( $status, strings.working || 'Working…' );
+		post( 'twtaeo_visibility_dfs_mentions' ).done( function ( resp ) {
+			if ( resp && resp.success ) {
+				$( '#twt-aeo-vis-dfs-mentions-body' ).html( resp.data.html || '' );
+				setStatus( $status, resp.data.message || '', 'ok' );
+			} else {
+				setStatus( $status, errorOf( resp ), 'err' );
+			}
+		} ).fail( function () {
+			setStatus( $status, strings.error || 'Something went wrong.', 'err' );
+		} ).always( function () {
+			$btn.prop( 'disabled', false );
+		} );
+	} );
+
+	// A People Also Ask question goes into the owner's own questions box;
+	// nothing is saved until they save the question set.
+	$wrap.on( 'click', '.twt-aeo-vis__paa-add', function () {
+		var q   = $( this ).attr( 'data-question' ) || '';
+		var box = document.getElementById( 'twt-aeo-vis-custom-q' );
+		if ( ! box ) {
+			window.alert( strings.paaNoList || 'Build and save a question list on the Setup tab first.' );
+			return;
+		}
+		var lines = box.value.split( /\r?\n/ ).map( function ( l ) { return l.trim(); } ).filter( Boolean );
+		if ( lines.indexOf( q ) === -1 ) {
+			lines.push( q );
+		}
+		box.value = lines.join( '\n' );
+		$( this ).replaceWith( $( '<span class="twt-aeo-vis__muted"></span>' ).text( strings.paaAdded || 'Added. Save the question set on the Setup tab to keep it.' ) );
+		setStatus( $qStatus, strings.paaAdded || 'Added. Save the question set to keep it.', 'ok' );
+	} );
+
+	/* ─────────────────────────────── tabs ─────────────────────────────── */
+
+	// Results / Setup / Traffic & Google. The tab lives in the URL hash, so a
+	// reload (saving questions, a finished run) comes back to the same tab, and
+	// a link to a section inside a tab (#twt-aeo-vis-brands) opens that tab.
+	var $tabs  = $( '[data-vis-tab]' );
+	var $panes = $( '[data-vis-pane]' );
+
+	function showTab( id, scrollTo ) {
+		if ( ! $panes.filter( '[data-vis-pane="' + id + '"]' ).length ) {
+			id = 'results';
+		}
+		$panes.each( function () {
+			this.hidden = $( this ).attr( 'data-vis-pane' ) !== id;
+		} );
+		$tabs.each( function () {
+			var on = $( this ).attr( 'data-vis-tab' ) === id;
+			$( this ).toggleClass( 'twt-aeo-tab--active', on ).attr( 'aria-selected', on ? 'true' : 'false' );
+		} );
+		if ( scrollTo && scrollTo.scrollIntoView ) {
+			scrollTo.scrollIntoView( { block: 'start' } );
+		}
+	}
+
+	function tabFromHash() {
+		var hash = ( window.location.hash || '' ).replace( /^#/, '' );
+		if ( ! hash ) {
+			showTab( 'results' );
+			return;
+		}
+		if ( $panes.filter( '[data-vis-pane="' + hash + '"]' ).length ) {
+			showTab( hash );
+			return;
+		}
+		var target = document.getElementById( hash );
+		var $pane  = target ? $( target ).closest( '[data-vis-pane]' ) : $();
+		showTab( $pane.length ? $pane.attr( 'data-vis-pane' ) : 'results', target );
+	}
+
+	$tabs.on( 'click', function ( e ) {
+		e.preventDefault();
+		var id = $( this ).attr( 'data-vis-tab' );
+		showTab( id );
+		if ( window.history && window.history.replaceState ) {
+			window.history.replaceState( null, '', '#' + id );
+		} else {
+			window.location.hash = id;
+		}
+	} );
+	$( window ).on( 'hashchange', tabFromHash );
+	tabFromHash();
+
 	refreshTotals();
 } )( jQuery );

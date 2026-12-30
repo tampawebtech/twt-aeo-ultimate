@@ -106,17 +106,6 @@
 	font-size: 11px;
 }
 
-.twtaeo-pr__value {
-	margin: 4px 0 0;
-	color: #1d2327;
-	/* An author needs to recognise the value, not read all of it: the editor
-	   below shows the whole thing. */
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
 .twtaeo-pr__warn {
 	margin: 4px 0 6px;
 	padding: 5px 7px;
@@ -147,12 +136,6 @@
 textarea.twtaeo-pr__input {
 	resize: vertical;
 	min-height: 60px;
-}
-
-.twtaeo-pr__counter {
-	margin-right: auto;
-	color: #646970;
-	font-variant-numeric: tabular-nums;
 }
 
 .twtaeo-pr__preview {
@@ -246,3 +229,7 @@ textarea.twtaeo-pr__input {
 .twtaeo-pr__wdot{flex:0 0 10px;height:10px;margin-top:3px;border-radius:50%;background:#dba617}
 .twtaeo-pr__wcheck.is-good .twtaeo-pr__wdot{background:#00a32a}
 .twtaeo-pr__wcheck.is-fix .twtaeo-pr__wdot{background:#d63638}
+
+/* SEO title and meta description */
+.twtaeo-pr__unsaved{color:#8a6116}
+.twtaeo-pr [hidden]{display:none}

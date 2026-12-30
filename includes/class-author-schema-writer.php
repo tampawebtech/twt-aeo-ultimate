@@ -56,7 +56,8 @@ class TWTAEO_Author_Schema_Writer {
 
 		// On the author archive the page IS the profile: wrap the Person in a
 		// ProfilePage node (Google's profile-page shape — mainEntity: Person).
-		if ( is_author() ) {
+		// Yoast and Rank Math print that node themselves, and a page has only one.
+		if ( is_author() && ! TWTAEO_Knowledge_Graph::seo_plugin_has_profile_page() ) {
 			$person = $schema;
 			unset( $person['@context'] );
 			$schema = self::profile_page_node( $user_id );

@@ -43,9 +43,15 @@ class TWTAEO_Google_OAuth {
 	}
 
 	public static function save_credentials( $client_id, $client_secret ) {
+		$client_secret = sanitize_text_field( $client_secret );
+		if ( '' === $client_secret ) {
+			// The form never shows the saved secret, so an empty field keeps it.
+			$current       = self::get_credentials();
+			$client_secret = (string) ( $current['client_secret'] ?? '' );
+		}
 		update_option( self::OPTION_CREDS, array(
 			'client_id'     => sanitize_text_field( $client_id ),
-			'client_secret' => TWTAEO_Crypt::encrypt( sanitize_text_field( $client_secret ) ),
+			'client_secret' => TWTAEO_Crypt::encrypt( $client_secret ),
 		) );
 		delete_transient( 'twtaeo_ga4_totals' );
 		delete_transient( 'twtaeo_ga4_top_pages' );

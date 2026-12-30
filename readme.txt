@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.41.0
+Stable tag: 2.43.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Get cited by ChatGPT, Gemini, Perplexity and Google AI Overviews: connected sche
 
 **Built for SEO professionals.** Everything is free: no license, no paid tier, no feature locked away. AI features run on your own API keys (Anthropic, OpenAI, Google, Perplexity, xAI or Mistral), so you pay the provider directly and choose the model. Prefer one key and one bill? Connect OpenRouter instead, by pasting a key or with one click, and pick any model it offers. The work is bulk and semi-automated: fill every missing alt text, social description and FAQ, Service or Contact schema across a site in one pass, generate product schema for a whole catalogue, and let the plugin suggest the missing E-E-A-T details and apply them for you. AI-powered bulk actions show the number of billed calls and ask before running, so there are no surprise bills. Access & Roles lets an SEO manager or a client's marketing team use the tools without being a full administrator.
 
-Fully modular: 29 features, each switched on or off on its own, so your site runs only what it needs.
+Fully modular: 31 features, each switched on or off on its own, so your site runs only what it needs.
 
 = Video tutorials =
 
@@ -37,11 +37,13 @@ Nothing is published for you: every suggestion comes with a Copy button and an E
 
 = AI Visibility =
 
-Asks nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI, DeepSeek and Qwen) the questions your customers ask, on your own API keys, and shows per engine whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all. Answers about your products are also checked against your real prices, stock and policies.
+Asks nine AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, Muse by Meta AI, DeepSeek and Qwen), plus Google AI Overviews and Google AI Mode, the questions your customers ask, on your own API keys, and shows per engine whether your site was cited, named without a link, or left out, and who was cited instead, or whether the engine cited no sources at all. Answers about your products are also checked against your real prices, stock and policies.
 
 DeepSeek and Qwen are the newest engines and still being tested. DeepSeek is used mostly outside the US, so it matters most if you sell internationally; Qwen's key comes from Alibaba Cloud Model Studio, in any region.
 
 * **Google AI Overviews and AI Mode** (new in 2.40): Google's own Search Console figures, beside the engine checks: how many of your Google impressions are inside AI answers, the clicks they send, which pages appear (with each page's AEO Score), and which get search traffic but never appear. Needs Search Console connected in Command Center.
+
+* **Google AI Overviews and AI Mode, question by question** (new in 2.42): Search Console says which pages appear in Google's AI answers but not for which questions. With a DataForSEO account (your own login and API password, billed by DataForSEO at about $0.004 per question per engine), each tracked question is searched on Google from your location, and the AI answer's sources show whether you were cited. When Google shows no AI answer for a question, the check says so and is left out of the shares.
 * **The plan your buyers are on**: free and paid accounts are answered by different models, and those cite different sources. Choose consumers or businesses, and each plan level is asked and reported on its own line, with the model behind it shown on screen.
 * **Search location**: each run searches from your business address, your store country, or any country, state and city you choose, so a Tampa shop is measured the way Tampa buyers see the answers.
 * **Buyer personas**: ask as one of your buyers ("machine shop owner", "manufacturing engineer"). The persona reaches the engine as background about the user, and the question is sent exactly as written. Type your own or have them suggested from your main pages.
@@ -50,6 +52,7 @@ DeepSeek and Qwen are the newest engines and still being tested. DeepSeek is use
 * **Service pages**: tick the pages that sell a service and the questions are built around what each one sells and where ("Who offers drain cleaning in Tampa, FL?"). Run them on their own for a baseline.
 * **Your own questions**: add the questions you want asked, one per line, and reword any built-in question.
 * **Is this you?**: when an engine cites a listing with your name on it (your Shopify app, Clutch profile or LinkedIn page), you are asked once whether it is yours, and past runs are re-scored for free.
+* **YouTube Questions** (beta, off by default): what people ask under your industry's videos, ready to track or answer.
 * **CSV export**: every question, answer, verdict and follow-up in one file, with the persona and full answer text. Rows name the site, so exports from several client sites stack into one sheet.
 
 These are controlled simulations through the engines' APIs, not a copy of any one user's private chat history: the consumer apps personalise and change daily, and a run is the closest reproducible measure.
@@ -90,7 +93,7 @@ Organization JSON-LD (legal name, logo, contact points, sameAs), a clean `articl
 
 = Image SEO & Open Graph =
 
-Alt text and Open Graph titles, descriptions and share images, generated from your content or with AI. One screen manages Open Graph and Twitter/X cards across every page. Bulk actions fill every missing description, alt text and FAQ, Service or Contact schema at once; AI-powered ones show the number of billed calls and ask first.
+Alt text and Open Graph titles, descriptions and share images, generated from your content or with AI. One screen manages Open Graph and Twitter/X cards across every page. Bulk actions fill every missing description, alt text and FAQ, Service or Contact schema at once; AI-powered ones show the number of billed calls and ask first. Edit every page's SEO title and meta description in one list, or have AI write the missing ones.
 
 = Local SEO =
 
@@ -106,11 +109,11 @@ Google Search Console, Google Analytics 4 and Bing Webmaster Tools in one view, 
 
 = Lead Attribution =
 
-See which leads AI assistants sent you. Each form entry, email-link click and phone-link tap is tagged Confirmed (the visit came from an AI engine's link), Correlated (an AI assistant read the page just before a direct visit), Self-reported (the visitor named an AI tool in "How did you hear about us?") or Earlier AI visit, with the evidence. Works with Gravity Forms, Contact Form 7, WPForms, Forminator and HubSpot forms, and adds the result to your notification email. Off by default; it keeps the visitor's first and latest visit source in their own browser storage and stores no names, email or IP addresses.
+See which leads AI assistants sent you. Each form entry, email-link click and phone-link tap is tagged Confirmed (the visit came from an AI engine's link), Correlated (an AI assistant read the page just before a direct visit), Self-reported (the visitor named an AI tool in "How did you hear about us?"), Earlier AI visit or Possible (only an AI crawler read it just before), with the evidence. Works with Gravity Forms, Contact Form 7, WPForms, Forminator and HubSpot forms, and adds the result to your notification email. Off by default; it keeps the visitor's first and latest visit source in their own browser storage and stores no names, email or IP addresses.
 
 = Use with Claude =
 
-Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve. Switch the connector on under Settings → MCPs (off by default, administrators only) and connect Claude Code or Claude Desktop with one command, or Claude on the web and mobile through an aeoultimate.app account (free for one site; more sites are a paid plan with a 14-day trial). Every change is previewed first, logged, and can be reverted.
+Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve, such as writing missing SEO titles and meta descriptions. Switch the connector on under Settings → MCPs (off by default, administrators only) and connect Claude Code or Claude Desktop with one command, or Claude on the web and mobile through an aeoultimate.app account (free for one site; more sites are a paid plan with a 14-day trial). Every change is previewed first, logged, and can be reverted.
 
 = More Tools =
 
@@ -120,7 +123,7 @@ Customer reviews with AggregateRating and Review schema, a "Last Updated" freshn
 
 = External Services =
 
-Optional AI features connect to Anthropic Claude, OpenAI, Google Gemini, Perplexity, xAI Grok, Mistral, Meta (Muse), DeepSeek and Alibaba Qwen using your own API keys. Other optional integrations cover Google and Microsoft APIs, IndexNow and press-release services. Nothing is sent anywhere until you configure a feature and use it. See the FAQ for the full list with terms and privacy links, and the bundled external-services.txt for the complete inventory.
+Optional AI features connect to Anthropic Claude, OpenAI, Google Gemini, Perplexity, xAI Grok, Mistral, Meta (Muse), DeepSeek and Alibaba Qwen using your own API keys, and to DataForSEO with your own login for the Google AI Overviews and AI Mode checks. Other optional integrations cover Google and Microsoft APIs, IndexNow and press-release services. Nothing is sent anywhere until you configure a feature and use it. See the FAQ for the full list with terms and privacy links, and the bundled external-services.txt for the complete inventory.
 
 == Installation ==
 
@@ -188,6 +191,7 @@ Only the ones you configure, and only when you trigger them:
 * **Meta (Muse, Meta Model API)**: AI Visibility checks. [Terms](https://ai.developer.meta.com/legal/terms-of-service) | [Privacy](https://www.facebook.com/privacy/policy/)
 * **DeepSeek**: AI Visibility checks. [Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) | [Privacy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
 * **Qwen (Alibaba Cloud Model Studio)**: AI Visibility checks. A key works only in its own region, so the first check may try several regions. [Terms](https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service) | [Privacy](https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy)
+* **DataForSEO**: the Google AI Overviews and Google AI Mode checks in AI Visibility. Each question is sent with the place it is searched from and your site's language, on your own DataForSEO login, and DataForSEO bills your account per search. [Terms](https://dataforseo.com/terms-of-service) | [Privacy](https://dataforseo.com/privacy-policy)
 * **Google APIs**: Search Console, Analytics, Knowledge Graph, Business Profile, Merchant Center. [Terms](https://policies.google.com/terms) | [Privacy](https://policies.google.com/privacy)
 * **Connect with Google** (only when you click it): Tampa Web Technologies' sign-in service at api.aeoultimate.app keeps the encrypted Google connection and gives this site short-lived access tokens; reports still come straight from Google to your site. Your own Google Cloud app or a service account still works instead. [Terms](https://tampawebtech.com/plugin-terms/) | [Privacy](https://aeoultimate.com/privacy-policy/)
 * **Microsoft / Bing APIs**: Webmaster Tools, Merchant Center, Maps Local Search. [Terms](https://www.microsoft.com/en-us/servicesagreement) | [Privacy](https://www.microsoft.com/en-us/privacy/privacystatement)
@@ -195,6 +199,7 @@ Only the ones you configure, and only when you trigger them:
 * **EIN Presswire**: press-release distribution. [Terms](https://www.einpresswire.com/legal/terms) | [Privacy](https://www.einpresswire.com/legal/privacy)
 * **EasyPRwire**: press-release distribution. [Terms](https://easyprwire.com/terms-and-condition) | [Privacy](https://easyprwire.com/privacy-policy)
 * **Claude connector** (off by default): answers the Claude app you connect; optionally relayed through Tampa Web Technologies' hosted connector at mcp.aeoultimate.app for Claude on the web and mobile. [Terms](https://www.anthropic.com/legal/consumer-terms) | [Privacy](https://www.anthropic.com/legal/privacy)
+* **YouTube Data API** (YouTube Questions, off by default): your keywords, channels, country and language go to YouTube with your own API key, and public comments come back without names. Your keywords and negative keywords also go to your AI provider, so it can tell what fits. A few of your tracked questions and competitors' domains are searched for too. Comments that ask something or correct a video go to your AI provider to be summed up, with the videos' titles and descriptions, your business description, and titles and short extracts of your pages, unless you switch that off, and are then deleted; without AI they are deleted after 7 days. A transcript you paste goes to your AI provider and is not saved. Each run may also open the home page of sites AI answers cite instead of yours, once, to find their YouTube channel. [Terms](https://www.youtube.com/t/terms) | [Privacy](https://policies.google.com/privacy)
 * **YouTube**: tutorial videos, only after you press Play in a screen's "?" panel (youtube-nocookie.com). [Terms](https://www.youtube.com/t/terms) | [Privacy](https://policies.google.com/privacy)
 * **Tampa Web Technologies** (opt-in only): token-usage telemetry, the optional Pro Dashboard connection and the hosted Claude connector. [Terms](https://tampawebtech.com/plugin-terms/) | [Privacy](https://tampawebtech.com/plugin-privacy-policies/)
 
@@ -217,6 +222,45 @@ Each request sends only the data needed for that action, using your own API key.
 13. **RAG Engine**: Setup status for your documents, your pages, Search Console, Bing and AI citation checks, and where each tab takes you: Documents, Chunk View, Search Placement and AI Citations.
 
 == Changelog ==
+
+= 2.43.0 =
+* New: SEO titles and descriptions on the AEO Dashboard. Every published page in one searchable list, with its SEO title and meta description ready to edit. They are the same fields as in "Finish this page" in the editor, and they are passed on to Yoast SEO, Rank Math, SEOPress or All in One SEO.
+* New: write titles and descriptions with AI in bulk. Tick pages to get drafts you check before saving, or fill every empty title and description on the site in one run. You see how many AI calls it will make on your own API key before it starts, and you can stop it at any time.
+* New: ask Claude to do it. With the Claude connector on and changes allowed, Claude lists the pages without a title or description, writes them itself without using your API key, and saves up to 25 pages at a time after you approve the preview. A whole batch can be undone in one step.
+* New: Lead Attribution shows "Possible AI" when only an AI crawler such as GPTBot read a page shortly before a direct visit to it. These are kept out of the AI lead total.
+* Changed: the SEO title and meta description are open boxes in "Finish this page", with a character count, and are saved with the page.
+* Changed: when your SEO plugin holds a different title or description, that one is shown first, because it is the one on your page.
+* Fixed: a description you type yourself is no longer cut at 160 characters.
+* Fixed: SEO titles that were saved but never shown: on the blog page and the WooCommerce shop page, titles with a hashtag, and titles saved before Yoast SEO or Rank Math was installed.
+* Fixed: the Claude connector stopped with "Too many requests this hour" after 150 requests instead of 600.
+
+= 2.42.0 =
+* Fixed: with Rank Math active, pages could carry two sets of schema (two WebSite, WebPage or company entries). There is now one, Rank Math's, and AEO Ultimate only adds what it lacks.
+* Fixed: author pages carried two profile entries in their schema with Yoast, and posts named their author twice in share tags with Rank Math. There is now one of each.
+* New: Update Notes. When a fact on a page changes, add one dated sentence. Visitors see it on the page, AI assistants see it in the Markdown version, and the page's modified date follows it.
+* New: Stale claims. List the old wording a note replaces, such as "$49 a month", and the plugin finds every other page, FAQ, description and share text that still says it. The old wording is never published, and the check runs on your own server. See it on the E-E-A-T screen.
+* New: Conflicting prices. When a product or plan has one price on one page and another elsewhere, the plugin asks which is correct, then lists every place to fix. WooCommerce and Easy Digital Downloads prices are compared too. No AI needed.
+* New (beta, off by default): YouTube Questions. It reads public comments on videos in your industry, and on your competitors' channels, with your own free YouTube API key. AI sums up similar comments as questions, shows what commenters say a video left out or got wrong, and the comments are deleted. Videos that AI answers cite are read first, and you can paste a video's transcript to check what it really says. Find it in AI Visibility, under Questions. Track a question, make a content brief, draft an answer from your own pages, or copy a ready prompt into your own AI program, and add negative keywords to keep unwanted subjects out. Works best for trades, repair and how-to businesses.
+* New: llms.txt can also be published as a web page, /llms.html, which doubles as an HTML sitemap. Choose "Publish as" on the AI Ready screen.
+* New: Google AI Overviews and Google AI Mode join AI Visibility as engines. Google has no API for its AI answers, so these two read Google's results through DataForSEO on your own DataForSEO account: add your DataForSEO login and API password under Settings and each question is searched on Google from your location. The sources Google's AI answer lists are the citations, so you see question by question whether Google's AI cited you, named you or left you out, and who it cited instead. Search Console only reports this by page.
+* When Google shows no AI answer for a question, the check says "Google showed no AI Overview for this question" and is left out of the shares, like an unavailable check, never counted against you. It still counts toward the daily check cap, because the search was made and billed.
+* Each search costs about $0.004 per question per engine, billed by DataForSEO. The live search is used, not DataForSEO's cheaper queue, which can take most of an hour to answer.
+* New: ask ChatGPT, Claude, Gemini or Perplexity through DataForSEO instead of your own key, chosen per engine. The page says which model DataForSEO will answer with before you spend anything.
+* New: Google's results page for each question, kept from the same AI Overviews search at no extra cost: where you rank, the featured snippet, the local pack and People Also Ask, with one click to add a question to your own list.
+* New: monthly Google searches for your tracked questions, and the AI answers in DataForSEO's own collection that already cite your site.
+* Changed: the AI Visibility page is split into Results, Setup and Traffic & Google tabs.
+* New: Lead Attribution can send each lead's AI source into your forms and CRM. Gravity Forms gets it as entry properties and merge tags, WPForms through hidden fields and smart tags, and HubSpot forms through hidden fields.
+* Security: saved keys are no longer printed back into settings pages; you see only the last four characters. The agency key, Local Pack keys and Merchant Center secrets and tokens are now encrypted in the database, including ones already saved.
+* New: a "Remove saved key" checkbox beside each saved key on Settings and in Local Pack.
+* Changed: Access & Roles is now a tab of Settings. Old links still work.
+* Fixed: saving Local Pack's NAP Audit or Output Settings tab erased the Business Profile (name, phone, address, hours). If you have saved either tab before, please check your profile.
+* Fixed: without WooCommerce active, the Setup Wizard, IndexNow settings and Command Center's refresh stopped on a half-drawn page after saving.
+* Fixed: the Open Knowledge File switch did nothing, and saving AI Ready turned it back on. Switching off the agent skills index on the Dashboard now removes its file too.
+* Fixed: drafting or summarizing a Smart Collection with AI caused a fatal error.
+* Fixed: Merchant Center sign-in errors were never shown.
+* Fixed: links to a screen whose module is off now open Modules instead of an error page, and old Chunk View and Documents links open the RAG Engine.
+* Improved: deactivating cancels every scheduled task and removes the plugin's files in /.well-known/ and its URL rules. Reactivating restores the tasks, files and URLs.
+* Improved: deleting the plugin now removes all its settings, saved keys, tables, logs and customer reviews. Earlier versions left some behind. Hubs are kept, because they are pages you wrote.
 
 = 2.41.0 =
 * New: Service page questions in AI Visibility. The plugin finds your service pages, you tick the ones to ask about, and it builds the questions a buyer asks before hiring anyone: who is best, who offers it, what it costs.
@@ -342,61 +386,15 @@ Each request sends only the data needed for that action, using your own API key.
 * Changed: Local Pack's Apple listing link now points to Apple Business Connect, which replaced Apple Maps Connect.
 * Improved: the meta description is no longer shown as a conflict when an SEO plugin is active, because AEO Ultimate does not write a second tag; the Social Graph notice now says what is handed over.
 
-= 2.30.7 =
-* New: video tutorials inside the plugin. A "?" beside the title of E-E-A-T, Local Pack, AI Visibility, Social Graph, Schema Detector, AI Ready, RAG Engine and Command Center opens that screen's walkthrough, with a link to its written guide. Nothing is loaded from YouTube until you press Play.
-* Changed: AI Ready's content signals now recommend allowing AI input, which is an assistant reading your page to answer a question and citing you. Sites that never saved AI Ready switch to it; a saved "Do not use as input" is kept, with a note on what it means.
-* Improved: llms.txt opens with your main pages (the home page and your header menu, in menu order) before your most recent posts and pages, so the pages that say what you do are always listed.
-* Improved: PDF documents in the RAG Engine are split into section-sized passages under their own headings, including headings written as questions, instead of one passage per page.
-* Improved: the RAG Engine puts the passage headed by the question first, and no longer offers passages that only share the business's name with a question.
-* Fixed: Command Center's Bing tab showed "SEO Recommendations unavailable (HTTP 404)". It now lists the crawl issues Bing reports, each with a plain fix.
-* Fixed: running the Crawlability Audit added fake GPTBot, ClaudeBot, PerplexityBot and Applebot visits to AI Crawler Watch.
-* Fixed: Search Console's top queries were listed alphabetically when none had clicks; they are now ordered by clicks, then impressions.
-* Fixed: smaller wording issues: "1 document" in the RAG Engine, pages with the same title told apart in Chunk View, and cited links shown without tracking parameters.
-
-= 2.30.6 =
-* New: the Modules page's Pro Plugins section now features AEO Ultimate for WooCommerce, with links to its product page and its documentation.
-* Fixed: the Contact Detector no longer flags ordinary pages as contact pages. A page now counts when its title or slug says contact, or when a short page carries a contact form or a real phone number or email address.
-* Changed: the Schema Detector's FAQ and contact help boxes lead with this plugin's own buttons. Another plugin's route is still mentioned when that plugin is active.
-* Fixed: after Add FAQ Schema or Generate All, the row shows Present straight away instead of after a reload.
-* Fixed: Social Graph now says when pages published since the last Rescan All are not counted yet.
-* Improved: clearer wording in Social Graph's search box and in AI Visibility's brand and follow-up rows.
-
-= 2.30.5 =
-* New: the Claude connector can read your Google Analytics, Google Search Console and Bing Webmaster Tools reports once they are connected in Command Center: traffic and top pages, visits from AI assistants, search queries, Bing's SEO recommendations and crawl status. Claude no longer has to open those sites to answer.
-* Fixed: the Google Business link in E-E-A-T → Add Links was never saved. It now saves, appears on Company Info and in the setup wizard, and is added to your Organization schema as a sameAs profile.
-* Fixed: Local Pack's business-type picker and several other screens stopped working when another plugin replaced WordPress's `wp` script object. They now keep working alongside such plugins.
-* Improved: the Claude connector sends compact responses, so each answer uses less of Claude's context.
-
-= 2.30.4 =
-* Fixed: the Claude connector now works on hosts that remove the Authorization header before WordPress sees it, which is common on cPanel servers that run PHP as CGI. The connector now also accepts the connection password in a second header that these servers let through, and both app.aeoultimate.app and the setup commands on Settings → MCPs send it.
-* Improved: when no sign-in reaches WordPress at all, the connector says so and explains the likely cause, instead of asking for an Application Password you already sent.
-
-= 2.30.3 =
-* Changed: the Claude connector's tool descriptions now describe what each tool does instead of instructing Claude, as the Claude connector directory requires. The safeguards are unchanged: every change still needs a preview and the owner's approval before it is applied.
-
-= 2.30.2 =
-* Fixed: the Claude connector's undo tool described itself as undoing only meta descriptions and FAQ schema. It undoes every kind of change made through the connector, and now says so.
-
-= 2.30.1 =
-* Fixed: the "Claude on the web and mobile" setup on Settings → MCPs now shows the site's connection key to paste into app.aeoultimate.app. It referred to a key the page didn't display.
-* Improved: the setup explains that the connector URL is the same for everyone and the connection key is what links the site to your account, and that any email address works for the account.
-
-= 2.30.0 =
-* New: Use with Claude. A private connector (MCP server) lets Claude read this site's AEO data and, if you allow it, make changes. It is off by default, only administrators can use it, and Claude signs in with a WordPress Application Password you create for it on the new Settings → MCPs tab, which also shows the exact setup for Claude Code, Claude Desktop and Cowork.
-* New: Claude on the web and mobile. Add the site and its connection key to a free account at app.aeoultimate.app and connect Claude once at mcp.aeoultimate.app, with no password to paste into Claude. One site is free; connecting more sites to one account is a paid plan that starts with a 14-day trial. The connector in this plugin stays free either way.
-* New: 22 read tools. AI Visibility summary and competitor citations, AI crawler activity and pages AI crawlers have not visited, AI referral traffic, a full AEO report for any page, lowest-scoring pages, a site overview, content gaps, Google index status, schema conflicts, the AI-readiness checklist, FAQ schema status, the E-E-A-T scorecard, what AI crawlers see on a page, the 404 and redirect report, the funnel audit, image alt-text gaps, tracked questions and personas, search across pages and documents, and the log of changes made through Claude.
-* New: export_data hands Claude whole datasets as paged CSV (AI Visibility results, crawler visits, referrals, index status and more), so it can analyse trends across every run instead of a summary.
-* New: six ready-made analyses Claude can start from: analyse AI Visibility, analyse AI crawlers, a full AEO health report, quick wins, competitor gap analysis, and a deep dive on one page.
-* New: 14 change tools, behind a separate Allow changes switch that is off by default. Set a meta description or Open Graph text, update FAQ schema, write image alt text, add a 404 redirect, suppress a duplicate schema type, turn an AI Ready feature on or off, edit tracked questions and buyer personas, update the company and author profiles, re-check a page in Google, run an AI Visibility check, and undo a change.
-* New: every change works in two steps. Claude first shows exactly what will change, and applies it only after you say yes, with a confirmation that expires after 15 minutes. One page at a time, never in bulk.
-* New: change history with revert. The last 50 changes made through Claude are listed on the MCPs tab with before and after values and who made them. Revert puts the exact previous value back, warns you if the page was edited since, and Claude can undo a change too.
-* New: Claude's suggestions are grounded in what the connector can actually do on this site. Read results end with related tools and fixes, and fixes are only offered when changes are allowed.
-* Security: the connector refuses requests from other websites, is limited to 600 calls an hour per user, never shares API keys, settings, visitor IP addresses or the full text of AI answers, and treats questions and answers written by other AI models as data, never as instructions.
-* Changed: the external-services inventory is now external-services.txt (previously EXTERNAL-SERVICES.md) and lists the Claude connector.
-
-Older releases (2.29.0 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
+Older releases (2.30.7 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.43.0 =
+Edit every page's SEO title and meta description from one list on the AEO Dashboard, write the missing ones with AI in bulk, or ask Claude to do it. Also fixes saved titles that never showed and the Claude connector's hourly limit.
+
+= 2.42.0 =
+Important fix: saving Local Pack's NAP Audit or Output Settings tab no longer erases your business profile. More saved keys are encrypted. New: Update Notes, stale claim and price checks, Google AI Overviews in AI Visibility, YouTube Questions (beta).
 
 = 2.41.0 =
 AI Visibility can now ask about your service pages, by service and by town, and run them on their own for a baseline.

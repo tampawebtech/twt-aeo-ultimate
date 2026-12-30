@@ -253,13 +253,15 @@ class TWTAEO_Logger {
 
 		// key=value / key: value pairs (URLs, JSON, messages).
 		$string = preg_replace(
-			'/(?<![\w-])(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret|password|passwd|pwd|auth|token|signature)([=:]\s*["\']?)[^\s"\'&]+/i',
+			'/(?<![\w-])(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret|password|passwd|pwd|auth|token|signature|key)([=:]\s*["\']?)[^\s"\'&]+/i',
 			'$1$2[redacted]',
 			$string
 		);
 
 		// Bearer tokens.
 		$string = preg_replace( '/(Bearer\s+)[A-Za-z0-9._\-]+/i', '$1[redacted]', $string );
+		// HTTP Basic credentials (DataForSEO sends login:password this way).
+		$string = preg_replace( '/(Basic\s+)[A-Za-z0-9+\/=]{8,}/i', '$1[redacted]', (string) $string );
 
 		return null === $string ? '' : $string;
 	}

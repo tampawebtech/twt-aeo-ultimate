@@ -94,14 +94,19 @@ class TWTAEO_Google_Merchant_Center {
 	// ── Credentials & Config ─────────────────────────────────────────────────
 
 	public static function get_credentials() {
-		return get_option( self::OPTION_CREDS, array() );
+		return TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_CREDS, array() ), array( 'client_secret' ) );
 	}
 
 	public static function save_credentials( $client_id, $client_secret ) {
-		update_option( self::OPTION_CREDS, array(
+		// The form never shows the saved secret, so an empty field keeps it.
+		if ( '' === trim( (string) $client_secret ) ) {
+			$current       = self::get_credentials();
+			$client_secret = (string) ( $current['client_secret'] ?? '' );
+		}
+		update_option( self::OPTION_CREDS, TWTAEO_Crypt::encrypt_fields( array(
 			'client_id'     => sanitize_text_field( $client_id ),
 			'client_secret' => sanitize_text_field( $client_secret ),
-		) );
+		), array( 'client_secret' ) ) );
 	}
 
 	public static function get_config() {
@@ -205,11 +210,11 @@ class TWTAEO_Google_Merchant_Center {
 			return new WP_Error( $body['error'], $body['error_description'] ?? 'Token exchange failed.' );
 		}
 
-		update_option( self::OPTION_TOKENS, array(
+		update_option( self::OPTION_TOKENS, TWTAEO_Crypt::encrypt_fields( array(
 			'access_token'  => $body['access_token'] ?? '',
 			'refresh_token' => $body['refresh_token'] ?? '',
 			'expires_at'    => time() + (int) ( $body['expires_in'] ?? 3600 ),
-		) );
+		), array( 'access_token', 'refresh_token' ) ) );
 
 		return true;
 	}
@@ -217,7 +222,7 @@ class TWTAEO_Google_Merchant_Center {
 	// ── Token Management ─────────────────────────────────────────────────────
 
 	private static function get_tokens() {
-		return get_option( self::OPTION_TOKENS, array() );
+		return TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_TOKENS, array() ), array( 'access_token', 'refresh_token' ) );
 	}
 
 	public static function get_access_token() {
@@ -268,7 +273,7 @@ class TWTAEO_Google_Merchant_Center {
 
 		$tokens['access_token'] = $body['access_token'] ?? '';
 		$tokens['expires_at']   = time() + (int) ( $body['expires_in'] ?? 3600 );
-		update_option( self::OPTION_TOKENS, $tokens );
+		update_option( self::OPTION_TOKENS, TWTAEO_Crypt::encrypt_fields( $tokens, array( 'access_token', 'refresh_token' ) ) );
 
 		return true;
 	}

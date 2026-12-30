@@ -1956,7 +1956,8 @@ class TWTAEO_Page_Dashboard {
 						+ ' <span style="color:' + ringColor(pct) + ';">' + cat.earned + ' / ' + cat.max + '</span></h4>';
 					h += '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
 					(cat.items || []).forEach(function(it) {
-						var full = it.pts >= it.max;
+						// An item worth no points is listed only when it is a problem.
+						var full = it.max > 0 && it.pts >= it.max;
 						var fixHtml = '';
 						if (!full) {
 							// Company/Author moved to tabs of the E-E-A-T page; rewrite
@@ -1980,7 +1981,7 @@ class TWTAEO_Page_Dashboard {
 						}
 						h += '<tr style="border-top:1px solid #f0f0f1;">'
 							+ '<td style="padding:5px 8px 5px 0;width:18px;color:' + (full ? '#16a34a' : '#dc2626') + ';font-weight:700;">' + (full ? '✓' : '✕') + '</td>'
-							+ '<td style="padding:5px 8px 5px 0;white-space:nowrap;vertical-align:top;"><strong>' + esc(it.label) + '</strong><br/><span style="color:#646970;">' + it.pts + ' / ' + it.max + '</span></td>'
+							+ '<td style="padding:5px 8px 5px 0;white-space:nowrap;vertical-align:top;"><strong>' + esc(it.label) + '</strong><br/><span style="color:#646970;">' + (it.max > 0 ? it.pts + ' / ' + it.max : '') + '</span></td>'
 							+ '<td style="padding:5px 0;color:#50575e;">' + esc(it.why) + fixHtml
 							+ '</td></tr>';
 					});

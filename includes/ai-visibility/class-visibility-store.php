@@ -112,6 +112,7 @@ final class TWTAEO_Visibility_Store {
 			turn tinyint(3) unsigned NOT NULL DEFAULT 1,
 			asked text NULL,
 			tier varchar(12) NOT NULL DEFAULT 'free',
+			serp longtext NULL,
 			PRIMARY KEY  (id),
 			KEY run_id (run_id),
 			KEY run_engine (run_id, engine)
@@ -176,6 +177,8 @@ final class TWTAEO_Visibility_Store {
 			// When the owner last saved their own shares. 0 = never, so the
 			// shipped estimates and their research date are what is shown.
 			'tier_mix_saved'  => 0,
+			// Engines asked through DataForSEO instead of their own key (TWTAEO_Visibility_DFS).
+			'dfs_route'       => array(),
 		);
 	}
 
@@ -231,6 +234,9 @@ final class TWTAEO_Visibility_Store {
 		}
 		if ( isset( $stored['engines_seen'] ) && is_array( $stored['engines_seen'] ) ) {
 			$s['engines_seen'] = self::clean_engine_ids( $stored['engines_seen'] );
+		}
+		if ( isset( $stored['dfs_route'] ) && is_array( $stored['dfs_route'] ) ) {
+			$s['dfs_route'] = self::clean_dfs_route( $stored['dfs_route'] );
 		}
 		$s['not_me'] = isset( $stored['not_me'] ) ? self::clean_page_keys( $stored['not_me'] ) : array();
 		return $s;
@@ -347,8 +353,23 @@ final class TWTAEO_Visibility_Store {
 		if ( array_key_exists( 'personas_on', $settings ) ) {
 			$current['personas_on'] = (bool) $settings['personas_on'];
 		}
+		if ( array_key_exists( 'dfs_route', $settings ) ) {
+			$current['dfs_route'] = self::clean_dfs_route( (array) $settings['dfs_route'] );
+		}
 		update_option( TWTAEO_Visibility_Types::OPTION_SETTINGS, $current, false );
 		return $current;
+	}
+
+	/** Engine ids DataForSEO can answer for, deduplicated. */
+	private static function clean_dfs_route( array $ids ) {
+		$out = array();
+		foreach ( $ids as $id ) {
+			$id = sanitize_key( (string) $id );
+			if ( class_exists( 'TWTAEO_Visibility_DFS' ) && TWTAEO_Visibility_DFS::can_route( $id ) && ! in_array( $id, $out, true ) ) {
+				$out[] = $id;
+			}
+		}
+		return $out;
 	}
 
 	/** Stored shape of the owner's service page choices: [ id => [ on?, label?, place? ] ]. */
@@ -991,6 +1012,14 @@ final class TWTAEO_Visibility_Store {
 		$engine       = (string) $check['engine'];
 		$turn         = (int) $check['turn'];
 		$key_rejected = false;
+		// Google showed no AI answer for this question: a fact about the
+		// question, not evidence against the site. Recorded as unavailable
+		// (out of every percentage) with the reason, but it was a real,
+		// billed search, so it still counts toward the daily cap below.
+		$no_ai_answer = is_array( $answer ) && ! empty( $answer['no_ai_answer'] ) && empty( $answer['error'] );
+		if ( $no_ai_answer ) {
+			$answer['error'] = TWTAEO_Visibility_Google::no_answer_message( $engine );
+		}
 		unset( $ask_opts['history'] ); // Follow-ups are asked about this answer alone.
 
 		if ( is_array( $answer ) ) {
@@ -1000,6 +1029,11 @@ final class TWTAEO_Visibility_Store {
 			$check['answer']     = (string) $answer['text'];
 			$check['model']      = (string) $answer['model'];
 			$check['tools']      = implode( ',', (array) $answer['tools'] );
+			// Kept whether or not Google showed an AI answer: the ranking is a
+			// fact about the question either way.
+			if ( ! empty( $answer['serp'] ) && is_array( $answer['serp'] ) ) {
+				$check['serp'] = self::judge_serp( $answer['serp'] );
+			}
 			if ( ! empty( $answer['error'] ) ) {
 				$check['error'] = (string) $answer['error'];
 				// The key itself was refused: every other question for this
@@ -1066,7 +1100,7 @@ final class TWTAEO_Visibility_Store {
 		}
 		$total          = count( $run['queue'] );
 		$run['message'] = self::key_notice( $run );
-		if ( 'unavailable' !== $check['verdict'] ) {
+		if ( 'unavailable' !== $check['verdict'] || $no_ai_answer ) {
 			TWTAEO_Visibility_Budget::record( 1 );
 		}
 
@@ -1174,7 +1208,53 @@ final class TWTAEO_Visibility_Store {
 			'turn'             => max( 1, (int) $turn ),
 			'asked'            => (string) $asked,
 			'tier'            => $tier,
+			'serp'             => null,
 		);
+	}
+
+	/**
+	 * Mark which parts of Google's results page are the owner's: the first
+	 * organic result on one of the site's hosts, the featured snippet, the
+	 * local pack. Only the site's own hosts count here: a ranking is about
+	 * the site, not about profiles elsewhere.
+	 *
+	 * @param array $serp From TWTAEO_Visibility_Google::serp_extras().
+	 * @return array The same lists plus our_rank, our_url, snippet_ours, local_ours.
+	 */
+	public static function judge_serp( array $serp ) {
+		$identity = TWTAEO_Visibility_Inputs::identity();
+		$hosts    = array_values( array_filter( array_map( 'strval', (array) $identity['hosts'] ) ) );
+		$ours     = static function ( $url ) use ( $hosts ) {
+			$host = TWTAEO_Visibility_Verdict::host_of( (string) $url );
+			return '' !== $host && TWTAEO_Visibility_Verdict::is_our_host( $host, $hosts );
+		};
+		$out = array(
+			'organic'      => isset( $serp['organic'] ) && is_array( $serp['organic'] ) ? array_values( $serp['organic'] ) : array(),
+			'paa'          => isset( $serp['paa'] ) && is_array( $serp['paa'] ) ? array_values( array_map( 'strval', $serp['paa'] ) ) : array(),
+			'snippet'      => isset( $serp['snippet'] ) && is_array( $serp['snippet'] ) ? $serp['snippet'] : null,
+			'local'        => isset( $serp['local'] ) && is_array( $serp['local'] ) ? array_values( $serp['local'] ) : array(),
+			'our_rank'     => 0,
+			'our_url'      => '',
+			'snippet_ours' => false,
+			'local_ours'   => 0,
+		);
+		foreach ( $out['organic'] as $row ) {
+			if ( is_array( $row ) && $ours( isset( $row['url'] ) ? $row['url'] : '' ) ) {
+				$out['our_rank'] = isset( $row['rank'] ) ? (int) $row['rank'] : 0;
+				$out['our_url']  = (string) $row['url'];
+				break;
+			}
+		}
+		if ( is_array( $out['snippet'] ) ) {
+			$out['snippet_ours'] = $ours( isset( $out['snippet']['url'] ) ? $out['snippet']['url'] : '' );
+		}
+		foreach ( $out['local'] as $row ) {
+			if ( is_array( $row ) && '' !== (string) ( $row['url'] ?? '' ) && $ours( $row['url'] ) ) {
+				$out['local_ours'] = isset( $row['rank'] ) ? (int) $row['rank'] : 1;
+				break;
+			}
+		}
+		return $out;
 	}
 
 	/** Stop a running/paused run. Returns the run, or null when unknown. */
@@ -1459,6 +1539,7 @@ final class TWTAEO_Visibility_Store {
 			'turn'             => isset( $c['turn'] ) ? max( 1, (int) $c['turn'] ) : 1,
 			'asked'            => isset( $c['asked'] ) ? (string) $c['asked'] : '',
 			'tier'            => TWTAEO_Visibility_Tier::clean_tier( isset( $c['tier'] ) ? $c['tier'] : '' ),
+			'serp'            => isset( $c['serp'] ) && is_array( $c['serp'] ) ? $c['serp'] : null,
 		);
 	}
 
@@ -1519,8 +1600,9 @@ final class TWTAEO_Visibility_Store {
 			'turn'             => (int) $c['turn'],
 			'asked'            => $c['asked'],
 			'tier'            => $c['tier'],
+			'serp'            => null === $c['serp'] ? null : wp_json_encode( $c['serp'] ),
 		);
-		$format = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s' );
+		$format = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		if ( false !== $wpdb->insert( self::checks_table(), $data, $format ) ) {
 			return;
@@ -1574,6 +1656,8 @@ final class TWTAEO_Visibility_Store {
 				// Guarded: rows written before DB_VERSION 7 were all asked the
 				// one way there was, which is what `free` now means.
 				'tier'            => isset( $r['tier'] ) ? TWTAEO_Visibility_Tier::clean_tier( $r['tier'] ) : (string) TWTAEO_Visibility_Types::DEFAULT_TIER,
+				// Guarded: rows written before DB_VERSION 8 kept no results page.
+				'serp'            => isset( $r['serp'] ) && '' !== (string) $r['serp'] ? self::json_assoc( $r['serp'] ) : null,
 			);
 		}
 		return $out;
@@ -1628,6 +1712,11 @@ final class TWTAEO_Visibility_Store {
 				? TWTAEO_Visibility_Personas::clean_market( isset( $p['market'] ) ? $p['market'] : '' )
 				: '',
 		);
+	}
+
+	private static function json_assoc( $json ) {
+		$v = json_decode( (string) $json, true );
+		return is_array( $v ) ? $v : null;
 	}
 
 	private static function json_list( $json ) {

@@ -325,6 +325,8 @@
 .twt-aeo-vis__drawer-foot { margin: 6px 0 0; font-style: italic; }
 
 /* ── Footnote ── */
+.twt-aeo-vis__tabs { margin-top: 16px; }
+.twt-aeo-vis__pane[hidden] { display: none !important; }
 .twt-aeo-vis__footnote {
 	border-top: 1px solid var(--aeo-border);
 	padding-top: 16px;
@@ -580,3 +582,13 @@
 .twt-aeo-vis__services-area .twt-aeo-vis__muted { display: block; margin-top: 4px; }
 .twt-aeo-vis__services-list a { overflow-wrap: anywhere; font-size: 12px; }
 .twt-aeo-vis__services summary { cursor: pointer; margin: 4px 0 8px; }
+
+/* DataForSEO: route choice, model note, results page, People Also Ask. */
+.twt-aeo-vis__route { margin-left: auto; }
+.twt-aeo-vis__route select { max-width: 100%; }
+.twt-aeo-vis__route-note { flex-basis: 100%; margin: 6px 0 0; font-size: 12px; }
+.twt-aeo-vis__volume { color: #2271b1; }
+.twt-aeo-vis__serp-table td, .twt-aeo-vis__serp-table th { vertical-align: top; }
+.twt-aeo-vis__paa { margin: 8px 0 0; }
+.twt-aeo-vis__paa li { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f0f0f1; }
+.twt-aeo-vis__engine { flex-wrap: wrap; }

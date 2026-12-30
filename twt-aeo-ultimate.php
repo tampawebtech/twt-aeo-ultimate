@@ -3,7 +3,7 @@
  * Plugin Name:       TWT AEO Ultimate
  * Plugin URI:        https://tampawebtech.com/twt-aeo-ultimate
  * Description:       Schema markup, structured data & llms.txt for SEO and AI search — FAQ, Product, Local Business & Article JSON-LD, plus E-E-A-T author signals and AI crawler controls.
- * Version:           2.41.0
+ * Version:           2.43.0
  * Author:            Tampa Web Technologies
  * Author URI:        https://tampawebtech.com
  * License:           GPL-2.0+
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // (`AEOWC_Free_Plugin_Bridge::HANDSHAKE_SINCE`), because a copy without
 // TWTAEO_Commerce_Handoff cannot stand down however the merchant answers. 2.13.0 is
 // the release that added it — do not lower this, and keep the two in step.
-define( 'TWTAEO_VERSION',    '2.41.0' );
+define( 'TWTAEO_VERSION',    '2.43.0' );
 define( 'TWTAEO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TWTAEO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -28,6 +28,8 @@ require_once TWTAEO_PLUGIN_DIR . 'includes/class-logger.php';
 TWTAEO_Logger::init();
 
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-crypt.php';
+// Encrypt any secrets older versions saved in plain text (runs once).
+add_action( 'admin_init', array( 'TWTAEO_Crypt', 'maybe_migrate' ) );
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-key-resolver.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/Integrations/class-openrouter-auth.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-activator.php';
@@ -200,6 +202,13 @@ require_once TWTAEO_PLUGIN_DIR . 'includes/class-index-now.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-index-now.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-eeat-detector.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-last-updated-badge.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-stale-matcher.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-update-notes.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-price-reader.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-price-conflicts.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-stale-claims.php';
+require_once TWTAEO_PLUGIN_DIR . 'admin/class-update-notes-editor.php';
+require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-update-notes.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-eeat.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-sitemap-generator.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-sitemap.php';
@@ -214,6 +223,7 @@ require_once TWTAEO_PLUGIN_DIR . 'includes/class-ai-description.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-publish-ready.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-publish-ready-rest.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/class-publish-ready-metabox.php';
+require_once TWTAEO_PLUGIN_DIR . 'admin/class-seo-fields-list.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-news.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-reviews-cpt.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-reviews-schema-writer.php';
@@ -239,11 +249,17 @@ require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-tier.p
 require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-store.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-personas.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-location.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-google.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-dfs.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-export.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/ai-visibility/class-visibility-observed.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-gsc-ai.php';
 require_once TWTAEO_PLUGIN_DIR . 'includes/class-visibility.php';
 require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-ai-visibility.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-youtube-api.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-youtube-questions.php';
+require_once TWTAEO_PLUGIN_DIR . 'includes/class-youtube-ai.php';
+require_once TWTAEO_PLUGIN_DIR . 'admin/pages/class-page-youtube-questions.php';
 
 register_activation_hook( __FILE__, array( 'TWTAEO_Activator', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'TWTAEO_Deactivator', 'deactivate' ) );
@@ -256,6 +272,7 @@ function twtaeo_run() {
 	TWTAEO_OpenRouter_Auth::register_hooks();
 	TWTAEO_Publish_Ready_REST::register_hooks();
 	TWTAEO_Publish_Ready_Metabox::register_hooks();
+	TWTAEO_SEO_Fields_List::register_hooks();
 	TWTAEO_OAuth_Server::init();
 	TWTAEO_Pro_Transmitter::init();
 	TWTAEO_Micro_Conversion_Tracker::init();
@@ -273,6 +290,11 @@ function twtaeo_run() {
 	TWTAEO_Background_Scan::init();
 	TWTAEO_Classic_SEO::register_hooks();
 	TWTAEO_Freshness_Check::register_hooks();
+	TWTAEO_Update_Notes::register_hooks();
+	TWTAEO_Update_Notes_Editor::register_hooks();
+	TWTAEO_Stale_Claims::register_hooks();
+	TWTAEO_YouTube_Questions::register_hooks();
+	TWTAEO_Page_YouTube_Questions::register_hooks();
 
 	// Company profile — OG tags (priority 1) and schema (priority 5).
 	add_action( 'init', function () {

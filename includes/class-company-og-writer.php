@@ -14,6 +14,12 @@
  * handed to it through its filters instead (what is set in Yoast wins, ours
  * fills an empty one); writing both gave pages two of each.
  *
+ * Rank Math writes them too, but only on some page types (article:author only
+ * where its og:type is article and not on the front page, article:publisher
+ * only when its own Facebook page setting is filled). So with Rank Math active
+ * we keep printing exactly one of each, with Rank Math's own setting winning
+ * over ours, and blank Rank Math's copy through its tag filters.
+ *
  * @package TWTAEO_Connector
  */
 
@@ -27,6 +33,46 @@ class TWTAEO_Company_OG_Writer {
 		add_action( 'wp_head', array( __CLASS__, 'output_meta' ), 1 );
 		add_filter( 'wpseo_og_article_publisher', array( __CLASS__, 'fill_yoast_publisher' ) );
 		add_filter( 'wpseo_opengraph_author_facebook', array( __CLASS__, 'fill_yoast_author' ) );
+		add_filter( 'rank_math/opengraph/facebook/article_author', array( __CLASS__, 'blank_rank_math_duplicate' ) );
+		add_filter( 'rank_math/opengraph/facebook/article_publisher', array( __CLASS__, 'blank_rank_math_duplicate' ) );
+	}
+
+	/** Whether Rank Math is writing the head on this request. */
+	private static function rank_math_writes() {
+		return class_exists( 'TWTAEO_SEO_Compatibility' ) && TWTAEO_SEO_Compatibility::rank_math_writes_head();
+	}
+
+	/**
+	 * Rank Math's article:author / article:publisher: we print the one copy
+	 * (with Rank Math's own value preferred), so its duplicate is blanked. Its
+	 * tag() skips an empty value. Untouched when we printed nothing.
+	 *
+	 * @param string $value Rank Math's value.
+	 * @return string
+	 */
+	public static function blank_rank_math_duplicate( $value ) {
+		$which = 'rank_math/opengraph/facebook/article_author' === current_filter() ? 'author' : 'publisher';
+		return isset( self::$printed[ $which ] ) ? '' : $value;
+	}
+
+	/** What output_meta printed on this request. @var array<string,string> */
+	private static $printed = array();
+
+	/** Rank Math's own author Facebook URL for this post (its user field, then its default), or ''. */
+	private static function rank_math_author( $post_id ) {
+		$author_id = (int) get_post_field( 'post_author', $post_id );
+		$own       = $author_id ? (string) get_user_meta( $author_id, 'rank_math_facebook_author', true ) : '';
+		if ( '' !== trim( $own ) ) {
+			return esc_url_raw( $own );
+		}
+		$titles = (array) get_option( 'rank_math_titles', array() );
+		return ! empty( $titles['facebook_author_urls'] ) ? esc_url_raw( $titles['facebook_author_urls'] ) : '';
+	}
+
+	/** Rank Math's own Facebook page setting, or ''. */
+	private static function rank_math_publisher() {
+		$titles = (array) get_option( 'rank_math_titles', array() );
+		return ! empty( $titles['social_url_facebook'] ) ? esc_url_raw( $titles['social_url_facebook'] ) : '';
 	}
 
 	public static function output_meta() {
@@ -54,8 +100,12 @@ class TWTAEO_Company_OG_Writer {
 		// Points to the company's Facebook Page — establishes the publisher entity
 		// that Meta / Facebook uses for Domain Insights and structured attribution.
 		$publisher = self::company_facebook( $company );
+		if ( self::rank_math_writes() && '' !== self::rank_math_publisher() ) {
+			$publisher = self::rank_math_publisher(); // Rank Math's setting wins.
+		}
 		if ( '' !== $publisher ) {
 			echo '<meta property="article:publisher" content="' . esc_url( $publisher ) . '">' . "\n";
+			self::$printed['publisher'] = $publisher;
 		}
 
 		// ── article:author ────────────────────────────────────────────────────
@@ -63,8 +113,12 @@ class TWTAEO_Company_OG_Writer {
 		// creating the Person ↔ Article relationship that powers E-E-A-T attribution
 		// in Meta's AI Ad systems and structured search surfaces.
 		$author = self::author_facebook( $post_id );
+		if ( self::rank_math_writes() && '' !== self::rank_math_author( $post_id ) ) {
+			$author = self::rank_math_author( $post_id ); // Rank Math's setting wins.
+		}
 		if ( '' !== $author ) {
 			echo '<meta property="article:author" content="' . esc_url( $author ) . '">' . "\n";
+			self::$printed['author'] = $author;
 		}
 	}
 

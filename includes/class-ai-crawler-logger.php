@@ -236,6 +236,7 @@ class TWTAEO_AI_Crawler_Logger {
 		$targets = array(
 			'robots.txt'    => '/robots.txt',
 			'llms.txt'      => '/llms.txt',
+			'llms.html'     => '/llms.html',
 			'llms-full.txt' => '/llms-full.txt',
 		);
 

@@ -139,7 +139,7 @@ class TWTAEO_Page_Modules {
 			$card_class .= ' twt-aeo-module-card--locked';
 		}
 		?>
-		<div class="<?php echo esc_attr( $card_class ); ?>" data-module="<?php echo esc_attr( $slug ); ?>">
+		<div class="<?php echo esc_attr( $card_class ); ?>" id="twtaeo-module-<?php echo esc_attr( $slug ); ?>" data-module="<?php echo esc_attr( $slug ); ?>">
 			<div class="twt-aeo-module-card__header">
 				<div class="twt-aeo-module-card__icon">
 					<span class="dashicons <?php echo esc_attr( $module['icon'] ); ?>"></span>
@@ -175,6 +175,9 @@ class TWTAEO_Page_Modules {
 						);
 						?>
 					</p>
+				<?php endif; ?>
+				<?php if ( $active && TWTAEO_YouTube_Questions::MODULE === $slug ) : // No menu item of its own, so the way in is here. ?>
+					<p><a class="button" href="<?php echo esc_url( TWTAEO_Page_YouTube_Questions::url( '' === TWTAEO_Key_Resolver::get( 'youtube' ) ? array( 'tab' => 'settings' ) : array() ) ); ?>"><?php echo esc_html( '' === TWTAEO_Key_Resolver::get( 'youtube' ) ? __( 'Set it up', 'twt-aeo-ultimate' ) : __( 'Open YouTube Questions', 'twt-aeo-ultimate' ) ); ?></a></p>
 				<?php endif; ?>
 			</div>
 		</div>

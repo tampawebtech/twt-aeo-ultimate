@@ -28,10 +28,35 @@ class TWTAEO_Roles {
 	const OPTION = 'twtaeo_allowed_roles';
 
 	/** Plugin pages that stay administrator-only regardless of role access. */
-	const ADMIN_ONLY_PAGES = array( 'twt-aeo-settings', 'twt-aeo-access', 'twt-aeo-modules', 'twt-aeo-diagnostics' );
+	// twt-aeo-access is now a tab of Settings; the old slug stays listed so it never counts as plugin context.
+	// The setup wizard saves API keys and turns modules on, so it is admin-only too.
+	const ADMIN_ONLY_PAGES = array( 'twt-aeo-settings', 'twt-aeo-access', 'twt-aeo-modules', 'twt-aeo-diagnostics', 'twt-aeo-setup-wizard' );
 
 	public static function register_hooks() {
 		add_filter( 'user_has_cap', array( __CLASS__, 'grant' ), 10, 4 );
+		add_action( 'wp_admin_page_not_found', array( __CLASS__, 'redirect_legacy' ) ); // WordPress 7.2+.
+		add_action( 'admin_page_access_denied', array( __CLASS__, 'redirect_legacy' ) ); // Earlier versions.
+	}
+
+	/** The Access & Roles tab of the Settings page. */
+	public static function url() {
+		return admin_url( 'admin.php?page=twt-aeo-settings&tab=access' );
+	}
+
+	/**
+	 * Send links to the old standalone screen to its Settings tab.
+	 *
+	 * Not hooked to admin_init: WordPress rejects an unregistered page slug
+	 * before admin_init fires.
+	 */
+	public static function redirect_legacy() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- redirect only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( 'twt-aeo-access' !== $page || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		wp_safe_redirect( self::url() );
+		exit;
 	}
 
 	// ── Access data ──────────────────────────────────────────────────────────────
@@ -110,9 +135,10 @@ class TWTAEO_Roles {
 		return false;
 	}
 
-	// ── Admin page (administrator-only) ──────────────────────────────────────────
+	// ── Settings tab (administrator-only) ────────────────────────────────────────
 
-	public static function render_page() {
+	/** Body of the Access & Roles tab; TWTAEO_Page_Settings prints the page around it. */
+	public static function render_content() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'twt-aeo-ultimate' ) );
 		}
@@ -127,8 +153,8 @@ class TWTAEO_Roles {
 
 		$allowed = self::get_allowed_roles();
 		?>
-		<div class="wrap twt-aeo-wrap">
-			<h1><?php esc_html_e( 'Access &amp; Roles', 'twt-aeo-ultimate' ); ?></h1>
+		<section class="twt-aeo-section">
+			<h2 class="twt-aeo-section__title"><?php esc_html_e( 'Access &amp; Roles', 'twt-aeo-ultimate' ); ?></h2>
 			<p class="description">
 				<?php esc_html_e( 'Choose which user roles can use the TWT AEO tools without being full administrators. Administrators always have access. Settings, Modules and this page stay administrator-only so credentials and site configuration are never exposed.', 'twt-aeo-ultimate' ); ?>
 			</p>
@@ -165,7 +191,7 @@ class TWTAEO_Roles {
 				</table>
 				<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save access', 'twt-aeo-ultimate' ); ?></button></p>
 			</form>
-		</div>
+		</section>
 		<?php
 	}
 }

@@ -186,9 +186,103 @@
 			send({});
 		}
 	});
+	// HubSpot hidden fields. If the owner adds hidden fields for contact
+	// properties named aeo_tier, aeo_engine, aeo_landing_page,
+	// aeo_landing_source, aeo_first_source or aeo_first_visit, fill them, so
+	// the attribution lands on the HubSpot contact record. HubSpot never posts
+	// to WordPress, so this is worked out here: Confirmed AI or Earlier AI
+	// visit only. Correlated and self-reported stay in the WordPress report.
+	var FIELDS = Array.isArray(cfg.fields) ? cfg.fields : [];
+	function engineOf(t) {
+		if (!t) return '';
+		var vals = [t.utm || '', host(t.ref || '')];
+		var map = cfg.engines || {};
+		for (var i = 0; i < vals.length; i++) {
+			var v = String(vals[i]).toLowerCase();
+			if (!v) continue;
+			for (var needle in map) {
+				if (Object.prototype.hasOwnProperty.call(map, needle) && v.indexOf(needle) > -1) return map[needle];
+			}
+		}
+		return '';
+	}
+	function sourceOf(t) {
+		if (!t) return '';
+		var h = host(t.ref || '');
+		return t.utm ? 'utm_source=' + t.utm : (h && h !== own ? h : 'direct');
+	}
+	function stamp(ms) {
+		var d = new Date(ms);
+		function p(n) { return ('0' + n).slice(-2); }
+		return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+	}
+	function fieldValues() {
+		var tiers = cfg.tiers || {};
+		var le = engineOf(land), fe = engineOf(first);
+		var tier = le ? 'confirmed' : (fe ? 'earlier_ai' : 'none');
+		return {
+			aeo_tier: tiers[tier] || tier,
+			aeo_engine: le || fe,
+			aeo_landing_page: land && land.url ? land.url : '',
+			aeo_landing_source: sourceOf(land),
+			aeo_first_source: sourceOf(first),
+			aeo_first_visit: first && first.t ? stamp(first.t) : ''
+		};
+	}
+	function ourKey(name) {
+		var k = String(name || '').split('/').pop().toLowerCase();
+		return FIELDS.indexOf(k) > -1 ? k : '';
+	}
+	// Forms built in HubSpot's current editor: through its form API. Hidden
+	// fields the form doesn't have are left alone.
+	function fillV4(form) {
+		if (!form || typeof form.setFieldValue !== 'function' || typeof form.getFormFieldValues !== 'function') return;
+		var vals = fieldValues();
+		try {
+			Promise.resolve(form.getFormFieldValues()).then(function (list) {
+				(Array.isArray(list) ? list : []).forEach(function (f) {
+					var k = f && ourKey(f.name);
+					if (k) { try { form.setFieldValue(f.name, vals[k]); } catch (err) {} }
+				});
+			}, function () {});
+		} catch (err) {}
+	}
+	window.addEventListener('hs-form-event:on-ready', function (e) {
+		var form = null;
+		try { form = window.HubSpotFormsV4 && window.HubSpotFormsV4.getFormFromEvent(e); } catch (err) {}
+		fillV4(form);
+	});
+	// Legacy embeds: the form's own inputs, on the page or in a same-origin iframe.
+	function fillLegacy() {
+		var vals = fieldValues();
+		var docs = [document];
+		Array.prototype.forEach.call(document.querySelectorAll('iframe.hs-form-iframe, iframe[id^="hs-form-iframe"]'), function (f) {
+			try { if (f.contentDocument) docs.push(f.contentDocument); } catch (err) {}
+		});
+		docs.forEach(function (doc) {
+			Array.prototype.forEach.call(doc.querySelectorAll('form.hs-form input, form[id^="hsForm_"] input'), function (input) {
+				var k = ourKey(input.name);
+				if (!k || input.value === vals[k]) return;
+				input.value = vals[k];
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+			});
+		});
+	}
+	function fillAll() {
+		fillLegacy();
+		try {
+			if (window.HubSpotFormsV4 && typeof window.HubSpotFormsV4.getForms === 'function') {
+				(window.HubSpotFormsV4.getForms() || []).forEach(fillV4);
+			}
+		} catch (err) {}
+	}
+	if (document.readyState === 'complete') fillAll(); else window.addEventListener('load', fillAll);
+
 	// Legacy HubSpot embeds (hbspt.forms.create) report through postMessage.
 	window.addEventListener('message', function (e) {
 		var m = e.data;
+		if (m && m.type === 'hsFormCallback' && m.eventName === 'onFormReady') fillLegacy();
 		if (m && m.type === 'hsFormCallback' && m.eventName === 'onFormSubmitted') {
 			var vals = m.data && m.data.submissionValues ? Object.keys(m.data.submissionValues).map(function (k) { return { name: k, value: m.data.submissionValues[k] }; }) : [];
 			beacon('form', token(), 'HubSpot ' + (m.id || 'form'), { via: 'hubspot', answers: JSON.stringify(sourceAnswers(vals)) });

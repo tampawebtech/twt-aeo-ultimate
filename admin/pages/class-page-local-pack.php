@@ -53,7 +53,17 @@ class TWTAEO_Page_Local_Pack {
 		$saved = false;
 		if ( isset( $_POST['twtaeo_local_pack_save'] ) ) {
 			check_admin_referer( self::NONCE_SAVE );
-			TWTAEO_Local_Pack::save_settings( map_deep( wp_unslash( $_POST ), 'sanitize_text_field' ) );
+			$posted  = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$current = TWTAEO_Local_Pack::get_settings();
+			// A blank key field means "keep the saved key", which save_settings() handles.
+			unset( $current['google_kg_api_key'], $current['bing_api_key'] );
+			// Every group of opening hours removed: the Business Profile tab then sends no hours at all.
+			if ( isset( $posted['business_name'] ) && ! isset( $posted['hours'] ) ) {
+				$posted['hours'] = array();
+			}
+			// Each tab sends only its own fields, so the rest must come from what is
+			// saved. Without this, saving one tab blanked the others.
+			TWTAEO_Local_Pack::save_settings( array_merge( $current, $posted ) );
 			// Buyer personas live with AI Visibility; this page is a second door to them.
 			if ( isset( $_POST['twtaeo_personas'] ) && self::personas_enabled() ) {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON document; every label is sanitised in TWTAEO_Visibility_Personas::clean().
@@ -397,7 +407,8 @@ class TWTAEO_Page_Local_Pack {
 								<tr>
 									<th style="width:180px;"><label for="lp_kg_key"><?php esc_html_e( 'Knowledge Graph API Key', 'twt-aeo-ultimate' ); ?></label></th>
 									<td>
-										<input type="text" id="lp_kg_key" name="google_kg_api_key" value="<?php echo esc_attr( $settings['google_kg_api_key'] ?? '' ); ?>" class="regular-text" placeholder="AIzaSy...">
+										<input type="password" id="lp_kg_key" name="google_kg_api_key" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $settings['google_kg_api_key'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $settings['google_kg_api_key'] ?? '' ) : 'AIzaSy...' ); ?>" class="regular-text">
+										<?php TWTAEO_Key_Resolver::remove_checkbox( 'google_kg_api_key_remove', $settings['google_kg_api_key'] ?? '' ); ?>
 										<details style="margin-top:8px;">
 											<summary style="cursor:pointer;font-size:12px;color:#2271b1;"><?php esc_html_e( 'How to get a free API key', 'twt-aeo-ultimate' ); ?></summary>
 											<ol style="font-size:12px;color:#555;margin:8px 0 0 16px;line-height:1.8;">
@@ -424,7 +435,7 @@ class TWTAEO_Page_Local_Pack {
 								</div>
 								<button type="button" id="lp_nap_check_gbp" class="button button-primary"><?php esc_html_e( 'Check Google Business Profile', 'twt-aeo-ultimate' ); ?></button>
 							<?php else : ?>
-								<?php if ( ! TWTAEO_Google_OAuth::get_credentials()['client_id'] ?? '' ) : ?>
+								<?php if ( empty( TWTAEO_Google_OAuth::get_credentials()['client_id'] ) ) : ?>
 									<div class="notice notice-warning inline"><p>
 										<?php echo wp_kses_post( sprintf(
 											/* translators: link to Command Center */
@@ -452,7 +463,8 @@ class TWTAEO_Page_Local_Pack {
 							<tr>
 								<th style="width:180px;"><label for="lp_bing_key"><?php esc_html_e( 'Bing Maps API Key', 'twt-aeo-ultimate' ); ?></label></th>
 								<td>
-									<input type="text" id="lp_bing_key" name="bing_api_key" value="<?php echo esc_attr( $settings['bing_api_key'] ?? '' ); ?>" class="regular-text" placeholder="Av3kD...">
+									<input type="password" id="lp_bing_key" name="bing_api_key" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== TWTAEO_Key_Resolver::saved_hint( $settings['bing_api_key'] ?? '' ) ? TWTAEO_Key_Resolver::saved_hint( $settings['bing_api_key'] ?? '' ) : 'Av3kD...' ); ?>" class="regular-text">
+									<?php TWTAEO_Key_Resolver::remove_checkbox( 'bing_api_key_remove', $settings['bing_api_key'] ?? '' ); ?>
 									<details style="margin-top:8px;">
 										<summary style="cursor:pointer;font-size:12px;color:#2271b1;"><?php esc_html_e( 'How to get a free Bing Maps API key', 'twt-aeo-ultimate' ); ?></summary>
 										<ol style="font-size:12px;color:#555;margin:8px 0 0 16px;line-height:1.8;">

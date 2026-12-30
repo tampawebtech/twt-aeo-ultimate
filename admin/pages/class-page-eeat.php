@@ -234,6 +234,8 @@ class TWTAEO_Page_EEAT {
 				</section>
 				<?php endforeach; ?>
 
+				<?php TWTAEO_Page_Update_Notes::render(); ?>
+
 				<!-- Author Metadata Section -->
 				<section class="twt-aeo-section">
 					<h2 class="twt-aeo-section__title"><?php esc_html_e( 'Author Metadata', 'twt-aeo-ultimate' ); ?></h2>

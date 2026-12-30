@@ -71,26 +71,71 @@ final class TWTAEO_Page_AI_Visibility {
 		if ( ! current_user_can( $cap ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'twt-aeo-ultimate' ) );
 		}
+		if ( TWTAEO_Page_YouTube_Questions::is_requested() ) {
+			TWTAEO_Page_YouTube_Questions::render();
+			return;
+		}
 
 		$d = self::gather();
 		?>
 		<div class="wrap twt-aeo-wrap twt-aeo-vis" id="twt-aeo-vis" data-page-url="<?php echo esc_url( self::page_url() ); ?>">
 
 			<?php self::render_header( $d ); ?>
-			<?php self::render_observed( $d ); ?>
-			<?php self::render_google_ai( $d ); ?>
-			<?php self::render_engines( $d ); ?>
-			<?php self::render_brands( $d ); ?>
-			<?php self::render_personas( $d ); ?>
-			<?php self::render_allocation( $d ); ?>
-			<?php self::render_questions( $d ); ?>
-			<?php self::render_run( $d ); ?>
-			<?php self::render_results( $d ); ?>
+
+			<?php
+			/*
+			 * Three tabs so the answer (Results) is not under five setup cards.
+			 * Every section stays in the page and is only hidden, so the page
+			 * script, forms and run totals work the same whichever tab is open;
+			 * a link to a section (#twt-aeo-vis-brands) opens its tab.
+			 */
+			$tabs = array(
+				'results' => array( __( 'Results', 'twt-aeo-ultimate' ), 'dashicons-chart-bar' ),
+				'setup'   => array( __( 'Setup', 'twt-aeo-ultimate' ), 'dashicons-admin-generic' ),
+				'traffic' => array( __( 'Traffic & Google', 'twt-aeo-ultimate' ), 'dashicons-chart-line' ),
+			);
+			?>
+			<nav class="twt-aeo-tabs twt-aeo-vis__tabs" role="tablist" aria-label="<?php esc_attr_e( 'AI visibility sections', 'twt-aeo-ultimate' ); ?>">
+				<?php foreach ( $tabs as $tab_id => $tab ) : ?>
+					<a href="#<?php echo esc_attr( $tab_id ); ?>" role="tab" id="twt-aeo-vis-tab-<?php echo esc_attr( $tab_id ); ?>" aria-controls="twt-aeo-vis-pane-<?php echo esc_attr( $tab_id ); ?>" data-vis-tab="<?php echo esc_attr( $tab_id ); ?>"
+					   class="twt-aeo-tab<?php echo 'results' === $tab_id ? ' twt-aeo-tab--active' : ''; ?>" aria-selected="<?php echo 'results' === $tab_id ? 'true' : 'false'; ?>">
+						<span class="dashicons <?php echo esc_attr( $tab[1] ); ?>"></span>
+						<?php echo esc_html( $tab[0] ); ?>
+					</a>
+				<?php endforeach; ?>
+			</nav>
+
+			<div class="twt-aeo-vis__pane" id="twt-aeo-vis-pane-results" role="tabpanel" aria-labelledby="twt-aeo-vis-tab-results" data-vis-pane="results">
+				<?php self::render_run( $d ); ?>
+				<?php self::render_results( $d ); ?>
+				<?php TWTAEO_Visibility_DFS::render_serp_section( $d['selected'] ); ?>
+				<?php TWTAEO_Visibility_DFS::render_mentions_section(); ?>
+			</div>
+
+			<div class="twt-aeo-vis__pane" id="twt-aeo-vis-pane-setup" role="tabpanel" aria-labelledby="twt-aeo-vis-tab-setup" data-vis-pane="setup" hidden>
+				<p class="twt-aeo-vis__lede"><?php esc_html_e( 'What a run asks, of which engines, as whom, and what counts as you. Changes here apply to the next run.', 'twt-aeo-ultimate' ); ?></p>
+				<?php self::render_engines( $d ); ?>
+				<?php self::render_brands( $d ); ?>
+				<?php self::render_personas( $d ); ?>
+				<?php self::render_allocation( $d ); ?>
+				<?php self::render_questions( $d ); ?>
+			</div>
+
+			<div class="twt-aeo-vis__pane" id="twt-aeo-vis-pane-traffic" role="tabpanel" aria-labelledby="twt-aeo-vis-tab-traffic" data-vis-pane="traffic" hidden>
+				<p class="twt-aeo-vis__lede"><?php esc_html_e( 'What actually happened, measured outside the checks: visitors the assistants sent you, and how often Google showed your pages inside its AI answers.', 'twt-aeo-ultimate' ); ?></p>
+				<?php self::render_observed( $d ); ?>
+				<?php self::render_google_ai( $d ); ?>
+			</div>
 
 			<section class="twt-aeo-vis__footnote">
+				<h2><?php esc_html_e( 'How this works', 'twt-aeo-ultimate' ); ?></h2>
+				<p><?php echo esc_html( self::lede_text() ); ?></p>
 				<h2><?php esc_html_e( 'What each engine means', 'twt-aeo-ultimate' ); ?></h2>
 				<p>
 					<?php esc_html_e( 'Each engine column is that assistant’s API with web search, asked the same question on your key. Cited means the answer linked to something you own — your domain, or a profile registered under “What counts as you”; the surface is shown alongside, so a citation that only ever lands on your LinkedIn page still reads as one. Named means it mentioned you without a link; absent means neither; unavailable means no answer was recorded (a refused or errored call), which is never counted as absent. The shares are of answered checks. This board reports presence and citations — it does not track positions, because assistants do not have them.', 'twt-aeo-ultimate' ); ?>
+				</p>
+				<p>
+					<?php esc_html_e( 'Google AI Overviews and Google AI Mode are Google’s own AI answers, read through DataForSEO on your own DataForSEO account: the question is searched on Google from your location, and the sources the AI answer lists are the citations. When Google shows no AI answer for a question, the check says so and is left out of the shares, like an unavailable one.', 'twt-aeo-ultimate' ); ?>
 				</p>
 			</section>
 		</div>
@@ -304,10 +349,12 @@ final class TWTAEO_Page_AI_Visibility {
 			<strong><?php esc_html_e( 'What these checks are — and are not.', 'twt-aeo-ultimate' ); ?></strong>
 			<?php esc_html_e( 'These checks call the assistants’ APIs with web search on your own keys. They approximate what the consumer apps say — those personalise and change daily — and are the closest reproducible measure. A question you’re not named for is a finding with a fix, not a failure.', 'twt-aeo-ultimate' ); ?>
 		</div>
-		<p class="twt-aeo-vis__lede">
-			<?php esc_html_e( 'Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen the questions people ask about your company, your brands, your services, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one model call with one web search on your key, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing.', 'twt-aeo-ultimate' ); ?>
-		</p>
 		<?php
+	}
+
+	/** The long explanation of what a run does, kept in the footnote under every tab. */
+	private static function lede_text() {
+		return __( 'Asks ChatGPT, Gemini, Claude, Perplexity, Grok, Le Chat, DeepSeek, Muse and Qwen, plus Google AI Overviews and Google AI Mode, the questions people ask about your company, your brands, your services, your categories, your products and your posts, then records per engine whether you were cited (a link to something you own), named without a link, or absent — and who was cited instead. A citation of a profile you own counts as a citation; the board shows which surface it landed on, so you can still tell your own pages from your LinkedIn. Where we already know the answer (your policies, where you ship, your variants and prices) it also checks whether what the engine said was true. Every check is one call with one web search on your own account, so your provider bills it at their rate — this page shows counts, never dollars. Nothing runs until you press Start, and a run pauses at your daily cap rather than failing.', 'twt-aeo-ultimate' );
 	}
 
 	/* ── Observed ── */
@@ -733,12 +780,21 @@ final class TWTAEO_Page_AI_Visibility {
 							<?php if ( 'perplexity' === $id ) : ?>
 								<span class="twt-aeo-vis__muted"><?php esc_html_e( 'optional', 'twt-aeo-ultimate' ); ?></span>
 							<?php endif; ?>
-							<?php if ( $model && $v1 ) : ?>
+							<?php if ( TWTAEO_Visibility_Google::is_google( $id ) ) : ?>
+								<span class="twt-aeo-vis__muted"><?php esc_html_e( 'via DataForSEO', 'twt-aeo-ultimate' ); ?></span>
+							<?php elseif ( $model && $v1 ) : ?>
 								<code class="twt-aeo-vis__model" title="<?php esc_attr_e( 'The consumer app’s default model — what a shopper’s phone runs', 'twt-aeo-ultimate' ); ?>"><?php echo esc_html( $model ); ?></code>
 							<?php endif; ?>
+							<?php
+							if ( $v1 ) {
+								$own_key = class_exists( 'TWTAEO_Key_Resolver' ) && '' !== trim( (string) TWTAEO_Key_Resolver::get( $meta['key'] ) );
+								TWTAEO_Visibility_DFS::render_route_control( $id, $own_key );
+							}
+							?>
 						</li>
 					<?php endforeach; ?>
 				</ul>
+				<?php TWTAEO_Visibility_DFS::render_route_footnote(); ?>
 				<p class="twt-aeo-vis__muted">
 					<?php esc_html_e( 'A key on file means we can ask that engine. Whether that key’s tier allows web search is only known once a check runs — an engine that refuses is recorded as unavailable for that check, never as absent.', 'twt-aeo-ultimate' ); ?>
 				</p>
@@ -1376,8 +1432,12 @@ final class TWTAEO_Page_AI_Visibility {
 				<div class="twt-aeo-vis__actions">
 					<button type="button" class="button" id="twt-aeo-vis-preview"><?php echo $saved ? esc_html__( 'Rebuild from templates', 'twt-aeo-ultimate' ) : esc_html__( 'Build the question list', 'twt-aeo-ultimate' ); ?></button>
 					<button type="button" class="button" id="twt-aeo-vis-services-open" aria-expanded="false" aria-controls="twt-aeo-vis-services"><?php esc_html_e( 'Service page questions', 'twt-aeo-ultimate' ); ?></button>
+					<?php if ( TWTAEO_YouTube_Questions::is_active() ) : ?>
+						<a class="button" href="<?php echo esc_url( TWTAEO_Page_YouTube_Questions::url() ); ?>"><?php esc_html_e( 'Questions from YouTube', 'twt-aeo-ultimate' ); ?></a>
+					<?php endif; ?>
 					<?php if ( $saved ) : ?>
 						<button type="button" class="button" id="twt-aeo-vis-polish" title="<?php esc_attr_e( 'Post titles dropped into templates can read clumsily. This sends the post questions to your enrichment AI provider (the one behind meta descriptions) and keeps the natural rewrites — a few cheap calls, nothing web-searched, nothing run.', 'twt-aeo-ultimate' ); ?>"><?php esc_html_e( 'Polish awkward questions with AI', 'twt-aeo-ultimate' ); ?></button>
+						<?php TWTAEO_Visibility_DFS::render_volume_button(); ?>
 						<button type="button" class="button-link" id="twt-aeo-vis-reset-q"><?php esc_html_e( 'Reset to templates', 'twt-aeo-ultimate' ); ?></button>
 					<?php endif; ?>
 					<span class="twt-aeo-vis__status" id="twt-aeo-vis-q-status" aria-live="polite"></span>
@@ -1539,6 +1599,27 @@ final class TWTAEO_Page_AI_Visibility {
 				);
 				?>
 			</p>
+			<?php
+			$from_youtube = array_filter( $custom, static fn( $cq ) => TWTAEO_YouTube_Questions::is_tracked( $cq['text'] ) );
+			if ( $from_youtube ) {
+				/* translators: %d: number of questions. */
+				echo '<p class="twt-aeo-vis__muted">' . esc_html( sprintf( _n( '%d of these was generated from YouTube comments.', '%d of these were generated from YouTube comments.', count( $from_youtube ), 'twt-aeo-ultimate' ), count( $from_youtube ) ) ) . '</p>';
+			}
+			$custom_vol = array();
+			foreach ( $custom as $cq ) {
+				$label = TWTAEO_Visibility_DFS::volume_label( (string) $cq['text'] );
+				if ( '' !== $label ) {
+					$custom_vol[] = array( (string) $cq['text'], $label );
+				}
+			}
+			?>
+			<?php if ( $custom_vol ) : ?>
+				<ul class="twt-aeo-vis__custom-volume twt-aeo-vis__muted">
+					<?php foreach ( $custom_vol as $cv ) : ?>
+						<li><?php echo esc_html( $cv[0] ); ?> · <span class="twt-aeo-vis__volume"><?php echo esc_html( $cv[1] ); ?></span></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
 			<button type="submit" class="button"><?php esc_html_e( 'Save question set', 'twt-aeo-ultimate' ); ?></button>
 		</div>
 		<div class="twt-aeo-vis__qlevels" hidden>
@@ -1578,6 +1659,8 @@ final class TWTAEO_Page_AI_Visibility {
 									<?php echo esc_html( isset( $q['family'] ) ? (string) $q['family'] : '' ); ?>
 									<?php if ( 'company' !== $level && ! empty( $q['scope_label'] ) ) : ?> · <?php echo esc_html( (string) $q['scope_label'] ); ?><?php endif; ?>
 									<?php if ( $truth ) : ?> · <?php esc_html_e( 'we know the answer:', 'twt-aeo-ultimate' ); ?> <?php echo esc_html( $truth ); ?><?php endif; ?>
+									<?php $vol = TWTAEO_Visibility_DFS::volume_label( (string) $q['text'] ); ?>
+									<?php if ( '' !== $vol ) : ?> · <span class="twt-aeo-vis__volume"><?php echo esc_html( $vol ); ?></span><?php endif; ?>
 								</span>
 							</li>
 						<?php endforeach; ?>
@@ -2220,6 +2303,7 @@ final class TWTAEO_Page_AI_Visibility {
 							<tr class="twt-aeo-vis__row<?php echo 0 === $pair[0] ? ' is-wrong' : ''; ?>" data-qid="<?php echo esc_attr( $qid ); ?>">
 								<td class="twt-aeo-vis__td-q">
 									<span><?php echo esc_html( isset( $q['text'] ) ? (string) $q['text'] : '' ); ?></span>
+									<?php if ( 'custom' === ( $q['source'] ?? '' ) && TWTAEO_YouTube_Questions::is_tracked( $q['text'] ?? '' ) ) : ?><span class="twt-aeo-vis__muted twt-aeo-vis__truth"><?php esc_html_e( 'Generated from YouTube comments', 'twt-aeo-ultimate' ); ?></span><?php endif; ?>
 									<?php if ( $truth ) : ?><span class="twt-aeo-vis__muted twt-aeo-vis__truth"><?php esc_html_e( 'we know:', 'twt-aeo-ultimate' ); ?> <?php echo esc_html( $truth ); ?></span><?php endif; ?>
 								</td>
 								<td class="twt-aeo-vis__td-level">
@@ -2367,7 +2451,10 @@ final class TWTAEO_Page_AI_Visibility {
 											<?php elseif ( in_array( $verdict, array( 'cited', 'named' ), true ) ) : ?>
 												<p class="twt-aeo-vis__muted"><?php esc_html_e( 'No prose mention of your name recorded in this answer.', 'twt-aeo-ultimate' ); ?></p>
 											<?php endif; ?>
-											<?php if ( ! empty( $c['error'] ) ) : ?><p class="twt-aeo-vis__error"><?php echo esc_html( (string) $c['error'] ); ?></p><?php endif; ?>
+											<?php if ( ! empty( $c['error'] ) ) : ?>
+												<?php // Google showing no AI answer is a finding about the question, not a failure. ?>
+												<p class="<?php echo TWTAEO_Visibility_Google::no_answer_message( $e ) === (string) $c['error'] ? 'twt-aeo-vis__muted' : 'twt-aeo-vis__error'; ?>"><?php echo esc_html( (string) $c['error'] ); ?></p>
+											<?php endif; ?>
 											<?php if ( $urls ) : ?>
 												<p class="twt-aeo-vis__muted"><?php esc_html_e( 'Cited:', 'twt-aeo-ultimate' ); ?></p>
 												<ul class="twt-aeo-vis__cited">

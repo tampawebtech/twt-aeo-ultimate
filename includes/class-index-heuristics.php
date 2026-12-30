@@ -425,6 +425,22 @@ class TWTAEO_Index_Heuristics {
 	}
 
 	/**
+	 * Whether an SEO plugin points this post's canonical at another URL, which
+	 * means search engines are told this address is not the original.
+	 *
+	 * @param int $post_id
+	 * @return bool
+	 */
+	public static function has_foreign_canonical( $post_id ) {
+		$canonical = self::get_canonical( $post_id );
+		if ( ! $canonical ) {
+			return false;
+		}
+		$permalink = get_permalink( $post_id );
+		return $permalink && ! self::same_url( $canonical, $permalink );
+	}
+
+	/**
 	 * Get a custom canonical URL set in any common SEO plugin, if any.
 	 *
 	 * @param int $post_id

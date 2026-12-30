@@ -1,0 +1,22 @@
+/* SEO titles and descriptions list on the AEO Dashboard. */
+.twtaeo-seof__bulk h3{margin:0 0 10px}
+.twtaeo-seof__options{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
+.twtaeo-seof__options:has([data-bulk-status]:empty){display:none}
+.twtaeo-seof__bulk [hidden]{display:none!important}
+.twtaeo-seof__confirm{margin-top:12px;padding:12px;border-left:4px solid #dba617;background:#fcf9e8}
+.twtaeo-seof__confirm p{margin:0 0 10px}
+.twtaeo-seof__bulk [data-bulk-status].is-error{color:#b32d2e}
+.twtaeo-seof__field .is-draft{border-color:#dba617;background:#fcf9e8}
+.twtaeo-seof__search{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.twtaeo-seof__search input[type="search"]{width:280px;max-width:100%}
+.twt-aeo-card.twtaeo-seof{padding:0}
+.twtaeo-seof__row{display:flex;flex-wrap:wrap;gap:12px 24px;padding:16px 20px;border-top:1px solid #dcdcde}
+.twtaeo-seof__row:first-child{border-top:0}
+.twtaeo-seof__page{flex:0 1 220px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.twtaeo-seof__fields{flex:1 1 320px;min-width:0}
+.twtaeo-seof__field{margin-bottom:12px}
+.twtaeo-seof__field label{display:block;font-weight:600;margin-bottom:4px}
+.twtaeo-seof__field input,.twtaeo-seof__field textarea{display:block;width:100%;max-width:none;box-sizing:border-box}
+.twtaeo-seof__field .description{display:block;margin-top:4px;font-size:12px}
+.twtaeo-seof__actions{display:flex;gap:10px;align-items:center}
+.twtaeo-seof__actions [data-status].is-error{color:#b32d2e}

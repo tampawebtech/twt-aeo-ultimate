@@ -768,8 +768,8 @@ class TWTAEO_Page_Setup_Wizard {
 						<?php esc_html_e( 'Claude (Anthropic)', 'twt-aeo-ultimate' ); ?>
 					</label>
 					<input type="password" id="e5_claude" name="settings[api_claude]"
-					       value="<?php echo esc_attr( TWTAEO_Crypt::decrypt( $settings['api_claude'] ?? '' ) ); ?>"
-					       placeholder="<?php echo $ai_client ? esc_attr__( '— blank: use connected provider —', 'twt-aeo-ultimate' ) : 'sk-ant-…'; ?>"
+					       value=""
+					       placeholder="<?php $saved = TWTAEO_Key_Resolver::saved_hint( TWTAEO_Crypt::decrypt( $settings['api_claude'] ?? '' ) ); echo '' !== $saved ? esc_attr( $saved ) : ( $ai_client ? esc_attr__( '— blank: use connected provider —', 'twt-aeo-ultimate' ) : 'sk-ant-…' ); ?>"
 					       autocomplete="new-password">
 				</div>
 				<div class="twt-aeo-wizard__field">
@@ -777,8 +777,8 @@ class TWTAEO_Page_Setup_Wizard {
 						<?php esc_html_e( 'OpenAI (ChatGPT)', 'twt-aeo-ultimate' ); ?>
 					</label>
 					<input type="password" id="e5_openai" name="settings[api_openai]"
-					       value="<?php echo esc_attr( TWTAEO_Crypt::decrypt( $settings['api_openai'] ?? '' ) ); ?>"
-					       placeholder="<?php echo $ai_client ? esc_attr__( '— blank: use connected provider —', 'twt-aeo-ultimate' ) : 'sk-…'; ?>"
+					       value=""
+					       placeholder="<?php $saved = TWTAEO_Key_Resolver::saved_hint( TWTAEO_Crypt::decrypt( $settings['api_openai'] ?? '' ) ); echo '' !== $saved ? esc_attr( $saved ) : ( $ai_client ? esc_attr__( '— blank: use connected provider —', 'twt-aeo-ultimate' ) : 'sk-…' ); ?>"
 					       autocomplete="new-password">
 				</div>
 			</div>

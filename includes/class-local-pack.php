@@ -223,11 +223,22 @@ class TWTAEO_Local_Pack {
 
 	// ── Settings ──────────────────────────────────────────────────────────────
 
+	/** API keys inside the Local Pack settings, encrypted at rest. */
+	const SECRET_FIELDS = array( 'google_kg_api_key', 'bing_api_key' );
+
 	public static function get_settings() {
-		return get_option( self::OPTION_SETTINGS, array() );
+		return TWTAEO_Crypt::decrypt_fields( get_option( self::OPTION_SETTINGS, array() ), self::SECRET_FIELDS );
 	}
 
 	public static function save_settings( array $raw ) {
+		// The form never shows saved keys, so an empty key field keeps the saved key
+		// unless its "Remove saved key" box ({field}_remove) was ticked.
+		$current = self::get_settings();
+		foreach ( self::SECRET_FIELDS as $f ) {
+			if ( '' === trim( (string) ( $raw[ $f ] ?? '' ) ) && empty( $raw[ $f . '_remove' ] ) ) {
+				$raw[ $f ] = (string) ( $current[ $f ] ?? '' );
+			}
+		}
 		$settings = array(
 			'business_name'     => sanitize_text_field( $raw['business_name']     ?? '' ),
 			'business_type'     => sanitize_text_field( $raw['business_type']     ?? 'LocalBusiness' ),
@@ -256,7 +267,7 @@ class TWTAEO_Local_Pack {
 			'bing_api_key'      => sanitize_text_field( $raw['bing_api_key']      ?? '' ),
 		);
 
-		update_option( self::OPTION_SETTINGS, $settings );
+		update_option( self::OPTION_SETTINGS, TWTAEO_Crypt::encrypt_fields( $settings, self::SECRET_FIELDS ) );
 		return $settings;
 	}
 

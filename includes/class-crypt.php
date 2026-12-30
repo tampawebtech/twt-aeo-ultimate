@@ -127,6 +127,47 @@ class TWTAEO_Crypt {
 	 * @param string $value
 	 * @return string Plaintext, or '' if an encrypted value cannot be decrypted.
 	 */
+	/**
+	 * Encrypt the named fields of an array (OAuth tokens, client secrets) and
+	 * leave the rest. Empty fields stay empty.
+	 *
+	 * @param array    $data
+	 * @param string[] $fields
+	 * @return array
+	 */
+	public static function encrypt_fields( $data, array $fields ) {
+		$data = is_array( $data ) ? $data : array();
+		foreach ( $fields as $f ) {
+			if ( isset( $data[ $f ] ) && '' !== (string) $data[ $f ] && 0 !== strpos( (string) $data[ $f ], 'twtenc:' ) ) {
+				$enc = self::encrypt( (string) $data[ $f ] );
+				// No crypto backend: keep the value rather than lose the credential.
+				if ( '' !== $enc ) {
+					$data[ $f ] = $enc;
+				}
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * Decrypt the named fields of an array. Values saved before they were
+	 * encrypted pass through unchanged, so older installs keep working and are
+	 * encrypted on their next save.
+	 *
+	 * @param mixed    $data
+	 * @param string[] $fields
+	 * @return array
+	 */
+	public static function decrypt_fields( $data, array $fields ) {
+		$data = is_array( $data ) ? $data : array();
+		foreach ( $fields as $f ) {
+			if ( isset( $data[ $f ] ) ) {
+				$data[ $f ] = self::decrypt( (string) $data[ $f ] );
+			}
+		}
+		return $data;
+	}
+
 	public static function decrypt( $value ) {
 		$value = (string) $value;
 		if ( '' === $value ) {
@@ -178,5 +219,47 @@ class TWTAEO_Crypt {
 		}
 		return 0 === strncmp( $value, self::PREFIX_SODIUM, strlen( self::PREFIX_SODIUM ) )
 			|| 0 === strncmp( $value, self::PREFIX_OPENSSL, strlen( self::PREFIX_OPENSSL ) );
+	}
+
+	/** Option marking that secrets saved before 2.42 were encrypted in place. */
+	const MIGRATED_OPTION = 'twtaeo_secrets_encrypted_v2';
+
+	/**
+	 * One-time pass that encrypts secrets older versions saved in plain text:
+	 * the agency hub key, Local Pack API keys, Merchant Center client secrets
+	 * and OAuth tokens. Values already encrypted are left alone, and reading
+	 * code accepts either form, so this is safe to run at any point.
+	 */
+	public static function maybe_migrate() {
+		if ( get_option( self::MIGRATED_OPTION ) ) {
+			return;
+		}
+		$tokens = array( 'access_token', 'refresh_token' );
+		$plan   = array(
+			'twtaeo_settings'              => array( 'pro_key' ),
+			'twtaeo_local_pack_gbp_tokens' => $tokens,
+			'twtaeo_gmc_tokens'            => $tokens,
+			'twtaeo_bmc_tokens'            => $tokens,
+		);
+		if ( class_exists( 'TWTAEO_Local_Pack' ) ) {
+			$plan[ TWTAEO_Local_Pack::OPTION_SETTINGS ] = array( 'google_kg_api_key', 'bing_api_key' );
+		}
+		if ( class_exists( 'TWTAEO_Google_Merchant_Center' ) ) {
+			$plan[ TWTAEO_Google_Merchant_Center::OPTION_CREDS ] = array( 'client_secret' );
+		}
+		if ( class_exists( 'TWTAEO_Bing_Merchant_Center' ) ) {
+			$plan[ TWTAEO_Bing_Merchant_Center::OPTION_CREDS ] = array( 'client_secret', 'developer_token' );
+		}
+		foreach ( $plan as $option => $fields ) {
+			$value = get_option( $option, null );
+			if ( ! is_array( $value ) ) {
+				continue;
+			}
+			$encrypted = self::encrypt_fields( $value, $fields );
+			if ( $encrypted !== $value ) {
+				update_option( $option, $encrypted );
+			}
+		}
+		update_option( self::MIGRATED_OPTION, 1, false );
 	}
 }

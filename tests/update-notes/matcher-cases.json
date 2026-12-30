@@ -1,0 +1,312 @@
+[
+ {
+  "phrase": "$49",
+  "html": "Only $49 a month",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "Only $ 49 a month",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "Only $49.00 a month",
+  "match": true
+ },
+ {
+  "phrase": "$49.00",
+  "html": "Only $49 a month",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "Only &#36;49&nbsp;a month",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "Only $149 a month",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "In 2049 we",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "$490",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "$49.99",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "$49,000",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "from $49.",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "from $49, then",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "US$49/mo",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "$49k",
+  "match": false
+ },
+ {
+  "phrase": "$49",
+  "html": "49 seats",
+  "match": false
+ },
+ {
+  "phrase": "$49 a month",
+  "html": "It was <strong>$49</strong> a&nbsp;month then",
+  "match": true
+ },
+ {
+  "phrase": "$49 a month",
+  "html": "It was $49.00 A MONTH then",
+  "match": true
+ },
+ {
+  "phrase": "$49 a month.",
+  "html": "It was $49 a month then",
+  "match": true
+ },
+ {
+  "phrase": "$49 a month",
+  "html": "$49 a months",
+  "match": false
+ },
+ {
+  "phrase": "$49.50",
+  "html": "costs $49.5 now",
+  "match": true
+ },
+ {
+  "phrase": "$49.50",
+  "html": "costs $49.55 now",
+  "match": false
+ },
+ {
+  "phrase": "$1,299",
+  "html": "costs $1299.00",
+  "match": true
+ },
+ {
+  "phrase": "$1299",
+  "html": "costs $1,299",
+  "match": true
+ },
+ {
+  "phrase": "$1299",
+  "html": "costs $11,299",
+  "match": false
+ },
+ {
+  "phrase": "$1299",
+  "html": "costs $1,299,000",
+  "match": false
+ },
+ {
+  "phrase": "€49",
+  "html": "nur 49 € im Monat",
+  "match": true
+ },
+ {
+  "phrase": "49 €",
+  "html": "nur €49,00 im Monat",
+  "match": true
+ },
+ {
+  "phrase": "€49",
+  "html": "nur 149 € im Monat",
+  "match": false
+ },
+ {
+  "phrase": "£20",
+  "html": "just £20.",
+  "match": true
+ },
+ {
+  "phrase": "1.299,50 €",
+  "html": "nur 1.299,50 € heute",
+  "match": true
+ },
+ {
+  "phrase": "Starter plan",
+  "html": "the starter&nbsp;plan is",
+  "match": true
+ },
+ {
+  "phrase": "Starter plan",
+  "html": "the Starter <em>plan</em> is",
+  "match": true
+ },
+ {
+  "phrase": "Starter plan",
+  "html": "the Starter planner",
+  "match": false
+ },
+ {
+  "phrase": "Starter plan",
+  "html": "NonStarter plan",
+  "match": false
+ },
+ {
+  "phrase": "Starter plan",
+  "html": "<p>Starter</p><p>plan</p>",
+  "match": true
+ },
+ {
+  "phrase": "\"Starter Plan\"",
+  "html": "the starter plan is",
+  "match": false
+ },
+ {
+  "phrase": "\"Starter Plan\"",
+  "html": "the Starter Plan is",
+  "match": true
+ },
+ {
+  "phrase": "\"$49\"",
+  "html": "just $49.00",
+  "match": true
+ },
+ {
+  "phrase": "\"$49\"",
+  "html": "just $ 49",
+  "match": false
+ },
+ {
+  "phrase": "24 hours",
+  "html": "within 24 hours",
+  "match": true
+ },
+ {
+  "phrase": "24 hours",
+  "html": "within 124 hours",
+  "match": false
+ },
+ {
+  "phrase": "24 hours",
+  "html": "1.24 hours",
+  "match": false
+ },
+ {
+  "phrase": "version 3.2",
+  "html": "version 3.2 is out",
+  "match": true
+ },
+ {
+  "phrase": "version 3.2",
+  "html": "version 3.2.1 is out",
+  "match": false
+ },
+ {
+  "phrase": "version 3.2",
+  "html": "version 3.25",
+  "match": false
+ },
+ {
+  "phrase": "don't refund",
+  "html": "we don’t refund",
+  "match": true
+ },
+ {
+  "phrase": "30-day returns",
+  "html": "30–day returns",
+  "match": true
+ },
+ {
+  "phrase": "5,000 users",
+  "html": "5000 users",
+  "match": true
+ },
+ {
+  "phrase": "49%",
+  "html": "about 49% of",
+  "match": true
+ },
+ {
+  "phrase": "49%",
+  "html": "about 149% of",
+  "match": false
+ },
+ {
+  "phrase": "价格四十九",
+  "html": "现在价格四十九元",
+  "match": true
+ },
+ {
+  "phrase": "café plan",
+  "html": "the CAFÉ plan",
+  "match": true
+ },
+ {
+  "phrase": "café plan",
+  "html": "the caf&eacute; plan",
+  "match": true
+ },
+ {
+  "phrase": "Straße 5",
+  "html": "in der Straße 5",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "[price amount=\"$49\" color='red']",
+  "match": true
+ },
+ {
+  "phrase": "$49",
+  "html": "[sic] $49",
+  "match": true
+ },
+ {
+  "phrase": "old text",
+  "html": "<!-- old text -->new",
+  "match": false
+ },
+ {
+  "phrase": "old text",
+  "html": "<style>old text</style>new",
+  "match": false
+ },
+ {
+  "phrase": "free shipping",
+  "html": "Free ship­ping today",
+  "match": true
+ },
+ {
+  "phrase": "C++ course",
+  "html": "our C++ course",
+  "match": true
+ },
+ {
+  "phrase": "a/b test",
+  "html": "an A/B test",
+  "match": true
+ },
+ {
+  "phrase": "call 555.123.4567",
+  "html": "call 555.123.4567 now",
+  "match": true
+ }
+]

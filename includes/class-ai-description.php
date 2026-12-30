@@ -798,9 +798,13 @@ class TWTAEO_AI_Description {
 	 *
 	 * @param int    $post_id
 	 * @param string $description
+	 * @param bool   $typed True when a person typed it: kept at the length they
+	 *                      chose. Only AI output is trimmed to MAX_LENGTH.
 	 */
-	public static function save_description( $post_id, $description ) {
-		$description = self::clean_description( $description );
+	public static function save_description( $post_id, $description, $typed = false ) {
+		$description = $typed
+			? trim( preg_replace( '/\s+/', ' ', sanitize_text_field( wp_strip_all_tags( (string) $description ) ) ) )
+			: self::clean_description( $description );
 		update_post_meta( $post_id, self::META_KEY, $description );
 
 		// Write through to whichever SEO plugin is active so it controls output.
@@ -866,7 +870,12 @@ class TWTAEO_AI_Description {
 	 * field), to avoid duplicate tags.
 	 */
 	public static function output_meta_tag() {
-		if ( ! is_singular() || self::seo_plugin_active() ) {
+		if ( self::seo_plugin_active() ) {
+			return;
+		}
+		// Includes the blog page and the shop, which are not singular.
+		$post_id = TWTAEO_Publish_Ready::current_page_id();
+		if ( ! $post_id ) {
 			return;
 		}
 
@@ -881,12 +890,12 @@ class TWTAEO_AI_Description {
 			return;
 		}
 
-		$desc = get_post_meta( get_the_ID(), self::META_KEY, true );
+		$desc = get_post_meta( $post_id, self::META_KEY, true );
 		// Nothing written or generated yet: a plain description from the page's
 		// own excerpt or opening text, so no page goes out without one. No AI
 		// key needed; generating one with AI replaces it.
 		if ( empty( $desc ) && class_exists( 'TWTAEO_Classic_SEO' ) && TWTAEO_Classic_SEO::active() ) {
-			$desc = TWTAEO_Classic_SEO::auto_description( get_the_ID() );
+			$desc = TWTAEO_Classic_SEO::auto_description( $post_id );
 		}
 		if ( empty( $desc ) ) {
 			return;
@@ -1282,6 +1291,11 @@ class TWTAEO_AI_Description {
 	/** The description exactly as save_description() would store it (for previews). */
 	public static function prepare_description( $text ) {
 		return self::clean_description( $text );
+	}
+
+	/** A written title tidied the way a generated one is (for previews). */
+	public static function prepare_title( $text ) {
+		return sanitize_text_field( self::clean_title( $text ) );
 	}
 
 	/**

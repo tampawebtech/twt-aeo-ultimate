@@ -56,6 +56,12 @@ class TWTAEO_Knowledge_Graph {
 	/** The @types in Yoast's final graph on this request. @var string[] */
 	private static $yoast_types = array();
 
+	/** True once this request's graph went out inside Rank Math's. @var bool */
+	private static $merged_into_rank_math = false;
+
+	/** The @types in Rank Math's printed graph on this request. @var string[] */
+	private static $rank_math_types = array();
+
 	public static function register_hooks() {
 		// Priority 1 — decide and, if folding, emit the graph before the writers run.
 		add_action( 'wp_head', array( __CLASS__, 'output' ), 1 );
@@ -65,7 +71,110 @@ class TWTAEO_Knowledge_Graph {
 		// (20), so a Yoast node the merchant switched off is gone before ours is
 		// added. If Yoast prints no graph on a page, the fallback prints ours.
 		add_filter( 'wpseo_schema_graph', array( __CLASS__, 'merge_into_yoast' ), 30 );
+		// The same for Rank Math: its final, validated graph (printed from
+		// wp_head priority 1) gets our nodes merged in.
+		add_filter( 'rank_math/schema/validated_data', array( __CLASS__, 'merge_into_rank_math' ), 30 );
 		add_action( 'wp_head', array( __CLASS__, 'output_fallback' ), 99 );
+	}
+
+	/**
+	 * Whether Rank Math writes the page head (it holds everything back until
+	 * its account screen is answered), so the graph goes out through its graph.
+	 */
+	private static function rank_math_active() {
+		return class_exists( 'TWTAEO_SEO_Compatibility' ) && TWTAEO_SEO_Compatibility::rank_math_writes_head();
+	}
+
+	/**
+	 * Merge this page's graph into Rank Math's: same rules as Yoast's merge.
+	 * Rank Math's array is keyed (publisher, WebSite, WebPage, richSnippet…);
+	 * its keys are kept and our extra nodes appended.
+	 *
+	 * @param mixed $data Rank Math's validated JSON-LD data.
+	 * @return mixed
+	 */
+	public static function merge_into_rank_math( $data ) {
+		if ( ! is_array( $data ) || empty( $data ) || is_admin() ) {
+			return $data;
+		}
+		$types = array();
+		foreach ( $data as $node ) {
+			foreach ( (array) ( is_array( $node ) ? ( $node['@type'] ?? array() ) : array() ) as $t ) {
+				if ( is_string( $t ) ) {
+					$types[] = $t;
+				}
+			}
+		}
+		self::$rank_math_types = array_values( array_unique( $types ) );
+		if ( ! self::is_folding() || empty( self::$graph['@graph'] ) ) {
+			return $data;
+		}
+		$keys   = array_keys( $data );
+		$theirs = array_values( $data );
+		$merged = self::merge_graphs( $theirs, self::yield_to_rank_math( $theirs, self::$graph['@graph'] ) );
+		$out    = array();
+		foreach ( $merged as $i => $node ) {
+			if ( isset( $keys[ $i ] ) ) {
+				$out[ $keys[ $i ] ] = $node;
+			} else {
+				$out[] = $node;
+			}
+		}
+		self::$merged_into_rank_math = true;
+		return $out;
+	}
+
+	/** Types a page has one of. If Rank Math prints one, ours is left out. */
+	const ONE_PER_PAGE = array( 'FAQPage', 'QAPage', 'HowTo', 'Product', 'ProductGroup', 'Service', 'Recipe', 'Event', 'Course', 'JobPosting', 'Book', 'SoftwareApplication', 'ContactPage', 'AboutPage' );
+
+	/**
+	 * Our nodes without the ones Rank Math already covers, and with the company
+	 * pointed at Rank Math's own site identity when that is the same company.
+	 *
+	 * Rank Math set to "Person" (its default before setup) describes the site as
+	 * /#person, typed Person or Person + Organization. When that node carries
+	 * the company's name, ours fills its gaps instead of standing beside it.
+	 *
+	 * @param array $theirs Rank Math's nodes.
+	 * @param array $ours   Our nodes.
+	 * @return array
+	 */
+	public static function yield_to_rank_math( array $theirs, array $ours ) {
+		$covered  = array(); // Type => the @id of Rank Math's node, or ''.
+		$identity = null;
+		foreach ( $theirs as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$id = isset( $node['@id'] ) ? (string) $node['@id'] : '';
+			foreach ( array_intersect( (array) ( $node['@type'] ?? array() ), self::ONE_PER_PAGE ) as $type ) {
+				$covered += array( $type => $id );
+			}
+			if ( home_url( '/#person' ) === $id ) {
+				$identity = $node;
+			}
+		}
+
+		$map  = array();
+		$keep = array();
+		foreach ( $ours as $node ) {
+			$id    = isset( $node['@id'] ) ? (string) $node['@id'] : '';
+			$types = (array) ( $node['@type'] ?? array() );
+			$same  = array_values( array_intersect( $types, array_keys( $covered ) ) );
+			if ( $same ) {
+				if ( '' !== $id && '' !== $covered[ $same[0] ] ) {
+					$map[ $id ] = $covered[ $same[0] ];
+				}
+				continue;
+			}
+			if ( $identity && '' !== $id && self::organization_id() === $id && ! empty( $node['name'] ) && ! empty( $identity['name'] )
+				&& 0 === strcasecmp( trim( (string) $identity['name'] ), trim( (string) $node['name'] ) ) ) {
+				$map[ $id ]    = (string) $identity['@id'];
+				$node['@type'] = self::union_types( $identity['@type'] ?? array(), $types );
+			}
+			$keep[] = $node;
+		}
+		return self::remap_refs( $keep, $map );
 	}
 
 	/** Whether Yoast is active, so the graph goes out through it. */
@@ -90,15 +199,24 @@ class TWTAEO_Knowledge_Graph {
 	}
 
 	/**
-	 * Whether Yoast's printed graph on this request contains a node of $type.
-	 * Only meaningful after Yoast's head output (wp_head priority 1).
+	 * Whether Yoast's or Rank Math's printed graph on this request contains a
+	 * node of $type. Only meaningful after their head output (wp_head priority 1).
 	 *
 	 * @param string $type
 	 * @return bool
 	 */
 	public static function yoast_publishes_type( $type ) {
+		// Rank Math's graph, once printed (its types are recorded as it prints).
+		if ( in_array( $type, self::$rank_math_types, true ) ) {
+			return true;
+		}
 		// Yoast can build its graph without printing it.
 		return ! self::yoast_schema_off() && in_array( $type, self::$yoast_types, true );
+	}
+
+	/** Whether Yoast or Rank Math describes author pages itself, as a ProfilePage. */
+	public static function seo_plugin_has_profile_page() {
+		return ( self::yoast_active() && ! self::yoast_schema_off() ) || self::rank_math_active();
 	}
 
 	/**
@@ -165,7 +283,7 @@ class TWTAEO_Knowledge_Graph {
 			}
 			$types  = (array) ( $node['@type'] ?? array() );
 			$target = null;
-			foreach ( array( 'WebPage', 'BreadcrumbList', 'WebSite' ) as $t ) {
+			foreach ( array( 'WebPage', 'BreadcrumbList', 'WebSite', 'ProfilePage' ) as $t ) {
 				if ( in_array( $t, $types, true ) || ( 'WebPage' === $t && in_array( 'CollectionPage', $types, true ) ) ) {
 					$target = $single( $t );
 					if ( null === $target && 'WebPage' === $t ) {
@@ -183,7 +301,13 @@ class TWTAEO_Knowledge_Graph {
 				}
 			}
 			if ( null === $target && array_intersect( $types, array( 'Article', 'BlogPosting', 'NewsArticle' ) ) ) {
-				$target = $single( 'Article' );
+				// Yoast calls it Article; Rank Math BlogPosting or NewsArticle.
+				foreach ( array( 'Article', 'BlogPosting', 'NewsArticle' ) as $t ) {
+					$target = $single( $t );
+					if ( null !== $target ) {
+						break;
+					}
+				}
 			}
 			if ( null !== $target && ! empty( $theirs[ $target ]['@id'] ) ) {
 				$map[ $id ] = (string) $theirs[ $target ]['@id'];
@@ -207,7 +331,7 @@ class TWTAEO_Knowledge_Graph {
 			// company also gets the union of types and profile links, so it is
 			// still read as a LocalBusiness and keeps every sameAs.
 			$i      = $by_id[ $id ];
-			$is_org = self::organization_id() === $id;
+			$is_org = self::organization_id() === $id || home_url( '/#person' ) === $id;
 			foreach ( $node as $key => $value ) {
 				if ( '@id' === $key ) {
 					continue;
@@ -225,6 +349,13 @@ class TWTAEO_Knowledge_Graph {
 				if ( ! array_key_exists( $key, $theirs[ $i ] ) || '' === $theirs[ $i ][ $key ] || array() === $theirs[ $i ][ $key ] ) {
 					$theirs[ $i ][ $key ] = $value;
 				}
+			}
+			// A company named after the site title is the SEO plugin's untouched
+			// default (Rank Math fills it in at install), not a name anyone chose:
+			// the Company Profile's name wins over it.
+			if ( $is_org && ! empty( $node['name'] ) && isset( $theirs[ $i ]['name'] ) && function_exists( 'get_bloginfo' )
+				&& 0 === strcasecmp( trim( (string) $theirs[ $i ]['name'] ), trim( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ) ) {
+				$theirs[ $i ]['name'] = $node['name'];
 			}
 		}
 		return array_values( $theirs );
@@ -245,9 +376,15 @@ class TWTAEO_Knowledge_Graph {
 		return $value;
 	}
 
-	/** Prints our graph after all if Yoast was active but printed none. */
+	/** Prints our graph after all if Yoast or Rank Math was active but printed none. */
 	public static function output_fallback() {
-		if ( is_admin() || ! self::yoast_active() || ( self::$merged_into_yoast && ! self::yoast_schema_off() ) ) {
+		if ( is_admin() || self::$merged_into_rank_math ) {
+			return;
+		}
+		if ( ! self::yoast_active() && ! self::rank_math_active() ) {
+			return;
+		}
+		if ( self::yoast_active() && self::$merged_into_yoast && ! self::yoast_schema_off() ) {
 			return;
 		}
 		if ( self::is_folding() ) {
@@ -299,7 +436,9 @@ class TWTAEO_Knowledge_Graph {
 			$count += self::$org_merges;
 		}
 
-		self::$folding = ( $count >= self::FOLD_THRESHOLD );
+		// With Rank Math, anything we add goes inside its graph, where it can be
+		// matched against Rank Math's own nodes, never into a second block.
+		self::$folding = ( $count >= ( self::rank_math_active() ? 1 : self::FOLD_THRESHOLD ) );
 
 		// With no SEO plugin active, or with Yoast active but its schema switched
 		// off, nothing else writes the basic WebSite → WebPage → Organization
@@ -996,9 +1135,10 @@ class TWTAEO_Knowledge_Graph {
 		if ( ! self::is_folding() ) {
 			return;
 		}
-		// With Yoast active the graph goes out inside Yoast's (merge_into_yoast),
-		// or from output_fallback() if Yoast prints none.
-		if ( self::yoast_active() ) {
+		// With Yoast or Rank Math active the graph goes out inside theirs
+		// (merge_into_yoast / merge_into_rank_math), or from output_fallback()
+		// if they print none on this page.
+		if ( self::yoast_active() || self::rank_math_active() ) {
 			return;
 		}
 		self::print_graph();

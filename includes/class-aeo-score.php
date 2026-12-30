@@ -478,6 +478,26 @@ class TWTAEO_Aeo_Score {
 			);
 		}
 
+		// Wording an update note has retired. Listed without points.
+		if ( class_exists( 'TWTAEO_Stale_Claims' ) && TWTAEO_Stale_Claims::is_active() ) {
+			$stale = TWTAEO_Stale_Claims::matches_on( $post->ID );
+			if ( $stale ) {
+				$why = array();
+				foreach ( array_slice( $stale, 0, 3 ) as $row ) {
+					$why[] = TWTAEO_Stale_Claims::sentence( $row ) . ' (' . TWTAEO_Stale_Claims::location_label( $row->location ) . ')';
+				}
+				$items[] = array(
+					'id'        => 'stale_claims',
+					'label'     => __( 'States a retired fact', 'twt-aeo-ultimate' ),
+					'pts'       => 0,
+					'max'       => 0,
+					'why'       => implode( ' ', $why ),
+					'fix'       => $edit_url,
+					'fix_label' => __( 'Update the wording, or ignore it under Stale claims on the E-E-A-T screen', 'twt-aeo-ultimate' ),
+				);
+			}
+		}
+
 		// How far down the first answering passage starts.
 		$answer = $tech['answer'] ?? null;
 		if ( is_array( $answer ) && class_exists( 'TWTAEO_Answer_Position' ) ) {
@@ -584,7 +604,7 @@ class TWTAEO_Aeo_Score {
 			'pts'       => $indexnow_on ? 15.0 : 0,
 			'max'       => 15.0,
 			'why'       => __( 'Pushes every change to Bing and friends immediately — the engines several AI assistants read from. Without it you wait to be recrawled.', 'twt-aeo-ultimate' ),
-			'fix'       => $indexnow_on ? '' : admin_url( 'admin.php?page=twt-aeo-index-now' ),
+			'fix'       => $indexnow_on ? '' : admin_url( 'admin.php?page=twt-aeo-command-center&twtaeo_tab=bing' ),
 			'fix_label' => $indexnow_on ? '' : __( 'Enable IndexNow', 'twt-aeo-ultimate' ),
 		);
 

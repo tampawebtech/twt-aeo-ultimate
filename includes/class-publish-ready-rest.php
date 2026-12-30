@@ -83,7 +83,29 @@ final class TWTAEO_Publish_Ready_REST {
 						'required' => false,
 						'type'     => 'string',
 					),
+					// Title and description only. Return the text without
+					// storing it, for the person to check first.
+					'draft'    => array(
+						'required' => false,
+						'type'     => 'boolean',
+					),
+					// Title and description only. Do nothing, and spend
+					// nothing, when the field has been filled meanwhile.
+					'only_missing' => array(
+						'required' => false,
+						'type'     => 'boolean',
+					),
 				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/' . self::ROUTE . '/missing',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_missing' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
 			)
 		);
 
@@ -123,9 +145,9 @@ final class TWTAEO_Publish_Ready_REST {
 	 * @return bool|WP_Error
 	 */
 	public static function can_edit( $request ) {
-		$cap = class_exists( 'TWTAEO_Roles' ) ? TWTAEO_Roles::CAP : 'manage_options';
-		if ( ! current_user_can( $cap ) ) {
-			return new WP_Error( 'twtaeo_forbidden', __( 'You cannot manage AEO settings.', 'twt-aeo-ultimate' ), array( 'status' => 403 ) );
+		$allowed = self::can_manage();
+		if ( true !== $allowed ) {
+			return $allowed;
 		}
 
 		$post_id = absint( $request->get_param( 'post_id' ) );
@@ -134,6 +156,32 @@ final class TWTAEO_Publish_Ready_REST {
 		}
 
 		return true;
+	}
+
+	/** The plugin capability alone, for the one route that is not about a single page. */
+	public static function can_manage() {
+		$cap = class_exists( 'TWTAEO_Roles' ) ? TWTAEO_Roles::CAP : 'manage_options';
+		if ( ! current_user_can( $cap ) ) {
+			return new WP_Error( 'twtaeo_forbidden', __( 'You cannot manage AEO settings.', 'twt-aeo-ultimate' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Every page this person can edit that has an empty SEO title or meta
+	 * description, for the dashboard's bulk writer. Reads only.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_missing() {
+		$pages = array();
+		foreach ( TWTAEO_Publish_Ready::search_text_pages() as $id => $fields ) {
+			$pages[] = array(
+				'id'     => $id,
+				'fields' => $fields,
+			);
+		}
+		return rest_ensure_response( array( 'pages' => $pages ) );
 	}
 
 	// ── Actions ───────────────────────────────────────────────────────────────
@@ -183,6 +231,26 @@ final class TWTAEO_Publish_Ready_REST {
 				__( 'Save a draft first, then generate.', 'twt-aeo-ultimate' ),
 				array( 'status' => 409 )
 			);
+		}
+
+		if ( in_array( $field, array( 'seo_title', 'meta_description' ), true ) ) {
+			if ( true === $request->get_param( 'only_missing' ) && ! in_array( $field, TWTAEO_Publish_Ready::empty_search_fields( $post->ID ), true ) ) {
+				return rest_ensure_response(
+					array(
+						'post_id' => (int) $post->ID,
+						'skipped' => true,
+					)
+				);
+			}
+			if ( true === $request->get_param( 'draft' ) ) {
+				$text = TWTAEO_AI_Description::generate_for_post( $post->ID, null, 'seo_title' === $field ? 'title' : 'meta' );
+				return is_wp_error( $text ) ? $text : rest_ensure_response(
+					array(
+						'post_id' => (int) $post->ID,
+						'draft'   => $text,
+					)
+				);
+			}
 		}
 
 		switch ( $field ) {
@@ -251,7 +319,7 @@ final class TWTAEO_Publish_Ready_REST {
 				break;
 
 			case 'meta_description':
-				TWTAEO_AI_Description::save_description( $post->ID, is_scalar( $value ) ? (string) $value : '' );
+				TWTAEO_AI_Description::save_description( $post->ID, is_scalar( $value ) ? (string) $value : '', true );
 				$notice          = __( 'Meta description saved.', 'twt-aeo-ultimate' );
 				$content_changed = false;
 				break;
@@ -316,6 +384,14 @@ final class TWTAEO_Publish_Ready_REST {
 					}
 					$notice = __( 'Back to the previous update date.', 'twt-aeo-ultimate' );
 				} else {
+					// An optional sentence on what changed, stored as an update note.
+					$note = sanitize_text_field( (string) $request->get_param( 'note' ) );
+					if ( '' !== $note && TWTAEO_Update_Notes::applies_to( $post->post_type ) ) {
+						$added = TWTAEO_Update_Notes::add_note( $post->ID, $note );
+						if ( is_wp_error( $added ) ) {
+							return $added;
+						}
+					}
 					TWTAEO_Freshness_Check::mark_meaningful( $post );
 					$notice = __( 'Your last save now counts as a meaningful update.', 'twt-aeo-ultimate' );
 				}

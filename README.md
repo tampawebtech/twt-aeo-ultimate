@@ -79,9 +79,13 @@ See new Google reviews in WordPress and reply from your dashboard, even when Goo
 
 Connect with Google links Search Console, Analytics and Business Profile in one click, with no Google Cloud project. A service account or your own Google Cloud app still works.
 
+### SEO titles and descriptions (new in 2.43)
+
+Every published page's SEO title and meta description in one searchable list on the AEO Dashboard, ready to edit, and passed on to Yoast SEO, Rank Math, SEOPress or All in One SEO. AI can draft them for the pages you tick or fill every empty one in one run on your own API key, with the number of calls shown first. Claude can also write the missing ones through the connector, up to 25 pages per approval, without using your key.
+
 ### Use with Claude (new in 2.30)
 
-Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve. Switch the connector on under **Settings → MCPs** (off by default, administrators only): 26 read tools, six ready-made analyses and 14 change tools behind a separate Allow changes switch. Every change is previewed first, applied only after you say yes, logged, and can be reverted. Connect Claude Code or Claude Desktop with the command shown on that tab, or Claude on the web and mobile through an [aeoultimate.app](https://app.aeoultimate.app) account (free for one site). Since 2.30.4 it also works on hosts that strip the Authorization header (common with PHP as CGI on cPanel). Since 2.30.5 Claude can read the Google Analytics, Search Console and Bing reports you have connected in Command Center, so it never needs to open those sites.
+Ask Claude about your AI citations, AI crawler visits, Google indexing, schema, content gaps and your Google Analytics, Search Console and Bing Webmaster reports, and let it make fixes you approve. Switch the connector on under **Settings → MCPs** (off by default, administrators only): 27 read tools, seven ready-made analyses and 15 change tools behind a separate Allow changes switch. Every change is previewed first, applied only after you say yes, logged, and can be reverted. Connect Claude Code or Claude Desktop with the command shown on that tab, or Claude on the web and mobile through an [aeoultimate.app](https://app.aeoultimate.app) account (free for one site). Since 2.30.4 it also works on hosts that strip the Authorization header (common with PHP as CGI on cPanel). Since 2.30.5 Claude can read the Google Analytics, Search Console and Bing reports you have connected in Command Center, so it never needs to open those sites.
 
 ### WordPress Abilities (new in 2.27)
 

@@ -1,0 +1,20 @@
+/* Update note. Colors come from the theme's text color, so it fits light and dark designs. */
+.twt-aeo-update-note {
+	margin: 0 0 1.5em;
+	padding: 0.75em 1em;
+	border-left: 3px solid currentColor;
+	font-size: 0.95em;
+}
+.twt-aeo-update-note__text {
+	margin: 0;
+}
+.twt-aeo-update-note__history {
+	margin-top: 0.5em;
+}
+.twt-aeo-update-note__history summary {
+	cursor: pointer;
+}
+.twt-aeo-update-note__history ul {
+	margin: 0.5em 0 0;
+	padding-left: 1.25em;
+}

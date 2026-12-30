@@ -91,6 +91,10 @@ final class TWTAEO_Visibility_Engines {
 			return '';
 		}
 		$slug = $engines[ $engine ]['key'];
+		if ( 'dataforseo' === $slug || ( class_exists( 'TWTAEO_Visibility_DFS' ) && TWTAEO_Visibility_DFS::is_routed( $engine ) ) ) {
+			// Two halves, a login and an API password, carried as one.
+			return TWTAEO_Visibility_Google::credentials();
+		}
 		$key  = TWTAEO_Key_Resolver::get( $slug );
 		return is_string( $key ) ? trim( $key ) : '';
 	}
@@ -120,8 +124,10 @@ final class TWTAEO_Visibility_Engines {
 					'available' => false,
 					// The board appends its own "add it in Settings" link — keep
 					// the reason bare or the phrase shows twice.
-					/* translators: %s: engine name */
-					'reason'    => sprintf( __( 'No %s key', 'twt-aeo-ultimate' ), $label ),
+					'reason'    => 'dataforseo' === $engines[ $id ]['key']
+						? __( 'No DataForSEO login', 'twt-aeo-ultimate' )
+						/* translators: %s: engine name */
+						: sprintf( __( 'No %s key', 'twt-aeo-ultimate' ), $label ),
 				);
 			} else {
 				$out[] = array(
@@ -173,7 +179,7 @@ final class TWTAEO_Visibility_Engines {
 	 * the system instructions beside the shopper prompt -- where the consumer
 	 * apps put what they know about the user -- never into the question.
 	 *
-	 * @param string $engine   chatgpt|gemini|claude|perplexity|grok|mistral|deepseek|meta|qwen
+	 * @param string $engine   chatgpt|gemini|claude|perplexity|grok|mistral|deepseek|meta|qwen|google_aio|google_ai_mode
 	 * @param string $key      The merchant's key for that engine.
 	 * @param string $question
 	 * @param array  $opts     { persona?: string, history?: [ [ q, a ], … ], tier?: throttled|free|paid }
@@ -198,6 +204,10 @@ final class TWTAEO_Visibility_Engines {
 				$result['error'] = __( 'No key for this engine.', 'twt-aeo-ultimate' );
 			} elseif ( '' === trim( $question ) ) {
 				$result['error'] = __( 'Empty question.', 'twt-aeo-ultimate' );
+			} elseif ( class_exists( 'TWTAEO_Visibility_DFS' ) && TWTAEO_Visibility_DFS::is_routed( $engine ) ) {
+				// The owner chose DataForSEO for this engine: same question, same
+				// persona and place, on DataForSEO's copy of the model.
+				$result = TWTAEO_Visibility_DFS::ask( $engine, $key, $question, $model, $system, $loc );
 			} else {
 				switch ( $engine ) {
 					case 'claude':
@@ -227,6 +237,11 @@ final class TWTAEO_Visibility_Engines {
 					case 'qwen':
 						$result = self::ask_qwen( $key, $question, $model, $system, $history );
 						break;
+					case 'google_aio':
+					case 'google_ai_mode':
+						// A search, not a conversation: no persona, no history.
+						$result = TWTAEO_Visibility_Google::ask( $engine, $key, $question, $loc );
+						break;
 					default:
 						/* translators: %s: engine id */
 						$result['error'] = sprintf( __( 'Unknown engine: %s', 'twt-aeo-ultimate' ), $engine );
@@ -244,6 +259,7 @@ final class TWTAEO_Visibility_Engines {
 		$result['latency_ms']    = (int) round( ( microtime( true ) - $started ) * 1000 );
 		$result['model']         = isset( $result['model'] ) ? (string) $result['model'] : $model;
 		$result['tools']         = isset( $result['tools'] ) && is_array( $result['tools'] ) ? array_values( $result['tools'] ) : array();
+		$result['no_ai_answer']  = ! empty( $result['no_ai_answer'] );
 		return $result;
 	}
 
@@ -661,6 +677,9 @@ final class TWTAEO_Visibility_Engines {
 
 	/** Whether a run should submit this engine's questions and collect them later. */
 	public static function is_async( $engine ) {
+		if ( class_exists( 'TWTAEO_Visibility_DFS' ) && TWTAEO_Visibility_DFS::is_routed( $engine ) ) {
+			return false;
+		}
 		return in_array( (string) $engine, self::ASYNC_ENGINES, true );
 	}
 
@@ -1417,6 +1436,16 @@ final class TWTAEO_Visibility_Engines {
 	public static function follow_ups( $engine, $key, $question, $answer_text, array $opts = array() ) {
 		$out      = array( 'follow_ups' => array(), 'error' => null );
 		$engine   = (string) $engine;
+		if ( TWTAEO_Visibility_Google::is_google( $engine ) ) {
+			// Google suggests no follow-ups through this API, and there is no
+			// model of ours to ask in its place.
+			return $out;
+		}
+		if ( class_exists( 'TWTAEO_Visibility_DFS' ) && TWTAEO_Visibility_DFS::is_routed( $engine ) ) {
+			// Through DataForSEO the key is a DataForSEO login, not this
+			// engine's, and its 500-character prompt cannot carry the answer.
+			return $out;
+		}
 		$key      = (string) $key;
 		$question = (string) $question;
 		$answer   = trim( (string) $answer_text );

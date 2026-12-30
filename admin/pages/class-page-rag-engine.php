@@ -29,7 +29,9 @@ class TWTAEO_Page_RAG_Engine {
 	);
 
 	public static function register_hooks() {
-		add_action( 'admin_init', array( __CLASS__, 'redirect_legacy' ) );
+		// Not admin_init: WordPress rejects an unregistered page slug before admin_init fires.
+		add_action( 'wp_admin_page_not_found', array( __CLASS__, 'redirect_legacy' ) ); // WordPress 7.2+.
+		add_action( 'admin_page_access_denied', array( __CLASS__, 'redirect_legacy' ) ); // Earlier versions.
 		add_action( 'admin_post_twtaeo_rag_refresh', array( __CLASS__, 'handle_refresh' ) );
 	}
 
@@ -126,6 +128,7 @@ class TWTAEO_Page_RAG_Engine {
 					break;
 				case 'citations':
 					self::render_citations();
+					self::render_youtube_gaps();
 					break;
 				default:
 					self::render_overview();
@@ -542,6 +545,8 @@ class TWTAEO_Page_RAG_Engine {
 			'deepseek'   => 'DeepSeek',
 			'meta'       => 'Muse',
 			'qwen'       => 'Qwen',
+			'google_aio'     => 'Google AI Overviews',
+			'google_ai_mode' => 'Google AI Mode',
 		);
 		return implode(
 			', ',
@@ -552,6 +557,23 @@ class TWTAEO_Page_RAG_Engine {
 				$ids
 			)
 		);
+	}
+
+	/** Questions from YouTube comments that no page covers (YouTube Questions module). */
+	private static function render_youtube_gaps() {
+		$rows = TWTAEO_YouTube_Questions::gaps();
+		if ( ! $rows ) {
+			return;
+		}
+		?>
+		<h2 style="margin-top:28px;"><?php esc_html_e( 'Asked on YouTube, not covered by your pages', 'twt-aeo-ultimate' ); ?></h2>
+		<ul class="ul-disc">
+			<?php foreach ( $rows as $row ) : ?>
+				<li><?php echo esc_html( $row->question ); ?></li>
+			<?php endforeach; ?>
+		</ul>
+		<p><a href="<?php echo esc_url( TWTAEO_Page_YouTube_Questions::url() ); ?>"><?php esc_html_e( 'Open YouTube Questions', 'twt-aeo-ultimate' ); ?></a></p>
+		<?php
 	}
 
 	/**

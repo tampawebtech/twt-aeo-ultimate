@@ -1,0 +1,133 @@
+/* YouTube Questions */
+.twtaeo-yt__beta,
+.twtaeo-yt__tag {
+	background: #f0f0f1;
+	border-radius: 3px;
+	color: #50575e;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 2px 8px;
+}
+.twtaeo-yt__tag--ok {
+	background: #edfaef;
+	color: #005c12;
+}
+.twtaeo-yt__card {
+	margin-top: 16px;
+	overflow-wrap: anywhere;
+}
+.twtaeo-yt__card h3 {
+	margin: 0 0 8px;
+}
+.twtaeo-yt__card summary {
+	cursor: pointer;
+}
+.twtaeo-yt__comments {
+	margin-top: 8px;
+}
+.twtaeo-yt__actions .button {
+	margin: 0 4px 4px 0;
+}
+.twtaeo-yt__note.is-error {
+	color: #b32d2e;
+}
+.twtaeo-yt__negative {
+	background: #f6f7f7;
+	margin: 8px 0;
+	padding: 8px 12px;
+}
+.twtaeo-yt__negative[hidden] {
+	display: none;
+}
+.twtaeo-yt__purge {
+	float: right;
+	margin-left: 12px;
+}
+.twtaeo-yt__brief {
+	border-top: 1px solid #dcdcde;
+	margin-top: 16px;
+}
+.twtaeo-yt__brief .form-table th,
+.twtaeo-yt__brief .form-table td {
+	padding-bottom: 8px;
+	padding-top: 8px;
+}
+.twtaeo-yt__checks li {
+	border-left: 4px solid #00a32a;
+	padding: 4px 10px;
+}
+.twtaeo-yt__checks li.is-bad {
+	background: #fcf0f1;
+	border-color: #d63638;
+}
+.twtaeo-yt__bar {
+	background: #dcdcde;
+	height: 6px;
+	margin: 8px 0;
+	max-width: 400px;
+}
+.twtaeo-yt__bar span {
+	background: #2271b1;
+	display: block;
+	height: 6px;
+}
+.twtaeo-yt__nav a {
+	margin-right: 16px;
+}
+.twtaeo-yt__nav a.current {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+}
+.twtaeo-yt__help {
+	background: #2271b1;
+	border: 0;
+	border-radius: 50%;
+	color: #fff;
+	cursor: pointer;
+	font-size: 12px;
+	font-weight: 700;
+	height: 20px;
+	line-height: 20px;
+	margin-left: 4px;
+	padding: 0;
+	width: 20px;
+}
+.twtaeo-yt__helpbox {
+	background: #f6f7f7;
+	border-left: 4px solid #2271b1;
+	margin: 12px 0;
+	max-width: 640px;
+	padding: 4px 16px;
+}
+[data-yt-test-note].is-ok,
+[data-yt-suggest-note].is-ok {
+	color: #005c12;
+}
+[data-yt-test-note].is-error,
+[data-yt-suggest-note].is-error {
+	color: #b32d2e;
+}
+.twtaeo-yt__dispute {
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+	margin: 8px 0;
+	padding: 8px 12px;
+}
+.twtaeo-yt__dispute ul {
+	list-style: disc;
+	margin: 4px 0 4px 20px;
+}
+.twtaeo-yt__watch {
+	margin-bottom: 24px;
+}
+.twtaeo-yt__checked {
+	background: #f0f6fc;
+	border-left: 4px solid #2271b1;
+	margin: 8px 0;
+	padding: 8px 12px;
+}
+.twtaeo-yt__checked ul {
+	list-style: disc;
+	margin: 4px 0 4px 20px;
+}

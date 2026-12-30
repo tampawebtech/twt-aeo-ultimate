@@ -226,6 +226,12 @@ class TWTAEO_Page_Dashboard_V2 {
 				$settings         = TWTAEO_AI_Ready::get_settings();
 				$settings[ $key ] = ( '1' === $_POST['twtaeo_dash_state'] ) ? 1 : 0;
 				update_option( 'twtaeo_ai_ready', $settings );
+				// Rebuild the URL rules on the next request, and drop the file that would
+				// keep answering after its switch is off (it is rewritten when switched on).
+				delete_option( 'twtaeo_air_rules_flushed' );
+				if ( 'agent_skills_index' === $key && ! $settings[ $key ] ) {
+					TWTAEO_AI_Ready::delete_agent_skills_index();
+				}
 				$notice = $settings[ $key ] ? __( 'Switched on.', 'twt-aeo-ultimate' ) : __( 'Switched off.', 'twt-aeo-ultimate' );
 			}
 		}
@@ -253,12 +259,35 @@ class TWTAEO_Page_Dashboard_V2 {
 							'<a href="' . esc_url( admin_url( 'admin.php?page=twt-aeo-classic' ) ) . '" style="color:inherit;text-decoration:underline">' . esc_html__( 'AEO Score', 'twt-aeo-ultimate' ) . '</a>'
 						);
 						?>
+						<a href="#<?php echo esc_attr( TWTAEO_SEO_Fields_List::ANCHOR ); ?>" style="color:inherit;text-decoration:underline"><?php esc_html_e( 'Edit SEO titles and descriptions', 'twt-aeo-ultimate' ); ?></a>
 					</p>
 				</div>
 			</div>
 
 			<?php if ( $notice ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
+			<?php endif; ?>
+
+			<?php $stale = class_exists( 'TWTAEO_Stale_Claims' ) && TWTAEO_Stale_Claims::is_active() ? TWTAEO_Stale_Claims::count() : 0; ?>
+			<?php if ( $stale ) : ?>
+				<div class="notice notice-warning inline"><p>
+					<?php
+					/* translators: %d: number of places. */
+					echo esc_html( sprintf( _n( '%d place on your site still states a fact you have retired.', '%d places on your site still state a fact you have retired.', $stale, 'twt-aeo-ultimate' ), $stale ) );
+					?>
+					<a href="<?php echo esc_url( TWTAEO_Page_Update_Notes::url() ); ?>"><?php esc_html_e( 'See stale claims', 'twt-aeo-ultimate' ); ?></a>
+				</p></div>
+			<?php endif; ?>
+
+			<?php $prices = class_exists( 'TWTAEO_Stale_Claims' ) && TWTAEO_Stale_Claims::is_active() ? TWTAEO_Price_Conflicts::count() : 0; ?>
+			<?php if ( $prices ) : ?>
+				<div class="notice notice-warning inline"><p>
+					<?php
+					/* translators: %d: number of products or plans. */
+					echo esc_html( sprintf( _n( '%d product or plan has different prices on different pages.', '%d products or plans have different prices on different pages.', $prices, 'twt-aeo-ultimate' ), $prices ) );
+					?>
+					<a href="<?php echo esc_url( TWTAEO_Page_Update_Notes::url() ); ?>"><?php esc_html_e( 'Pick the correct one', 'twt-aeo-ultimate' ); ?></a>
+				</p></div>
 			<?php endif; ?>
 
 			<div class="twt-aeo-section">
@@ -298,6 +327,7 @@ class TWTAEO_Page_Dashboard_V2 {
 									<?php esc_html_e( 'Run now', 'twt-aeo-ultimate' ); ?>
 								</button>
 							</form>
+							<?php if ( menu_page_url( $auto['manual'][0], false ) ) : ?>
 							<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $auto['manual'][0] ) ); ?>">
 								<?php
 								printf(
@@ -307,10 +337,15 @@ class TWTAEO_Page_Dashboard_V2 {
 								);
 								?>
 							</a>
+							<?php elseif ( current_user_can( 'manage_options' ) ) : // Its module is off, so the screen does not exist. ?>
+							<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=twt-aeo-modules' ) ); ?>"><?php esc_html_e( 'Turn on in Modules', 'twt-aeo-ultimate' ); ?></a>
+							<?php endif; ?>
 						</div>
 					</div>
 				<?php endforeach; ?>
 			</div>
+
+			<?php TWTAEO_SEO_Fields_List::render(); ?>
 
 			<div class="twt-aeo-section">
 				<h2><?php esc_html_e( 'What this plugin publishes', 'twt-aeo-ultimate' ); ?></h2>

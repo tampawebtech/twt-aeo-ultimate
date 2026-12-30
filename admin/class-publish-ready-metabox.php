@@ -31,6 +31,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'init', array( __CLASS__, 'register_focus_meta' ) );
 		add_action( 'save_post', array( __CLASS__, 'save_focus_classic' ), 10, 2 );
+		add_action( 'save_post', array( __CLASS__, 'save_search_fields_classic' ), 10, 2 );
 	}
 
 	/** Post meta holding the writing check's focus phrase. */
@@ -77,6 +78,30 @@ final class TWTAEO_Publish_Ready_Metabox {
 			delete_post_meta( $post_id, self::FOCUS_META );
 		} else {
 			update_post_meta( $post_id, self::FOCUS_META, $phrase );
+		}
+	}
+
+	/**
+	 * Classic editor: an SEO title or meta description typed but not saved with
+	 * its own button is saved with the page. The script names an input only once
+	 * it has been changed, so an untouched field is never posted.
+	 *
+	 * @param int     $post_id
+	 * @param WP_Post $post
+	 */
+	public static function save_search_fields_classic( $post_id, $post ) {
+		if ( ! isset( $_POST['twtaeo_focus_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['twtaeo_focus_nonce'] ) ), 'twtaeo_focus_' . $post_id ) ) {
+			return;
+		}
+		$cap = class_exists( 'TWTAEO_Roles' ) ? TWTAEO_Roles::CAP : 'manage_options';
+		if ( wp_is_post_revision( $post_id ) || ! current_user_can( $cap ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		if ( isset( $_POST['twtaeo_seo_title'] ) ) {
+			TWTAEO_Publish_Ready::save_title( $post_id, sanitize_text_field( wp_unslash( $_POST['twtaeo_seo_title'] ) ) );
+		}
+		if ( isset( $_POST['twtaeo_meta_description'] ) ) {
+			TWTAEO_AI_Description::save_description( $post_id, sanitize_textarea_field( wp_unslash( $_POST['twtaeo_meta_description'] ) ), true );
 		}
 	}
 
@@ -193,6 +218,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 					'filler'  => TWTAEO_Answer_Position::filler_patterns(),
 				) : null,
 				'root'    => '/aeo/v1/publish-ready',
+				'unreachable' => TWTAEO_Publish_Ready::unreachable_seo_plugin(),
 				'initial' => array(
 					'post_id'             => (int) $post->ID,
 					'fields'              => $fields,
@@ -209,6 +235,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 					'inherited' => TWTAEO_Publish_Ready::INHERITED,
 					'unknown'   => TWTAEO_Publish_Ready::UNKNOWN,
 				),
+				'updateNotes' => TWTAEO_Update_Notes::applies_to( $post->post_type ) ? 1 : 0,
 				'i18n'    => self::strings(),
 			)
 		);
@@ -282,6 +309,11 @@ final class TWTAEO_Publish_Ready_Metabox {
 			'dontAsk'          => __( 'Do not ask me again', 'twt-aeo-ultimate' ),
 			'askingOff'        => __( 'AI calls run without asking.', 'twt-aeo-ultimate' ),
 			'askingOn'         => __( 'Ask me again', 'twt-aeo-ultimate' ),
+			/* translators: 1: characters typed, 2: suggested number of characters. */
+			'countOf'          => __( '%1$d of about %2$d characters', 'twt-aeo-ultimate' ),
+			'notSaved'         => __( 'Not saved yet. Saves with the page, or use Save here.', 'twt-aeo-ultimate' ),
+			/* translators: %s: name of an SEO plugin. */
+			'unreachable'      => __( '%s prints this tag on your site, so set it there. A value saved here will not show.', 'twt-aeo-ultimate' ),
 			'sidebarName'      => __( 'Finish this page', 'twt-aeo-ultimate' ),
 			'writingTitle'     => __( 'Writing', 'twt-aeo-ultimate' ),
 			'focusLabel'       => __( 'Focus phrase', 'twt-aeo-ultimate' ),
@@ -298,6 +330,7 @@ final class TWTAEO_Publish_Ready_Metabox {
 			/* translators: %s: date WordPress last saved the page. */
 			'freshMinorLeak'   => __( 'Edits since then were minor, but your SEO plugin publishes your last save on %s as the modified date, which makes the page look newer than it is.', 'twt-aeo-ultimate' ),
 			'freshHelp'        => __( 'Small edits that change what a reader should know, such as a corrected figure or a new safety note, are real updates. Save the page, then mark it.', 'twt-aeo-ultimate' ),
+			'freshNote'        => __( 'What changed? One sentence, shown on the page as an update note (optional)', 'twt-aeo-ultimate' ),
 			'freshMark'        => __( 'Count my last save as a meaningful update', 'twt-aeo-ultimate' ),
 			'freshUndo'        => __( 'Undo', 'twt-aeo-ultimate' ),
 			'freshSaveFirst'   => __( 'Save the page first, then mark the update.', 'twt-aeo-ultimate' ),

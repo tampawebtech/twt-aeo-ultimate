@@ -405,10 +405,19 @@ class TWTAEO_Page_AI_Ready {
 										</div>
 									</details>
 									<?php if ( ! empty( $s['llms_txt'] ) ) : ?>
+									<?php $llms_fmt = TWTAEO_AI_Ready::llms_format( $s ); ?>
+									<?php if ( 'html' !== $llms_fmt ) : ?>
 									<p class="twt-aeo-air-feature-card__endpoint">
 										<span class="dashicons dashicons-admin-links"></span>
 										<a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_url( home_url( '/llms.txt' ) ); ?></a>
 									</p>
+									<?php endif; ?>
+									<?php if ( 'txt' !== $llms_fmt ) : ?>
+									<p class="twt-aeo-air-feature-card__endpoint">
+										<span class="dashicons dashicons-admin-links"></span>
+										<a href="<?php echo esc_url( home_url( '/llms.html' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_url( home_url( '/llms.html' ) ); ?></a>
+									</p>
+									<?php endif; ?>
 									<?php if ( $physical_llms ) : ?>
 									<p class="twt-aeo-air-feature-card__endpoint" style="color:var(--aeo-danger);">
 										<span class="dashicons dashicons-warning"></span>
@@ -434,6 +443,28 @@ class TWTAEO_Page_AI_Ready {
 								</label>
 							</div>
 							<div class="twt-aeo-air-feature-card__sub">
+								<fieldset class="twt-aeo-air-sub-toggle" style="border:0;padding:0;margin:0 0 8px;">
+									<legend style="font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Publish as', 'twt-aeo-ultimate' ); ?></legend>
+									<?php
+									$llms_fmt_choices = array(
+										'txt'  => __( '.txt only (/llms.txt)', 'twt-aeo-ultimate' ),
+										'html' => __( 'HTML only (/llms.html)', 'twt-aeo-ultimate' ),
+										'both' => __( 'Both', 'twt-aeo-ultimate' ),
+									);
+									foreach ( $llms_fmt_choices as $val => $label ) :
+										?>
+									<label style="margin-right:16px;">
+										<input type="radio" name="twtaeo_air[llms_format]" value="<?php echo esc_attr( $val ); ?>" <?php checked( TWTAEO_AI_Ready::llms_format( $s ), $val ); ?> />
+										<?php echo esc_html( $label ); ?>
+									</label>
+									<?php endforeach; ?>
+								</fieldset>
+								<p class="twt-aeo-air-sub-desc"><?php esc_html_e( 'The HTML version is the same overview as a normal web page, plus a full index of every page on the site, so it also works as an HTML sitemap. Search crawlers follow its links, which brings deep pages and orphan pages within two clicks of any page. Only live, canonical, indexable pages are listed; no paginated archives.', 'twt-aeo-ultimate' ); ?></p>
+								<label class="twt-aeo-air-sub-toggle">
+									<input type="checkbox" name="twtaeo_air[llms_html_footer]" value="1" <?php checked( ! empty( $s['llms_html_footer'] ) ); ?> />
+									<span><?php esc_html_e( 'Add a "Site map" link to the footer of every page', 'twt-aeo-ultimate' ); ?></span>
+								</label>
+								<p class="twt-aeo-air-sub-desc"><?php esc_html_e( 'Applies when the HTML version is published. A footer link keeps the site map one click from every page, which is what shortens crawl depth. Turn it off if you would rather place the link yourself (link to /llms.html).', 'twt-aeo-ultimate' ); ?></p>
 								<label class="twt-aeo-air-sub-toggle">
 									<input type="checkbox" name="twtaeo_air[llms_md_links]" value="1" <?php checked( ! empty( $s['llms_md_links'] ) ); ?> />
 									<span><?php esc_html_e( 'Link each page to its Markdown version', 'twt-aeo-ultimate' ); ?></span>
@@ -1393,7 +1424,7 @@ class TWTAEO_Page_AI_Ready {
 
 		// Booleans.
 		$bool_keys = array(
-			'markdown_negotiation', 'url_fallback', 'llms_txt', 'llms_md_links', 'agent_skills_index',
+			'markdown_negotiation', 'url_fallback', 'llms_txt', 'llms_md_links', 'llms_html_footer', 'agent_skills_index',
 			'semantic_breadcrumbs', 'vary_header', 'agent_search_api', 'api_catalog',
 			'mcp_integration', 'rate_limit_enabled', 'ip_whitelist_enabled',
 			'user_agent_verification', 'identity_verification', 'protected_resource_meta',
@@ -1404,6 +1435,10 @@ class TWTAEO_Page_AI_Ready {
 		}
 
 		// Enums.
+		$updated['llms_format'] = in_array( $posted['llms_format'] ?? '', array( 'txt', 'html', 'both' ), true )
+			? $posted['llms_format']
+			: 'txt';
+
 		$valid_ai_train = array( 'no', 'yes', 'unspecified' );
 		$updated['content_signal_ai_train'] = in_array( $posted['content_signal_ai_train'] ?? '', $valid_ai_train, true )
 			? $posted['content_signal_ai_train']
@@ -1451,6 +1486,10 @@ class TWTAEO_Page_AI_Ready {
 		$updated['oauth_grant_types'] = sanitize_text_field( $posted['oauth_grant_types'] ?? 'authorization_code,client_credentials' );
 		$updated['oauth_scopes']      = sanitize_text_field( $posted['oauth_scopes'] ?? 'read,write' );
 
+		// Settings this form has no field for (the Open Knowledge File switch is on the
+		// Dashboard) keep their saved value instead of falling back to the default.
+		$updated += (array) get_option( TWTAEO_AI_Ready::OPTION_KEY, array() );
+
 		update_option( TWTAEO_AI_Ready::OPTION_KEY, $updated );
 
 		// Write or delete physical files for features that live under /.well-known/.
@@ -1483,6 +1522,7 @@ class TWTAEO_Page_AI_Ready {
 		// needs to regenerate its rule cache on the next non-admin request.
 		delete_option( 'twtaeo_air_rules_flushed' );
 		TWTAEO_AI_Ready::flush_rewrites();
+		TWTAEO_AI_Ready::flush_llms_html_cache();
 
 		return array( 'saved' => true, 'flushed' => true );
 	}

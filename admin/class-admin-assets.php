@@ -186,6 +186,35 @@ class TWTAEO_Admin_Assets {
 			);
 		}
 
+		if ( strpos( $hook, TWTAEO_Page_Update_Notes::PAGE ) !== false && TWTAEO_Update_Notes::is_active() ) {
+			wp_enqueue_style( 'twt-aeo-update-notes-admin', TWTAEO_PLUGIN_URL . 'admin/assets/css/update-notes.css', array( 'twt-aeo-admin' ), TWTAEO_VERSION );
+			wp_enqueue_script( 'twt-aeo-stale-page', TWTAEO_PLUGIN_URL . 'admin/assets/js/page-update-notes.js', array(), TWTAEO_VERSION, true );
+			wp_localize_script(
+				'twt-aeo-stale-page',
+				'twtaeoStalePage',
+				array(
+					'ajax'   => admin_url( 'admin-ajax.php' ),
+					'nonce'  => wp_create_nonce( 'twtaeo_notes' ),
+					'failed' => __( 'That did not work. Reload the page and try again.', 'twt-aeo-ultimate' ),
+				)
+			);
+		}
+
+		if ( strpos( $hook, TWTAEO_Visibility_Types::PAGE_SLUG ) !== false && TWTAEO_Page_YouTube_Questions::is_requested() ) {
+			wp_enqueue_style( 'twt-aeo-youtube-questions', TWTAEO_PLUGIN_URL . 'admin/assets/css/youtube-questions.css', array( 'twt-aeo-admin' ), TWTAEO_VERSION );
+			wp_enqueue_script( 'twt-aeo-youtube-questions', TWTAEO_PLUGIN_URL . 'admin/assets/js/page-youtube-questions.js', array(), TWTAEO_VERSION, true );
+			wp_localize_script(
+				'twt-aeo-youtube-questions',
+				'twtaeoYouTube',
+				array(
+					'ajax'    => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( TWTAEO_Page_YouTube_Questions::NONCE ),
+					'working' => __( 'Working…', 'twt-aeo-ultimate' ),
+					'failed'  => __( 'That did not work. Reload the page and try again.', 'twt-aeo-ultimate' ),
+				)
+			);
+		}
+
 		if ( strpos( $hook, 'twt-aeo-collections' ) !== false ) {
 			wp_enqueue_style(
 				'twt-aeo-smart-collections',
@@ -251,19 +280,19 @@ class TWTAEO_Admin_Assets {
 		}
 
 		// AI Visibility board — only on its page.
-		if ( strpos( $hook, 'twt-aeo-ai-visibility' ) !== false ) {
+		if ( strpos( $hook, 'twt-aeo-ai-visibility' ) !== false && ! TWTAEO_Page_YouTube_Questions::is_requested() ) {
 			wp_enqueue_style(
 				'twt-aeo-ai-visibility',
 				TWTAEO_PLUGIN_URL . 'admin/assets/css/page-ai-visibility.css',
 				array( 'twt-aeo-admin' ),
-				TWTAEO_VERSION
+				TWTAEO_VERSION . '.' . (int) @filemtime( TWTAEO_PLUGIN_DIR . 'admin/assets/css/page-ai-visibility.css' )
 			);
 
 			wp_enqueue_script(
 				'twt-aeo-ai-visibility',
 				TWTAEO_PLUGIN_URL . 'admin/assets/js/page-ai-visibility.js',
 				array( 'jquery' ),
-				TWTAEO_VERSION,
+				TWTAEO_VERSION . '.' . (int) @filemtime( TWTAEO_PLUGIN_DIR . 'admin/assets/js/page-ai-visibility.js' ),
 				true
 			);
 
@@ -316,6 +345,9 @@ class TWTAEO_Admin_Assets {
 					'polished'   => __( '%1$s questions rephrased — saved with source “ai”.', 'twt-aeo-ultimate' ),
 					'gaveUp'     => __( 'Too many network failures in a row — the run is saved; resume it any time.', 'twt-aeo-ultimate' ),
 					'error'      => __( 'Something went wrong.', 'twt-aeo-ultimate' ),
+					'working'    => __( 'Asking DataForSEO…', 'twt-aeo-ultimate' ),
+					'paaAdded'   => __( 'Added to your own questions. Save the question set on the Setup tab to keep it.', 'twt-aeo-ultimate' ),
+					'paaNoList'  => __( 'Build and save a question list on the Setup tab first.', 'twt-aeo-ultimate' ),
 					'day'        => __( 'day', 'twt-aeo-ultimate' ),
 					'days'       => __( 'days', 'twt-aeo-ultimate' ),
 					'capZero'    => __( '— (cap is 0)', 'twt-aeo-ultimate' ),
