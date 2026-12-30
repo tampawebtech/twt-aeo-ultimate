@@ -97,7 +97,7 @@ class TWTAEO_Admin_Menu {
 			}
 			#adminmenu .twt-aeo-faq-mark {
 				display: inline-block; box-sizing: border-box; min-width: 18px; height: 18px; margin: 0 0 0 4px; padding: 0 5px;
-				border-radius: 9px; background: #d63638; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: middle;
+				border-radius: 9px; background: #d63638 !important; color: #fff !important; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: middle;
 			}
 			@media screen and (min-width: 961px) {
 				.auto-fold #adminmenu #toplevel_page_twt-aeo.wp-has-current-submenu .wp-submenu { max-height: none; overflow-y: visible; }

@@ -90,7 +90,7 @@ class TWTAEO_FAQ_Duplicates {
 		}
 		/* translators: %d: number of pages. */
 		$label = sprintf( _n( '%d page may have duplicate FAQ schema', '%d pages may have duplicate FAQ schema', $count, 'twt-aeo-ultimate' ), $count );
-		return ' <span class="awaiting-mod twt-aeo-faq-mark" role="img" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">!</span>';
+		return ' <span class="twt-aeo-faq-mark" role="img" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">!</span>';
 	}
 
 	/** Who publishes each copy, in words: "AEO Ultimate", "Yoast SEO (2 copies)". */
