@@ -70,12 +70,16 @@ class TWTAEO_Page_FAQ_Detector {
 				<h2 class="twt-aeo-section__title"><?php esc_html_e( 'Detection Methods', 'twt-aeo-ultimate' ); ?></h2>
 				<div class="twt-aeo-card">
 					<p class="twt-aeo-card__note">
-						<?php esc_html_e( 'This detector looks for FAQ-style content using six strategies, in order:', 'twt-aeo-ultimate' ); ?>
+						<?php esc_html_e( 'This detector looks for FAQ-style content using seven strategies, in order:', 'twt-aeo-ultimate' ); ?>
 					</p>
 					<ul class="twt-aeo-checklist">
 						<li class="twt-aeo-checklist__item twt-aeo-checklist__item--ok">
 							<span class="dashicons dashicons-yes-alt"></span>
 							<?php esc_html_e( 'Gutenberg FAQ blocks (core, Rank Math, Yoast)', 'twt-aeo-ultimate' ); ?>
+						</li>
+						<li class="twt-aeo-checklist__item twt-aeo-checklist__item--ok">
+							<span class="dashicons dashicons-yes-alt"></span>
+							<?php esc_html_e( 'Details blocks: click-to-open questions (2+ required)', 'twt-aeo-ultimate' ); ?>
 						</li>
 						<li class="twt-aeo-checklist__item twt-aeo-checklist__item--ok">
 							<span class="dashicons dashicons-yes-alt"></span>

@@ -4,7 +4,7 @@ Tags: woocommerce, answer engine optimization, llms.txt, schema, ai citation
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.43.0
+Stable tag: 2.43.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -223,6 +223,9 @@ Each request sends only the data needed for that action, using your own API key.
 
 == Changelog ==
 
+= 2.43.1 =
+* Fixed: FAQs built with WordPress Details blocks (click to open) are now read. Before, the page was reported as having no FAQ, or section titles that end in a question mark were used as the FAQ instead. With the FAQ Detector module on, FAQ schema the plugin wrote from those titles is corrected the next time you save the page. Schema you edited yourself is not changed.
+
 = 2.43.0 =
 * New: SEO titles and descriptions on the AEO Dashboard. Every published page in one searchable list, with its SEO title and meta description ready to edit. They are the same fields as in "Finish this page" in the editor, and they are passed on to Yoast SEO, Rank Math, SEOPress or All in One SEO.
 * New: write titles and descriptions with AI in bulk. Tick pages to get drafts you check before saving, or fill every empty title and description on the site in one run. You see how many AI calls it will make on your own API key before it starts, and you can stop it at any time.
@@ -389,6 +392,9 @@ Each request sends only the data needed for that action, using your own API key.
 Older releases (2.30.7 and earlier) are listed in full in changelog.txt, bundled with the plugin and readable at [the plugin's developer page](https://wordpress.org/plugins/twt-aeo-ultimate/#developers).
 
 == Upgrade Notice ==
+
+= 2.43.1 =
+FAQs built with WordPress Details blocks are now read, so FAQ schema carries the questions visitors see on the page.
 
 = 2.43.0 =
 Edit every page's SEO title and meta description from one list on the AEO Dashboard, write the missing ones with AI in bulk, or ask Claude to do it. Also fixes saved titles that never showed and the Claude connector's hourly limit.

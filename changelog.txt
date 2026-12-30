@@ -1,6 +1,11 @@
 TWT AEO Ultimate — Full Changelog
 =================================
 
+= 2.43.1 =
+
+* **Fixed: FAQs in Details blocks were not read** (`class-faq-detector.php`). Questions in WordPress's Details block, or any `<details><summary>` markup, now count as the page's FAQ, with the whole answer. Until now such a page was reported as having no FAQ, or its section titles that end in a question mark were published as the FAQ instead. Needs two or more questions; a summary that is not a question is left out.
+* **What happens to FAQ schema already saved:** schema the plugin wrote itself and nobody has edited is corrected the next time the page is saved, when the FAQ Detector module is on. Edited schema is only reported as out of date.
+
 = 2.43.0 =
 
 * **New: SEO titles and descriptions on the AEO Dashboard** (`class-seo-fields-list.php`): every published page in a searchable list with its SEO title and meta description, saved through the editor panel's own REST route, so both places edit one value.
